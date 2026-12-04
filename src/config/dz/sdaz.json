@@ -309,8 +309,33 @@
       "note": "Opened 2026-12-02 by plain curl: answered 200 as Skydive Arizona's events list."
     },
     {
+      "label": "SkyVenture Arizona (wind tunnel)",
+      "url": "https://skyventureaz.com/",
+      "about": "the 14-foot indoor wind tunnel beside the drop zone, built by Skydive Arizona",
+      "source": "this page's maintainer",
+      "date": "2026-12-04",
+      "note": "Opened 2026-12-04 by plain curl: SkyVenture Arizona's own site. Skydive Arizona's Facilities page, opened the same day, says it built the tunnel (\"We built Skyventure Arizona, a 14-foot indoor skydiving wind tunnel\")."
+    },
+    {
+      "label": "SkyVenture Arizona: experienced flyers",
+      "url": "https://skyventureaz.com/experienced-flyers/",
+      "about": "tunnel time and coaching for skydivers who already fly",
+      "source": "this page's maintainer",
+      "date": "2026-12-04",
+      "note": "Opened 2026-12-04 by plain curl: \"Experienced Flyers - SkyVenture Arizona\"."
+    },
+    {
+      "label": "SkyVenture Arizona: coaching",
+      "url": "https://skyventureaz.com/coaching/",
+      "about": "the tunnel's coaches, belly to freefly",
+      "source": "this page's maintainer",
+      "date": "2026-12-04",
+      "note": "Opened 2026-12-04 by plain curl: \"Coaching - SkyVenture Arizona\"."
+    },
+    {
       "label": "AXIS Flight School",
       "url": "https://www.axisflightschool.com/",
+      "about": "AXIS Flight School’s own site: a skydiving school based at the drop zone, a business of its own",
       "source": "this page's maintainer",
       "date": "2026-11-30",
       "note": "Opened 2026-12-04 by plain curl: AXIS Flight School's own site (\"Sport & Military Skydiving Training\"), a training business at 4900 North Taylor Street, Eloy, the drop zone's address: canopy piloting, freefall and tunnel courses, and events. A business of its own, not Skydive Arizona."
@@ -318,7 +343,7 @@
     {
       "label": "AXIS Pathfinder badge criteria",
       "url": "https://www.axisflightschool.com/documents/AXIS%20Pathfinder%20Badge%20Earning%20Criteria.pdf",
-      "about": "a PDF on AXIS Flight School’s site",
+      "about": "AXIS Flight School’s criteria for its Pathfinder badges, a PDF on its site",
       "source": "this page's maintainer",
       "date": "2026-11-30",
       "note": "Opened 2026-12-04 by plain curl: a PDF, \"The AXIS Pathfinder Badges: Earning Criteria & Skill Details\". A link to the file where AXIS keeps it. Its cover, as the maintainer sent it, reserves all rights, so nothing from it is quoted or hosted."
