@@ -14,7 +14,8 @@ import { fmtClock } from './format';
 
 
 /**
- * "Conditions to note" — the headline panel. It lists flagged conditions with
+ * "Flags" (named "Conditions to note" until 2026-12-04, the maintainer's
+ * word), the headline panel. It lists flagged conditions with
  * the value and its source: those on the latest report, then those the
  * forecast reaches (`forecast`, the wind and gust limits only). It deliberately renders NO overall go/no-go
  * verdict: the jumper / S&TA / PIC decides.
@@ -124,8 +125,8 @@ export function AdvisoryPanel({
   return (
     <Panel
       className="advisory-panel"
-      title="Conditions to note"
-      subtitle="Flags only — not a go/no-go call. You decide."
+      title="Flags"
+      subtitle="Not a go/no-go call. You decide."
       footer={footer}
     >
       <>
@@ -169,7 +170,7 @@ export function AdvisoryPanel({
         {SITE.metarStation.reportIntervalMin === undefined && <p className="advisory-overdue">{REPORT_INTERVAL_UNKNOWN}</p>}
         {advisories.length === 0 ? (
           <p className="advisory-empty">
-            No conditions flagged from the available data.{' '}
+            No flags from the available data.{' '}
             {/* With an own gust ceiling, the note above already says the
                 steady wind goes unflagged. */}
             {!forPilots && !hasWindLimit && ownLimits.length === 0 && (

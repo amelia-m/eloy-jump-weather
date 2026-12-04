@@ -271,7 +271,7 @@ export function SurfaceWindObserved({
             ) : (
               <>
                 <strong>No published limit for this profile</strong>: no surface-wind flag under
-                &ldquo;Conditions to note&rdquo; at any speed. Judging the reading is yours; set your own limit in
+                &ldquo;Flags&rdquo; at any speed. Judging the reading is yours; set your own limit in
                 Settings (foot of the page) to draw one. Source: <SourceLink citation={t.windCitation} />
               </>
             )}

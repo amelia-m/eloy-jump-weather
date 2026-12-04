@@ -640,7 +640,7 @@ describe('an empty advisory list is not an all-clear', () => {
         hasWindLimit: false,
       }),
     );
-    expect(html).toContain('No conditions flagged');
+    expect(html).toContain('No flags from the available data');
     // The clause that keeps the empty state a statement about the app rather
     // than about the weather, plus where the reader goes for the number.
     expect(html).toContain('Surface wind is never flagged on the Licensed profile');
@@ -660,7 +660,7 @@ describe('an empty advisory list is not an all-clear', () => {
         hasWindLimit: true,
       }),
     );
-    expect(html).toContain('No conditions flagged');
+    expect(html).toContain('No flags from the available data');
     expect(html).not.toContain('never flagged');
     expect(html).toContain('not clearance to jump');
     expect(html).toContain('Check with your instructor, and follow the drop zone’s guidance and USPA’s Basic Safety Requirements.');

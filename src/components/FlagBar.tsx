@@ -47,7 +47,7 @@ export function FlagBar({
     <details className="flag-bar" open={defaultOpen}>
       <summary>
         <span className="flag-bar-head">
-          {n === 0 ? 'No conditions flagged from the available data' : `${n} ${n === 1 ? 'condition' : 'conditions'} to note`}
+          {n === 0 ? 'No flags from the available data' : `${n} ${n === 1 ? 'flag' : 'flags'}`}
         </span>
         {/* Everything below is what the bar says while it is closed; open,
             the list under it says each in full, so these are hidden then
