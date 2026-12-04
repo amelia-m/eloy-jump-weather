@@ -443,7 +443,7 @@ describe('the edge cases the contract says a config must carry, as Skydive Arizo
     // be opened from here says so in the config. Three of these were
     // listed with no such word until 2026-12-02.
     const said = Object.fromEntries(sdazJson.links.map((l) => [l.label, /^(Opened|Not opened)\b/.test(l.note ?? '')]));
-    expect(Object.keys(said)).toHaveLength(13);
+    expect(Object.keys(said)).toHaveLength(15);
     expect(Object.entries(said).filter(([, has]) => !has)).toEqual([]);
     const unopened = sdazJson.links.filter((l) => (l.note ?? '').startsWith('Not opened')).map((l) => l.label);
     expect(unopened).toEqual(['Load calls']);
