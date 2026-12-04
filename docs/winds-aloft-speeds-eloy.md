@@ -17,33 +17,33 @@ Evening balloon, 00Z (5 PM MST; Arizona keeps no daylight time), 765 soundings, 
 | Afternoons | Top | n | Median | 90% | 95% | 99% | Highest | Over 40 kt | Over 50 kt |
 |---|---|---|---|---|---|---|---|---|---|
 | Every sounding | 13,000 ft | 765 | 21 | 40 | 45 | 57 | 77 | 68 | 22 |
-| Fit, no wind limit | 13,000 ft | 321 | 20 | 36 | 40 | 51 | 63 | 15 | 4 |
-| Fit, wind and gust under 12 kt | 13,000 ft | 107 | 21 | 35 | 37 | 43 | 50 | | 0 |
+| Fit, no wind limit | 13,000 ft | 551 | 20 | 36 | 41 | 55 | 77 | 33 | 12 |
+| Fit, wind and gust under 12 kt | 13,000 ft | 195 | 23 | 37 | 41 | 52 | 72 | 13 | 4 |
 | Every sounding | 10,000 ft | 765 | 18 | 30 | 35 | 43 | 67 | 16 | 3 |
-| Fit, no wind limit | 10,000 ft | 321 | 17 | 28 | 30 | 37 | 44 | 2 | 0 |
+| Fit, no wind limit | 10,000 ft | 551 | 17 | 28 | 31 | 40 | 46 | 6 | 0 |
 
 Midday balloon, 18Z (11 AM MST), 238 soundings, 2024-03-25 to 2026-01-25 (Tucson flew one from 2024; most of its launches since late 2025 are at 18Z):
 
 | Afternoons | Top | n | Median | 90% | 95% | 99% | Highest | Over 40 kt | Over 50 kt |
 |---|---|---|---|---|---|---|---|---|---|
 | Every sounding | 13,000 ft | 238 | 20 | 35 | 40 | 49 | 55 | 10 | 2 |
-| Fit, no wind limit | 13,000 ft | 197 | 18 | 31 | 37 | 46 | 55 | 5 | 1 |
-| Fit, no wind limit | 10,000 ft | 197 | 16 | 26 | 31 | 36 | 50 | 2 | 0 |
+| Fit, no wind limit | 13,000 ft | 199 | 18 | 31 | 37 | 46 | 55 | 5 | 1 |
+| Fit, no wind limit | 10,000 ft | 199 | 16 | 26 | 31 | 36 | 50 | 2 | 0 |
 
-April to October, to 13,000 ft, fit with no wind limit: 00Z median 18, 95% 37, highest 46 (188 afternoons); 18Z median 17, 95% 35, highest 40 (135).
+April to October, to 13,000 ft, fit with no wind limit: 00Z median 18, 95% 35, highest 56 (338 afternoons); 18Z median 17, 95% 35, highest 40 (136).
 
-So at Eloy, on an afternoon fit to jump, the fastest wind below 13,000 ft was typically about 20 kt and under 40 kt on 19 afternoons in 20; over 50 kt on 4 of 321 evenings and 1 of 197 middays. Slower than LSPC's (median 33, 95% 57).
+So at Eloy, on an afternoon fit to jump, the fastest wind below 13,000 ft was typically about 20 kt and about 40 kt or under on 19 afternoons in 20; over 50 kt on 12 of 551 evenings (all between November and March: April to October's highest was 56) and 1 of 199 middays. Slower than LSPC's (median 33, 95% 57).
 
 ## What this is not
 
 - Not Eloy: Tucson is 55 mi away and about 1,000 ft higher, so its lowest levels start near 1,000 ft above Eloy's field.
 - Not the forecast the card shows: measured winds, which nothing here compares with Open-Meteo's.
-- One year of "fit" only: KP08's reports were fetched for 2024-12-01 to 2026-01-26; the request for the year before was refused by IEM ("Too many requests", after nine requests sent at once), so 411 of the 00Z soundings have no reports beside them and are in "every sounding" only. Not asked again.
+- KP08's reports cover 2023-12-01 to 2026-01-26 (the first year's request was refused once, "Too many requests", after nine sent at once, and fetched alone the same day at her word). 159 of the 00Z soundings had under an hour of reports and are in "every sounding" only.
 - Tucson's third year stops at 2026-01-26 in the file IEM sent for 2025-12-01 to 2026-12-01; whether the archive or the request stops there was not checked.
 
 ## Taken out as bad data
 
-Nine levels more than 40 kt faster than every level beside them (`drop_spikes` in the script, which prints the count). Seven are plainly not measurements (149 to 171 kt on Tucson's surface level under 7 to 11 kt, and one level at 109,498 ft). Two may be real: 58 kt (2024-08-01 00Z) and 48 kt (2025-07-22 00Z) on the surface level in the monsoon, which thunderstorm outflow can give; both are under the 13,000 ft maxima of their soundings' fit rows only if they were not fit afternoons, which was not checked.
+Nine levels more than 40 kt faster than every level beside them (`drop_spikes` in the script, which prints the count). Seven are plainly not measurements (149 to 171 kt on Tucson's surface level under 7 to 11 kt, and one level at 109,498 ft). Two may be real: 58 kt (2024-08-01 00Z) and 48 kt (2025-07-22 00Z) on the surface level in the monsoon, which thunderstorm outflow can give. With them out, those two evenings' figures are the fastest wind of the levels left; whether either was a fit afternoon was not checked.
 
 ## How it was made
 
