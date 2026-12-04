@@ -759,3 +759,12 @@ describe('the day Open-Meteo’s default model changes', () => {
     expect(days.map((d) => [d.day, d.hrrrCompared])).toEqual([['2026-11-24', 2], ['2026-11-25', 3]]);
   });
 });
+
+describe('surfaceWindLinesAt (a drop zone’s own repository keeps its own samples)', () => {
+  it('keeps the lines sampled at the drop zone named and drops another’s, in order', async () => {
+    const { surfaceWindLinesAt } = await import('../src/domain/surfaceWindSources');
+    const line = (at: string, dz: string) => `@@parity ${JSON.stringify({ kind: 'surfacewind', v: 3, at, dz })}`;
+    const text = [line('2026-12-01T01:00:00Z', '40.1,-96.2'), line('2026-12-04T02:00:00Z', '32.5,-111.5'), line('2026-12-04T03:00:00Z', '32.5,-111.5')].join('\n');
+    expect(surfaceWindLinesAt(text, '32.5,-111.5')).toEqual([line('2026-12-04T02:00:00Z', '32.5,-111.5'), line('2026-12-04T03:00:00Z', '32.5,-111.5')]);
+  });
+});

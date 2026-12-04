@@ -926,6 +926,17 @@ export function unarchivedSurfaceWindLines(fresh: string, archived: string): str
   return [...out.entries()].sort((a, b) => a[0].localeCompare(b[0])).map((x) => x[1]);
 }
 
+/** The lines whose sample was taken at this drop zone (`dz`, "lat,lon" as
+ *  the sampler writes it), in their order. A drop zone's own repository
+ *  keeps only its own samples: Eloy's came with LSPC's December file from
+ *  the import and were appended to it (the maintainer, 2026-12-04: take
+ *  LSPC's records out and keep only Eloy's from now on). */
+export function surfaceWindLinesAt(text: string, dz: string): string[] {
+  return surfaceWindLineRecords(text)
+    .filter((x) => x.record.dz === dz)
+    .map((x) => x.line);
+}
+
 /** An archive file's lines with new ones merged in, oldest first, so a
  *  second run in the same month keeps the file in order. */
 export function mergeSurfaceWindLines(existing: string, added: readonly string[]): string[] {

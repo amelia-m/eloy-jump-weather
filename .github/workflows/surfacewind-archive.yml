@@ -42,6 +42,9 @@ jobs:
       - name: Archive the surface-wind sampler's records no archive holds yet
         env:
           GH_TOKEN: ${{ github.token }}
+          # The drop zone whose samples alone the archive keeps (--this-dz).
+          DZ_CONFIG: ${{ vars.DZ_CONFIG }}
+          DZ_PREVIEW: ${{ vars.DZ_PREVIEW }}
         shell: bash
         run: |
           mkdir -p swlogs data/parity
@@ -60,7 +63,7 @@ jobs:
           shopt -s nullglob
           fresh=(swlogs/*.jsonl)
           [ ${#fresh[@]} -gt 0 ] || { echo "no surface-wind artifacts to archive"; exit 0; }
-          npx tsx scripts/surfaceWindArchive.ts --fresh "${fresh[@]}" \
+          npx tsx scripts/surfaceWindArchive.ts --this-dz --fresh "${fresh[@]}" \
             --archives data/parity/surfacewind-*.jsonl.gz --out "data/parity/surfacewind-$(date -u +%Y-%m).jsonl.gz"
       - name: Commit the archive
         shell: bash
