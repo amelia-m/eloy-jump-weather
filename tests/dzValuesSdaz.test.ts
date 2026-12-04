@@ -66,7 +66,7 @@ describe('the stations', () => {
     const html = await appAt('', '/');
     const text = textOf(html);
     expect(text).toContain('Observed at KP08 (13 mi NE of the DZ)');
-    expect(text).toContain('Observations are from KP08, about 13 mi NE of the drop zone');
+    expect(text).toContain('Observations are from KP08, about 13 mi NE, not at the drop zone');
     expect(html).toContain('IEM observation · P08');
     expect(html).toContain('station=P08&amp;network=AZ_ASOS');
     expect(html).toContain('NWS observation · KP08');

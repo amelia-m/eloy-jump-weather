@@ -16,7 +16,7 @@ import type { CurrentConditions, SourceStatus, TafForecast, WeatherSnapshot } fr
  * No shipped config had any of these until 2026-12-02, which is why three
  * reviews of that day found faults nothing had shown: LSPC's QR code under
  * another address, readers counted into LSPC's counter, LSPC's attribution
- * on another drop zone's GPS point, "0 mi N ... not from the field" for a
+ * on another drop zone's GPS point, "0 mi N ... not at the drop zone" for a
  * station on the field, a loop with no ring and no word why, and broken
  * links under GitHub's words. Each has its test here. */
 
@@ -104,16 +104,16 @@ describe('the jump-run image, with a GPS point and landing areas apart from the 
 });
 
 describe('a reporting station on the field', () => {
-  it('is said to be at the field on the banner, with no distance, bearing or "not from the field"', async () => {
+  it('is said to be at the field on the banner, with no distance, bearing or "not at the drop zone"', async () => {
     const text = textOf(await appAt('', '/'));
-    expect(text).toContain('Observations are from KZZV, at the field; forecasts and winds are gridded to the drop zone.');
+    expect(text).toContain('Observations are from KZZV, at the drop zone; forecasts and winds are gridded to the drop zone.');
     expect(text).not.toContain('0 mi');
-    expect(text).not.toContain('not from the field');
+    expect(text).not.toContain('not at the drop zone');
   });
 
   it('is said to be at the field on the Wind card', async () => {
     const text = textOf(cardOf(await appAt('', '/'), 'Wind'));
-    expect(text).toContain('Observed at KZZV (at the field)');
+    expect(text).toContain('Observed at KZZV (at the drop zone)');
     expect(text).not.toMatch(/\d mi [A-Z]+ of the DZ/);
   });
 
@@ -136,7 +136,7 @@ describe('a reporting station on the field', () => {
       wxString: null,
     };
     const metar = textOf(renderToStaticMarkup(createElement(MetarPanel, { current, unit: 'kt', onUnitChange: () => {}, tempUnit: 'F', onTempUnitChange: () => {} })));
-    expect(metar).toContain('Fourth Field Automated Station · at the field');
+    expect(metar).toContain('Fourth Field Automated Station · at the drop zone');
     expect(metar).not.toContain('0 mi');
     const levels = [0, 1000, 2000].map((altitudeFtAgl) => ({ altitudeFtAgl, altitudeFtMsl: altitudeFtAgl + 1000, directionDeg: 270, speedKt: 10, tempC: 5 }));
     const aloft = textOf(
@@ -152,7 +152,7 @@ describe('a reporting station on the field', () => {
         }),
       ),
     );
-    expect(aloft).toContain('Observed at KZZV (at the field)');
+    expect(aloft).toContain('Observed at KZZV (at the drop zone)');
   });
 
   it('by the sentence’s own rule: a distance that rounds to no miles, whatever the bearing', async () => {
@@ -161,11 +161,11 @@ describe('a reporting station on the field', () => {
     const far = { distanceMi: 0.5, bearingDeg: 200, compass: 'SSW' };
     expect(atTheField(near)).toBe(true);
     expect(atTheField(far)).toBe(false);
-    expect(stationWhere('about ', 'the drop zone', near)).toBe('at the field');
+    expect(stationWhere('about ', 'the drop zone', near)).toBe('at the drop zone');
     expect(stationWhere('about ', 'the drop zone', far)).toBe('about 1 mi SSW of the drop zone');
     expect(stationWhere('~', 'the DZ', { distanceMi: 11.5, bearingDeg: 61, compass: 'ENE' })).toBe('~12 mi ENE of the DZ');
-    expect(stationSentence(near)).toBe('Observations are from KZZV, at the field');
-    expect(stationSentence(far)).toBe('Observations are from KZZV, about 1 mi SSW of the drop zone, not from the field');
+    expect(stationSentence(near)).toBe('Observations are from KZZV, at the drop zone');
+    expect(stationSentence(far)).toBe('Observations are from KZZV, about 1 mi SSW, not at the drop zone');
   });
 });
 

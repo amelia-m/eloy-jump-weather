@@ -323,18 +323,21 @@ export const atTheField = (offset: DzOffset): boolean => Math.round(offset.dista
  * of 2026-12-02).
  */
 export function stationWhere(lead: string, of: string, offset: DzOffset = METAR_STATION_OFFSET): string {
-  return atTheField(offset) ? 'at the field' : `${lead}${Math.round(offset.distanceMi)} mi ${offset.compass} of ${of}`;
+  return atTheField(offset) ? 'at the drop zone' : `${lead}${Math.round(offset.distanceMi)} mi ${offset.compass} of ${of}`;
 }
 
 /** Where the observations are taken, as the banner says it: a limit on
  *  every reading on the page, so the full note and the short line both
  *  carry it (the maintainer, 2026-11-24: in plain view, not in a fold). A
- *  station on the field is said to be there, with no "not from the field":
+ *  station on the field is said to be at the drop zone, with no "not at the drop zone":
  *  that caveat is for weighing a gap, and it was printed, with a made-up
  *  "0 mi N", for a station that had none (the review of 2026-12-02). */
 export function stationSentence(offset: DzOffset = METAR_STATION_OFFSET): string {
-  if (atTheField(offset)) return `Observations are from ${SITE.metarStation.id}, at the field`;
-  return `Observations are from ${SITE.metarStation.id}, ${stationWhere('about ', 'the drop zone', offset)}, not from the field`;
+  if (atTheField(offset)) return `Observations are from ${SITE.metarStation.id}, at the drop zone`;
+  // "Not at the drop zone", not "not from the field" (the maintainer,
+  // 2026-12-04), and the distance without "of the drop zone", which would
+  // name it twice in one clause.
+  return `Observations are from ${SITE.metarStation.id}, about ${Math.round(offset.distanceMi)} mi ${offset.compass}, not at the drop zone`;
 }
 
 /** The deployed site's main address: where the Share page's link and its QR

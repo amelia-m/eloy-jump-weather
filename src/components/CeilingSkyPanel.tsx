@@ -223,7 +223,7 @@ export function CeilingSkyPanel({
           <p className="muted small sky-compare">
               How the NWS and Open-Meteo cloud cover compared with {SITE.metarStation.id}, {CLOUD_COMPARISON.period}. Each figure is the share of hours a forecast was at or above {CEILING_EIGHTHS}/8 (
               {CEILING_EIGHTHS * 12.5}%), the least a broken layer covers.{' '}
-              {SITE.metarStation.id} is {atTheField(METAR_STATION_OFFSET) ? 'at the field' : `about ${Math.round(METAR_STATION_OFFSET.distanceMi)} mi away`}. On
+              {SITE.metarStation.id} is {atTheField(METAR_STATION_OFFSET) ? 'at the drop zone' : `about ${Math.round(METAR_STATION_OFFSET.distanceMi)} mi away`}. On
               hours it reported a ceiling: NWS {CLOUD_COMPARISON.ceilingHours.nws}%; Open-Meteo{' '}
               {CLOUD_COMPARISON.ceilingHours.omStart}% in the first hours of its runs and{' '}
               {CLOUD_COMPARISON.ceilingHours.omDayAhead}% a day ahead. With no ceiling: NWS{' '}

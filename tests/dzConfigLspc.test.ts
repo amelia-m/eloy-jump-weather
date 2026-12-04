@@ -451,7 +451,7 @@ const CHECKS: Check[] = [
       expectOn(page.disclaimerLine(), `>In development: not endorsed by USPA or ${cfg.page?.disclaimerNames}.<`);
       // The station and the distance are worked from the moved values, so
       // they are held to the words the banner had before the move.
-      expectOn(page.disclaimerLine(), 'Observations are from KPMV, about 11 mi ENE of the drop zone, not from the field');
+      expectOn(page.disclaimerLine(), 'Observations are from KPMV, about 11 mi ENE, not at the drop zone');
       expect(Math.round(METAR_STATION_OFFSET.distanceMi)).toBe(11);
     },
   },
