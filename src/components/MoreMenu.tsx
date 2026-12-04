@@ -2,7 +2,7 @@ import { VIEW_HASH, VIEW_LABEL } from '../config/views';
 import { PageLink } from './AppFooter';
 import { Panel } from './common/Panel';
 import { SITE_PAGES } from './sitePages';
-import { DzLinks } from './DzLinks';
+import { DzLinks, NearbyPlaces } from './DzLinks';
 
 /**
  * The trial layout's "More" page (option C): what is not today's weather
@@ -38,6 +38,7 @@ export function MoreMenu(): JSX.Element {
         </ul>
       </Panel>
       <DzLinks />
+      <NearbyPlaces />
     </>
   );
 }

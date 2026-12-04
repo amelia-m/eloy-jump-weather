@@ -64,6 +64,15 @@ describe('the page built for Skydive Arizona’s config', () => {
     expect(text).not.toMatch(/lb (over|under)|\bsafe\b|\btoo\b|\bat it\b/i);
   });
 
+  it('lists the Eloy grocery store under Near the DZ, with its distance worked from the two points', async () => {
+    const text = textOf(await appAt('#about'));
+    expect(text).toContain('Near the DZ');
+    // IGA's point for the store against the config's reference point: 4.2 mi
+    // at 155°, SSE on a 16-point compass.
+    expect(text).toMatch(/Rccm Foodtown IGA Market\s*: a grocery store at 13 North Santa Cruz, Eloy, in IGA’s store list, 4\.2 mi SSE/);
+    expect(text).toContain('Distances are in a straight line from the drop zone, not by road.');
+  });
+
   it('names Skydive Arizona, not LSPC, as not having endorsed the page', async () => {
     const text = textOf(await appAt(''));
     expect(text).toContain('not endorsed or approved by USPA, Skydive Arizona, or any instructor or S&TA');

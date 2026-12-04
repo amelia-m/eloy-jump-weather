@@ -239,6 +239,12 @@ What the dispatching session chose and the maintainer has not yet carries a `not
 | `links[].label` | string | yes | 5 | The link’s own words. |
 | `links[].url` | URL (https) | yes | 5 | The address. |
 | `links[].about` | string | no | 5 | What it is, where the label does not say. |
+| `nearby` | list of objects | no | 5 | The "Near the DZ" list: places in town a visiting jumper looks for (a grocery store, a pharmacy), each with the point the page measures its straight-line distance from the drop zone to. Links and a distance only, nothing copied from the pages. |
+| `nearby[].label` | string | yes | 5 | Its name, as its own page or listing gives it. |
+| `nearby[].url` | URL (https) | yes | 5 | The address of its own page, or of the listing that names it. |
+| `nearby[].about` | string | no | 5 | What it is, where the label does not say. |
+| `nearby[].lat` | number, -90 to 90 | yes | 5 | Latitude, decimal degrees north. |
+| `nearby[].lon` | number, -180 to 180 | yes | 5 | Longitude, decimal degrees east (negative in the United States). |
 | `page` | object | no | 6 | Its words (scope row 6). |
 | `page.title` | string | no | 6 | The browser tab’s title. |
 | `page.heading` | string | no | 6 | The page’s main heading. |

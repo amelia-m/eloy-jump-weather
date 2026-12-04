@@ -1,5 +1,7 @@
 import { DZ } from './dz';
 import type { DzConfig } from './dz/shape';
+import { haversineMiles, initialBearingDeg } from '../domain/geo';
+import { compass } from '../domain/units';
 
 /**
  * The drop zone's own pages, drawn as "At the DZ" on `#about` and on the
@@ -35,3 +37,27 @@ export function dzLinksFrom(config: DzConfig): readonly DzLink[] {
 }
 
 export const DZ_LINKS: readonly DzLink[] = dzLinksFrom(DZ);
+
+/** A place in town, drawn as "Near the DZ": the link, what it is, and how
+ *  far it lies from the drop zone's reference point in a straight line,
+ *  worked from the two points rather than written down (the maintainer,
+ *  2026-12-04: the nearest grocery store and pharmacy). A straight line,
+ *  not a drive: the card says so. */
+export interface NearbyPlace extends DzLink {
+  distanceMi: number;
+  /** 16-point compass direction from the drop zone. */
+  direction: string;
+}
+
+export function nearbyFrom(config: DzConfig): readonly NearbyPlace[] {
+  const { lat, lon } = config.site.referencePoint;
+  return (config.nearby ?? []).map((p) => ({
+    label: p.label,
+    url: p.url,
+    ...(p.about !== undefined ? { about: p.about } : {}),
+    distanceMi: haversineMiles(lat, lon, p.lat, p.lon),
+    direction: compass(initialBearingDeg(lat, lon, p.lat, p.lon)),
+  }));
+}
+
+export const DZ_NEARBY: readonly NearbyPlace[] = nearbyFrom(DZ);

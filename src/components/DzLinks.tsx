@@ -1,4 +1,4 @@
-import { DZ_LINKS, type DzLink } from '../config/dzLinks';
+import { DZ_LINKS, DZ_NEARBY, type DzLink, type NearbyPlace } from '../config/dzLinks';
 import { Panel } from './common/Panel';
 
 /**
@@ -27,6 +27,39 @@ export function DzLinks({ links = DZ_LINKS }: { links?: readonly DzLink[] }): JS
       <p className="muted small">
         These pages belong to the drop zone or to businesses at it, not to this site. Prices, hours and
         rules are on them, not copied here.
+      </p>
+    </Panel>
+  );
+}
+
+/**
+ * "Near the DZ": places in town a visiting jumper looks for (the
+ * maintainer, 2026-12-04: the nearest grocery store and pharmacy), apart
+ * from "At the DZ" so that card's line on whose pages it holds stays true.
+ * Each with its straight-line distance and direction from the drop zone,
+ * worked from the two points (src/config/dzLinks.ts); the card says it is
+ * not a drive. Nothing when the config lists none.
+ */
+export function NearbyPlaces({ places = DZ_NEARBY }: { places?: readonly NearbyPlace[] }): JSX.Element | null {
+  if (places.length === 0) return null;
+  return (
+    <Panel title="Near the DZ" subtitle="in town">
+      <ul className="about-pages">
+        {places.map((place) => (
+          <li key={place.url}>
+            <a href={place.url} target="_blank" rel="noopener noreferrer">
+              {place.label}
+            </a>
+            <span className="muted small">
+              {place.about ? `: ${place.about}, ` : ': '}
+              {place.distanceMi.toFixed(1)} mi {place.direction}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="muted small">
+        Distances are in a straight line from the drop zone, not by road. Hours and what each place
+        stocks are on its own page; check before you drive.
       </p>
     </Panel>
   );

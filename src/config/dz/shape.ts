@@ -946,6 +946,18 @@ const links = list(
   { unique: (l) => l.url, uniqueField: 'url' },
 );
 
+const nearby = list(
+  object('A place near the drop zone, not at it.', {
+    label: text('Its name, as its own page or listing gives it.'),
+    url: link('The address of its own page, or of the listing that names it.'),
+    about: optional(text('What it is, where the label does not say.')),
+    lat,
+    lon,
+  }),
+  'The "Near the DZ" list: places in town a visiting jumper looks for (a grocery store, a pharmacy), each with the point the page measures its straight-line distance from the drop zone to. Links and a distance only, nothing copied from the pages.',
+  { unique: (l) => l.url, uniqueField: 'url' },
+);
+
 const page = object('Its words (scope row 6).', {
   title: optional(text('The browser tab’s title.')),
   heading: optional(text('The page’s main heading.')),
@@ -1104,6 +1116,7 @@ export const DZ_CONFIG_SHAPE = object(
     facts: optional(facts),
     hazards: optional(hazards),
     links: optional(links),
+    nearby: optional(nearby),
     page: optional(page),
     extras: optional(extras),
   },
@@ -1145,6 +1158,7 @@ export const SCOPE_ROW: Readonly<Record<Exclude<keyof DzConfig, keyof Provenance
   facts: 4,
   hazards: 4,
   links: 5,
+  nearby: 5,
   page: 6,
   extras: 7,
 };
