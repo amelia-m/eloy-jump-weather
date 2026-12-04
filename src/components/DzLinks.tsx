@@ -43,7 +43,7 @@ export function DzLinks({ links = DZ_LINKS }: { links?: readonly DzLink[] }): JS
 export function NearbyPlaces({ places = DZ_NEARBY }: { places?: readonly NearbyPlace[] }): JSX.Element | null {
   if (places.length === 0) return null;
   return (
-    <Panel title="Near the DZ" subtitle="in town">
+    <Panel title="Near the DZ" subtitle="by road from the drop zone">
       <ul className="about-pages">
         {places.map((place) => (
           <li key={place.url}>
@@ -54,7 +54,12 @@ export function NearbyPlaces({ places = DZ_NEARBY }: { places?: readonly NearbyP
               {place.about ? `: ${place.about}, ` : ': '}
               {place.roadMi !== undefined
                 ? `${place.roadMi.toFixed(1)} mi by road (${place.distanceMi.toFixed(1)} mi ${place.direction} in a straight line)`
-                : `${place.distanceMi.toFixed(1)} mi ${place.direction} in a straight line`}
+                : `${place.distanceMi.toFixed(1)} mi ${place.direction} in a straight line`}{' '}
+              (
+              <a href={place.directionsUrl} target="_blank" rel="noopener noreferrer">
+                directions
+              </a>
+              )
             </span>
           </li>
         ))}
@@ -65,7 +70,7 @@ export function NearbyPlaces({ places = DZ_NEARBY }: { places?: readonly NearbyP
           OpenStreetMap contributors
         </a>
         ), worked out once, from the road nearest the drop zone&rsquo;s reference point; straight lines are from the point itself.
-        Hours and what each place stocks are on its own page; check before you drive.
+        Each directions link opens Google Maps to the place&rsquo;s point, from wherever you are. Hours and what each place offers are on its own page; check before you drive.
       </p>
     </Panel>
   );

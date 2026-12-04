@@ -74,6 +74,17 @@ describe('the page built for Skydive Arizona’s config', () => {
     expect(text).toMatch(/Sun Life Health, Eloy: pharmacy\s*: the pharmacy at Sun Life’s Eloy clinic, 205 N\. Stuart Blvd\., its hours on the page, 5\.2 mi by road \(4\.0 mi SSE in a straight line\)/);
     // The hospital page's own map pin: 5.1 mi at 159°.
     expect(text).toMatch(/Exceptional Community Hospital, Eloy\s*: a hospital with an emergency room at 340 E Milligan Rd\., open 24\/7 by its own page, 6\.1 mi by road \(5\.1 mi SSE in a straight line\)/);
+    // The Census geocoder's point for Banner's address: 9.2 mi at 304°.
+    expect(text).toMatch(/Banner Casa Grande Medical Center\s*: a hospital at 1800 E Florence Blvd\., Casa Grande, 14\.6 mi by road \(9\.2 mi NW in a straight line\)/);
+  });
+
+  it('gives each nearby place a directions link to its own point', async () => {
+    const html = await appAt('#about');
+    const sdaz = (await import('../src/config/dz/sdaz.json')).default;
+    const links = [...html.matchAll(/href="(https:\/\/www\.google\.com\/maps\/dir\/[^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, '&'));
+    expect(links).toEqual(
+      sdaz.nearby.map((p) => `https://www.google.com/maps/dir/?api=1&destination=${p.lat}%2C${p.lon}&travelmode=driving`),
+    );
   });
 
   it('opens the dashboard, not an empty research page, at #parity and #wind-errors', async () => {

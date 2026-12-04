@@ -50,7 +50,17 @@ export interface NearbyPlace extends DzLink {
   /** The drive, where a router has worked it out (the maintainer,
    *  2026-12-04, asked for a driving distance over the straight line). */
   roadMi?: number;
+  /** Directions to the place's point in Google Maps, from wherever the
+   *  reader is: the maintainer, 2026-12-04, asked for a directions link.
+   *  Google's documented cross-platform address (`/maps/dir/?api=1`) opens
+   *  the Maps app on a phone; the point, not the name, so it lands where
+   *  the config's point is. */
+  directionsUrl: string;
 }
+
+/** Google Maps directions to a point, from the reader's own location. */
+export const directionsTo = (lat: number, lon: number): string =>
+  `https://www.google.com/maps/dir/?api=1&destination=${lat}%2C${lon}&travelmode=driving`;
 
 export function nearbyFrom(config: DzConfig): readonly NearbyPlace[] {
   const { lat, lon } = config.site.referencePoint;
@@ -61,6 +71,7 @@ export function nearbyFrom(config: DzConfig): readonly NearbyPlace[] {
     distanceMi: haversineMiles(lat, lon, p.lat, p.lon),
     direction: compass(initialBearingDeg(lat, lon, p.lat, p.lon)),
     ...(p.road !== undefined ? { roadMi: p.road.mi } : {}),
+    directionsUrl: directionsTo(p.lat, p.lon),
   }));
 }
 

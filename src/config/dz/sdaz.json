@@ -284,6 +284,21 @@
       "source": "Exceptional Community Hospital's Eloy page, read 2026-12-04",
       "date": "2026-12-04",
       "note": "The maintainer, 2026-12-04, asked for the nearest hospital. The hospital's own Eloy page, opened by curl that day, gives 340 E Milligan Rd. and calls it a \"Full-Service Hospital & ER\" open 24/7. The point is the place pin of the map link on that page (a Google Maps short link, read from its redirect that day); the US Census geocoder did not know the address. The road distance is OSRM's demo router from the reference point, 6.13 mi, about 17 minutes. Not checked: what care it gives a skydiving injury, or whether it is the one EMS would take a jumper to; Banner Casa Grande Medical Center is the larger hospital in the area and is not listed."
+    },
+    {
+      "label": "Banner Casa Grande Medical Center",
+      "url": "https://www.bannerhealth.com/locations/casa-grande/banner-casa-grande-medical-center",
+      "about": "a hospital at 1800 E Florence Blvd., Casa Grande",
+      "lat": 32.879641,
+      "lon": -111.710022,
+      "road": {
+        "mi": 14.6,
+        "source": "OSRM on OpenStreetMap (router.project-osrm.org)",
+        "date": "2026-12-04"
+      },
+      "source": "Banner Health's Casa Grande page, its address read there in a browser 2026-12-04",
+      "date": "2026-12-04",
+      "note": "The maintainer, 2026-12-04, asked for it beside the Eloy hospital and gave its address from Banner's own page (1800 E Florence Blvd, Casa Grande, AZ 85122), which answered this session's request with a 403. A web search the same day gave the same address and said its emergency room is open 24/7 and that it is a Level IV trauma center; neither was read on Banner's page, so the card says neither. The point is the US Census geocoder's for the address (matched \"1800 E FLORENCE BLVD, CASA GRANDE, AZ, 85122\"); the road distance is OSRM's demo router from the reference point, 14.62 mi, about 25 minutes. Not checked: where EMS would take an injured jumper."
     }
   ],
   "page": {
