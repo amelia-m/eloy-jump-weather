@@ -245,6 +245,8 @@ What the dispatching session chose and the maintainer has not yet carries a `not
 | `nearby[].about` | string | no | 5 | What it is, where the label does not say. |
 | `nearby[].lat` | number, -90 to 90 | yes | 5 | Latitude, decimal degrees north. |
 | `nearby[].lon` | number, -180 to 180 | yes | 5 | Longitude, decimal degrees east (negative in the United States). |
+| `nearby[].road` | object | no | 5 | The drive from the drop zone, as a road router worked it out once: its source names the router and its road data, its date the day. |
+| `nearby[].road.mi` | number (mi), 0 to 500 | yes | 5 | Driving distance from the drop zone, in statute miles. |
 | `page` | object | no | 6 | Its words (scope row 6). |
 | `page.title` | string | no | 6 | The browser tab’s title. |
 | `page.heading` | string | no | 6 | The page’s main heading. |

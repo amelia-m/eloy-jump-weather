@@ -47,6 +47,9 @@ export interface NearbyPlace extends DzLink {
   distanceMi: number;
   /** 16-point compass direction from the drop zone. */
   direction: string;
+  /** The drive, where a router has worked it out (the maintainer,
+   *  2026-12-04, asked for a driving distance over the straight line). */
+  roadMi?: number;
 }
 
 export function nearbyFrom(config: DzConfig): readonly NearbyPlace[] {
@@ -57,6 +60,7 @@ export function nearbyFrom(config: DzConfig): readonly NearbyPlace[] {
     ...(p.about !== undefined ? { about: p.about } : {}),
     distanceMi: haversineMiles(lat, lon, p.lat, p.lon),
     direction: compass(initialBearingDeg(lat, lon, p.lat, p.lon)),
+    ...(p.road !== undefined ? { roadMi: p.road.mi } : {}),
   }));
 }
 

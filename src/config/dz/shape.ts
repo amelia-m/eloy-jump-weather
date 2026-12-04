@@ -953,6 +953,11 @@ const nearby = list(
     about: optional(text('What it is, where the label does not say.')),
     lat,
     lon,
+    road: optional(
+      object('The drive from the drop zone, as a road router worked it out once: its source names the router and its road data, its date the day.', {
+        mi: number('Driving distance from the drop zone, in statute miles.', { min: 0, max: 500, unit: 'mi' }),
+      }),
+    ),
   }),
   'The "Near the DZ" list: places in town a visiting jumper looks for (a grocery store, a pharmacy), each with the point the page measures its straight-line distance from the drop zone to. Links and a distance only, nothing copied from the pages.',
   { unique: (l) => l.url, uniqueField: 'url' },

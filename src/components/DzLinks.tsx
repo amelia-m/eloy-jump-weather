@@ -52,14 +52,20 @@ export function NearbyPlaces({ places = DZ_NEARBY }: { places?: readonly NearbyP
             </a>
             <span className="muted small">
               {place.about ? `: ${place.about}, ` : ': '}
-              {place.distanceMi.toFixed(1)} mi {place.direction}
+              {place.roadMi !== undefined
+                ? `${place.roadMi.toFixed(1)} mi by road (${place.distanceMi.toFixed(1)} mi ${place.direction} in a straight line)`
+                : `${place.distanceMi.toFixed(1)} mi ${place.direction} in a straight line`}
             </span>
           </li>
         ))}
       </ul>
       <p className="muted small">
-        Distances are in a straight line from the drop zone, not by road. Hours and what each place
-        stocks are on its own page; check before you drive.
+        Road distances are the OSRM router&rsquo;s on OpenStreetMap&rsquo;s roads (map data &copy;{' '}
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+          OpenStreetMap contributors
+        </a>
+        ), worked out once, from the road nearest the drop zone&rsquo;s reference point; straight lines are from the point itself.
+        Hours and what each place stocks are on its own page; check before you drive.
       </p>
     </Panel>
   );

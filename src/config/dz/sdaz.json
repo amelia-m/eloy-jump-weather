@@ -246,9 +246,14 @@
       "about": "a grocery store at 13 North Santa Cruz, Eloy, in IGA’s store list",
       "lat": 32.749554,
       "lon": -111.54872,
+      "road": {
+        "mi": 5.4,
+        "source": "OSRM on OpenStreetMap (router.project-osrm.org)",
+        "date": "2026-12-04"
+      },
       "source": "IGA's store list (iga.com/find-a-store), read 2026-12-04",
       "date": "2026-12-04",
-      "note": "The maintainer, 2026-12-04, asked for the nearest grocery store. Its name, address and point are IGA's own store list's, opened by curl that day (it was on page 88 that day; the link is the list's first page, since a page number moves as stores are added). The store's weekly-ad page that the list links (foodtowniga.ideal.sale/34365) answered 200 but drew nothing to say which of Food Town's two stores it is, so it is not linked. Listings elsewhere also name an IGA at 5251 N Robson Blvd, Eloy, which IGA's list does not hold; the next IGA in the list is Food Town IGA in Arizona City, 6.1 mi WSW."
+      "note": "The maintainer, 2026-12-04, asked for the nearest grocery store. Its name, address and point are IGA's own store list's, opened by curl that day (it was on page 88 that day; the link is the list's first page, since a page number moves as stores are added). The store's weekly-ad page that the list links (foodtowniga.ideal.sale/34365) answered 200 but drew nothing to say which of Food Town's two stores it is, so it is not linked. Listings elsewhere also name an IGA at 5251 N Robson Blvd, Eloy, which IGA's list does not hold; the next IGA in the list is Food Town IGA in Arizona City, 6.1 mi WSW. The road distance is OSRM's demo router (router.project-osrm.org) from the reference point to IGA's point, asked 2026-12-04: 5.36 mi, about 15 minutes, starting where it snapped the reference point, North Taylor Street, 42 m away."
     }
   ],
   "page": {
