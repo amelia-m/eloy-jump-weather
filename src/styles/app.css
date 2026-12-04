@@ -1,5 +1,10 @@
 :root {
-  --bg: #0e1116;
+  /* Eloy's copy: a dark maroon page behind the same cards, so it reads apart
+     from LSPC's at a glance (the maintainer, 2026-12-04: "make the background
+     dark maroon for now just to differentiate from lspc"). Contrast against
+     it, worked 2026-12-04 by the WCAG formula: text 15.1, muted 6.8, the
+     caution red 5.9, the watch amber 10.1, the accent blue 7.1. */
+  --bg: #2a0f14;
   --panel: #171c24;
   --panel-2: #1f2630;
   --border: #2a323d;
