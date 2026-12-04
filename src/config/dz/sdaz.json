@@ -254,6 +254,21 @@
       "source": "IGA's store list (iga.com/find-a-store), read 2026-12-04",
       "date": "2026-12-04",
       "note": "The maintainer, 2026-12-04, asked for the nearest grocery store. Its name, address and point are IGA's own store list's, opened by curl that day (it was on page 88 that day; the link is the list's first page, since a page number moves as stores are added). The store's weekly-ad page that the list links (foodtowniga.ideal.sale/34365) answered 200 but drew nothing to say which of Food Town's two stores it is, so it is not linked. Listings elsewhere also name an IGA at 5251 N Robson Blvd, Eloy, which IGA's list does not hold; the next IGA in the list is Food Town IGA in Arizona City, 6.1 mi WSW. The road distance is OSRM's demo router (router.project-osrm.org) from the reference point to IGA's point, asked 2026-12-04: 5.36 mi, about 15 minutes, starting where it snapped the reference point, North Taylor Street, 42 m away."
+    },
+    {
+      "label": "Sun Life Health, Eloy: pharmacy",
+      "url": "https://www.sunlifehealth.org/location/eloy/",
+      "about": "the pharmacy at Sun Life’s Eloy clinic, 205 N. Stuart Blvd., open to everyone, its hours on the page",
+      "lat": 32.751034,
+      "lon": -111.552043,
+      "road": {
+        "mi": 5.2,
+        "source": "OSRM on OpenStreetMap (router.project-osrm.org)",
+        "date": "2026-12-04"
+      },
+      "source": "Sun Life Health's Eloy page, read 2026-12-04",
+      "date": "2026-12-04",
+      "note": "The maintainer, 2026-12-04, asked for the nearest pharmacy. Sun Life's own Eloy page, opened by curl that day, lists a pharmacy at the clinic with its own line and hours, and says Sun Life's pharmacies offer \"affordable prescriptions to everyone\". Directory listings found that day disagreed on its phone and one marked it closed; the page is the source. The point is the US Census geocoder's for the address (matched \"205 N STUART BLVD, ELOY, AZ, 85131\"); the road distance is OSRM's demo router from the reference point, 5.16 mi, about 15 minutes. No other pharmacy with an Eloy address was found."
     }
   ],
   "page": {

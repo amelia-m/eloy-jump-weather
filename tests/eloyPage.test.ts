@@ -71,6 +71,7 @@ describe('the page built for Skydive Arizona’s config', () => {
     // at 155°, SSE on a 16-point compass.
     expect(text).toMatch(/Rccm Foodtown IGA Market\s*: a grocery store at 13 North Santa Cruz, Eloy, in IGA’s store list, 5\.4 mi by road \(4\.2 mi SSE in a straight line\)/);
     expect(text).toContain('OpenStreetMap contributors');
+    expect(text).toMatch(/Sun Life Health, Eloy: pharmacy\s*: the pharmacy at Sun Life’s Eloy clinic, 205 N\. Stuart Blvd\., open to everyone, its hours on the page, 5\.2 mi by road \(4\.0 mi SSE in a straight line\)/);
   });
 
   it('names Skydive Arizona, not LSPC, as not having endorsed the page', async () => {
