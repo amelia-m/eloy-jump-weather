@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { WindsAloftLevel } from '../domain/types';
 import { compass, round } from '../domain/units';
 import { estimateExitSeparation, secondsToCover, windAtAltitude, windOnTrack } from '../domain/exitSeparation';
-import { CITATIONS, EXIT_SEPARATION_FT, JUMP_RUN_AIRSPEED_NOTE, JUMP_RUN_AIRSPEED_OPENS_KT } from '../config/thresholds';
+import { CITATIONS, EXIT_SEPARATION_FT, JUMP_RUN_AIRSPEED_NOTE, JUMP_RUN_AIRSPEED_OPENS_KT, JUMP_RUN_AIRSPEED_SOURCE } from '../config/thresholds';
 import { SelectField } from './common/SelectField';
 import { SourceLink } from './common/SourceLink';
 import { JumpRunMap } from './JumpRunMap';
@@ -184,7 +184,17 @@ export function ExitSeparation({
             GPS reads the real one.
           </>
         )}{' '}
-        {JUMP_RUN_AIRSPEED_NOTE} Separation at exit only: drift after it is not worked out. Source:{' '}
+        {JUMP_RUN_AIRSPEED_NOTE}
+        {JUMP_RUN_AIRSPEED_SOURCE && (
+          <>
+            {' '}(
+            <a href={JUMP_RUN_AIRSPEED_SOURCE.url} target="_blank" rel="noopener noreferrer">
+              {JUMP_RUN_AIRSPEED_SOURCE.label}
+            </a>
+            , read {JUMP_RUN_AIRSPEED_SOURCE.date})
+          </>
+        )}{' '}
+        Separation at exit only: drift after it is not worked out. Source:{' '}
         <SourceLink citation={CITATIONS.uspaSpotting} /> · <SourceLink citation={CITATIONS.uspaCategoryF} />
       </p>
     </div>

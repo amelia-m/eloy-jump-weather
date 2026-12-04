@@ -19,18 +19,25 @@
  * there are none.
  *
  * With --this-dz the archive keeps only the samples taken at the chosen
- * config's drop zone (DZ_CONFIG; `SITE.dz`, written as the sampler writes
- * it), in what it adds and in the month's file it rewrites: a drop zone's
- * own repository (surfacewind-archive.yml) holds its own samples alone.
+ * config's drop zone (DZ_CONFIG; within OWN_SAMPLE_WITHIN_MI of `SITE.dz`,
+ * so a moved reference point keeps the month's earlier samples), in what it
+ * adds and in the month's file it rewrites: a drop zone's own repository
+ * (surfacewind-archive.yml) holds its own samples alone. The run itself is
+ * `archiveMonth` (src/domain/surfaceWindSources.ts); this file reads and
+ * writes.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { gunzipSync, gzipSync } from 'node:zlib';
-import { mergeSurfaceWindLines, surfaceWindLinesAt, unarchivedSurfaceWindLines } from '../src/domain/surfaceWindSources';
+import { archiveMonth } from '../src/domain/surfaceWindSources';
 
 const args: Record<string, string[]> = {};
 let flag = '';
 for (const a of process.argv.slice(2)) {
-  if (a.startsWith('--')) args[(flag = a.slice(2))] = [];
+  if (a === '--this-dz') {
+    // A switch with no values: what follows it belongs to the list before
+    // it, so `--fresh a --this-dz b` gives both files to --fresh.
+    args['this-dz'] = [];
+  } else if (a.startsWith('--')) args[(flag = a.slice(2))] = [];
   else if (flag) args[flag].push(a);
 }
 const [out] = args.out ?? [];
@@ -46,19 +53,18 @@ const read = (f: string): string => {
 
 // The chosen config's drop zone, only with --this-dz: imported then, so a
 // run without it reads no config, as before.
-const thisDz = args['this-dz'] !== undefined ? await (async () => {
+const near = args['this-dz'] !== undefined ? await (async () => {
   await import('../src/config/dz/forNode');
   const { SITE } = await import('../src/config/site');
-  return `${SITE.dz.lat},${SITE.dz.lon}`;
+  return { lat: SITE.dz.lat, lon: SITE.dz.lon };
 })() : undefined;
-const own = (text: string): string => (thisDz === undefined ? text : surfaceWindLinesAt(text, thisDz).join('\n'));
 
-const existingAll = existsSync(out) ? read(out) : '';
-const existing = own(existingAll);
-const dropped = existingAll.split('\n').filter((l) => l.trim()).length - existing.split('\n').filter((l) => l.trim()).length;
-const archived = [...new Set(args.archives ?? [])].filter((f) => f !== out).map(read).join('\n') + '\n' + existing;
-const added = unarchivedSurfaceWindLines(own(args.fresh.map(read).join('\n')), archived);
-if (added.length || dropped > 0) {
-  writeFileSync(out, gzipSync(mergeSurfaceWindLines(existing, added).join('\n') + '\n', { level: 9 }));
-}
-console.log(`${added.length} records added to ${out}${dropped > 0 ? `; ${dropped} from another drop zone taken out` : ''}`);
+const otherArchives = [...new Set(args.archives ?? [])].filter((f) => f !== out).map(read).join('\n');
+const run = archiveMonth({
+  existing: existsSync(out) ? read(out) : '',
+  fresh: args.fresh.map(read).join('\n'),
+  otherArchives,
+  ...(near ? { near } : {}),
+});
+if (run.write) writeFileSync(out, gzipSync(run.lines.join('\n') + '\n', { level: 9 }));
+console.log(`${run.added} records added to ${out}${run.dropped > 0 ? `; ${run.dropped} from another drop zone taken out` : ''}`);

@@ -29,6 +29,7 @@
  * Pure: records in, summary out. No clock is read; every time is in a record.
  */
 import { extent } from './extent';
+import { haversineMiles } from './geo';
 import { OPEN_METEO_RRFS_MODEL } from './normalize';
 import { median, spreadOf, type Spread } from './paritySummary';
 
@@ -926,15 +927,46 @@ export function unarchivedSurfaceWindLines(fresh: string, archived: string): str
   return [...out.entries()].sort((a, b) => a[0].localeCompare(b[0])).map((x) => x[1]);
 }
 
-/** The lines whose sample was taken at this drop zone (`dz`, "lat,lon" as
- *  the sampler writes it), in their order. A drop zone's own repository
- *  keeps only its own samples: Eloy's came with LSPC's December file from
- *  the import and were appended to it (the maintainer, 2026-12-04: take
- *  LSPC's records out and keep only Eloy's from now on). */
-export function surfaceWindLinesAt(text: string, dz: string): string[] {
+/** How far a sample's point may lie from the drop zone's reference point
+ *  and still be its own: a reference point moved across the grounds (still
+ *  an open question at Skydive Arizona) stays well inside it, and another
+ *  drop zone is hundreds of miles off. Not a limit of any source's. */
+export const OWN_SAMPLE_WITHIN_MI = 5;
+
+/** The lines whose sample was taken at this drop zone: within
+ *  OWN_SAMPLE_WITHIN_MI of its reference point, read from the record's
+ *  `dz` ("lat,lon" as the sampler writes it), in their order. A drop zone's
+ *  own repository keeps only its own samples: Eloy's came with LSPC's
+ *  December file from the import and were appended to it (the maintainer,
+ *  2026-12-04). By distance, not by the exact string, so moving the
+ *  reference point does not drop the month's earlier samples (the bug
+ *  review, 2026-12-04). A record with no readable point is not kept. */
+export function surfaceWindLinesNear(text: string, lat: number, lon: number): string[] {
   return surfaceWindLineRecords(text)
-    .filter((x) => x.record.dz === dz)
+    .filter((x) => {
+      const [a, b] = (x.record.dz ?? '').split(',').map(Number);
+      return Number.isFinite(a) && Number.isFinite(b) && haversineMiles(lat, lon, a, b) <= OWN_SAMPLE_WITHIN_MI;
+    })
     .map((x) => x.line);
+}
+
+/** One run of the archive for the month's file, worked without touching a
+ *  file (scripts/surfaceWindArchive.ts reads and writes): the samples in
+ *  `fresh` that no archive holds yet, merged into the month's `existing`
+ *  lines oldest first, and, with `near`, every line not taken at that drop
+ *  zone left out of both. `write` is false when nothing changes. */
+export function archiveMonth(opts: {
+  existing: string;
+  fresh: string;
+  otherArchives: string;
+  near?: { lat: number; lon: number };
+}): { lines: string[]; added: number; dropped: number; write: boolean } {
+  const own = (text: string): string => (opts.near ? surfaceWindLinesNear(text, opts.near.lat, opts.near.lon).join('\n') : text);
+  const existing = own(opts.existing);
+  const count = (text: string): number => text.split('\n').filter((l) => l.trim()).length;
+  const dropped = count(opts.existing) - count(existing);
+  const added = unarchivedSurfaceWindLines(own(opts.fresh), opts.otherArchives + '\n' + existing);
+  return { lines: mergeSurfaceWindLines(existing, added), added: added.length, dropped, write: added.length > 0 || dropped > 0 };
 }
 
 /** An archive file's lines with new ones merged in, oldest first, so a

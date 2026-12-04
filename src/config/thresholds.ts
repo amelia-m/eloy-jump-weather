@@ -1019,6 +1019,15 @@ export const JUMP_RUN_AIRSPEED_NOTE: string = TYPED_FACTS_ARE_OURS
   : (CONFIG_AIRSPEED?.caveat ??
     'This page holds no jump-run airspeed for this drop zone: enter your aircraft’s indicated airspeed.');
 
+/** Where the config's airspeed was read, for the card to link beside its
+ *  caveat so a reader can check the figure the box opens on (the rules
+ *  review and the maintainer, 2026-12-04). None on LSPC's build, whose
+ *  figure is the maintainer's word, dated in its sentence. */
+export const JUMP_RUN_AIRSPEED_SOURCE: { label: string; url: string; date: string } | null =
+  !TYPED_FACTS_ARE_OURS && CONFIG_AIRSPEED?.url !== undefined && CONFIG_AIRSPEED.source !== undefined && CONFIG_AIRSPEED.date !== undefined
+    ? { label: CONFIG_AIRSPEED.source, url: CONFIG_AIRSPEED.url, date: CONFIG_AIRSPEED.date }
+    : null;
+
 /** The one fact about this drop zone the Student profile's wind figures
  *  rest on, with its source and date, so the card, the flag and the
  *  `#citations` asks all say the same thing and move together when an

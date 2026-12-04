@@ -760,11 +760,35 @@ describe('the day Open-Meteo’s default model changes', () => {
   });
 });
 
-describe('surfaceWindLinesAt (a drop zone’s own repository keeps its own samples)', () => {
-  it('keeps the lines sampled at the drop zone named and drops another’s, in order', async () => {
-    const { surfaceWindLinesAt } = await import('../src/domain/surfaceWindSources');
-    const line = (at: string, dz: string) => `@@parity ${JSON.stringify({ kind: 'surfacewind', v: 3, at, dz })}`;
-    const text = [line('2026-12-01T01:00:00Z', '40.1,-96.2'), line('2026-12-04T02:00:00Z', '32.5,-111.5'), line('2026-12-04T03:00:00Z', '32.5,-111.5')].join('\n');
-    expect(surfaceWindLinesAt(text, '32.5,-111.5')).toEqual([line('2026-12-04T02:00:00Z', '32.5,-111.5'), line('2026-12-04T03:00:00Z', '32.5,-111.5')]);
+describe('a drop zone’s own archive (archiveMonth, surfaceWindLinesNear)', () => {
+  // Invented points of the right shape: a drop zone near 32.5,-111.5, the
+  // same drop zone's point moved half a mile, and one far away.
+  const line = (at: string, dz: string | undefined) =>
+    `@@parity ${JSON.stringify({ kind: 'surfacewind', v: 3, at, ...(dz !== undefined ? { dz } : {}) })}`;
+  const here = '32.5,-111.5';
+  const moved = '32.507,-111.5';
+  const far = '40.1,-96.2';
+
+  it('keeps samples within a few miles of the drop zone, so a moved reference point keeps them, and drops another drop zone’s and any with no point', async () => {
+    const { surfaceWindLinesNear } = await import('../src/domain/surfaceWindSources');
+    const text = [line('2026-12-01T01:00:00Z', far), line('2026-12-02T01:00:00Z', here), line('2026-12-03T01:00:00Z', moved), line('2026-12-03T02:00:00Z', undefined)].join('\n');
+    expect(surfaceWindLinesNear(text, 32.507, -111.5)).toEqual([line('2026-12-02T01:00:00Z', here), line('2026-12-03T01:00:00Z', moved)]);
+  });
+
+  it('takes another drop zone’s lines out of the month’s file and adds only new samples of its own', async () => {
+    const { archiveMonth } = await import('../src/domain/surfaceWindSources');
+    const run = archiveMonth({
+      existing: [line('2026-12-01T01:00:00Z', far), line('2026-12-02T01:00:00Z', here)].join('\n'),
+      fresh: [line('2026-12-02T01:00:00Z', here), line('2026-12-03T01:00:00Z', here), line('2026-12-03T02:00:00Z', far)].join('\n'),
+      otherArchives: '',
+      near: { lat: 32.5, lon: -111.5 },
+    });
+    expect(run).toEqual({ lines: [line('2026-12-02T01:00:00Z', here), line('2026-12-03T01:00:00Z', here)], added: 1, dropped: 1, write: true });
+  });
+
+  it('writes nothing when there is nothing new and nothing to take out', async () => {
+    const { archiveMonth } = await import('../src/domain/surfaceWindSources');
+    const existing = line('2026-12-02T01:00:00Z', here);
+    expect(archiveMonth({ existing, fresh: existing, otherArchives: '', near: { lat: 32.5, lon: -111.5 } }).write).toBe(false);
   });
 });

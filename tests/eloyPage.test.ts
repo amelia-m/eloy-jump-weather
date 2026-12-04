@@ -110,5 +110,6 @@ describe('the page built for Skydive Arizona’s config', () => {
     );
     expect(textOf(html)).not.toContain('LSPC');
     expect(textOf(html)).not.toContain('NaN');
+    expect(html).toContain('<a href="https://diverdriver.com/dehavilland-twin-otter/" target="_blank" rel="noopener noreferrer">DiverDriver, DHC-6 Twin Otter page</a>, read 2026-12-04)');
   });
 });
