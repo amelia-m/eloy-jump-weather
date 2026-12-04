@@ -32,7 +32,7 @@ Midday balloon, 18Z (11 AM MST), 238 soundings, 2024-03-25 to 2026-01-25 (Tucson
 
 April to October, to 13,000 ft, fit with no wind limit: 00Z median 18, 95% 35, highest 56 (338 afternoons); 18Z median 17, 95% 35, highest 40 (136).
 
-So at Eloy, on an afternoon fit to jump, the fastest wind below 13,000 ft was typically about 20 kt and about 40 kt or under on 19 afternoons in 20; over 50 kt on 12 of 551 evenings (all between November and March: April to October's highest was 56) and 1 of 199 middays. Slower than LSPC's (median 33, 95% 57).
+So at Eloy, on an afternoon fit to jump, the fastest wind below 13,000 ft was typically about 20 kt and about 40 kt or under on 19 afternoons in 20; over 50 kt on 12 of 551 evenings (10 between November and March, 2 in April) and 1 of 199 middays. Slower than LSPC's (median 33, 95% 57).
 
 ## What this is not
 
