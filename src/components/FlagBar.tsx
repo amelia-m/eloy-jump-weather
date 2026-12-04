@@ -4,6 +4,7 @@ import { agoText, overdueReportText, REPORT_INTERVAL_UNKNOWN } from '../domain/r
 import { SITE } from '../config/site';
 import { useNow } from '../hooks/useNow';
 import { AdvisoryPanel } from './AdvisoryPanel';
+import { whoDecides } from './flagWords';
 import { fmtClock } from './format';
 
 /**
@@ -34,7 +35,7 @@ export function FlagBar({
    *  came for. */
   defaultOpen?: boolean;
 }): JSX.Element {
-  const { advisories, profile, hasWindLimit, editedLimits = [], forPilots = false, report = null } = list;
+  const { advisories, profile, student = false, hasWindLimit, editedLimits = [], forPilots = false, report = null } = list;
   // Ticks each minute, as the list's own age does.
   const tick = useNow(60_000);
   const now = list.now ?? tick;
@@ -78,7 +79,7 @@ export function FlagBar({
           )}
           {n === 0 && (
             <span className="flag-bar-note">
-              {forPilots ? 'This is not clearance to fly the load.' : 'This is not clearance to jump.'}
+              {forPilots ? 'This is not clearance to fly the load.' : `This is not clearance to jump. ${whoDecides(student)}`}
             </span>
           )}
           <span className="flag-bar-note muted">

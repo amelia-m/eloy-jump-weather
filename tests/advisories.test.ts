@@ -646,6 +646,7 @@ describe('an empty advisory list is not an all-clear', () => {
     expect(html).toContain('Surface wind is never flagged on the Licensed profile');
     expect(html).toContain('Wind card');
     expect(html).toContain('not clearance to jump');
+    expect(html).toContain('Use your own judgment, and follow the drop zone’s guidance and USPA’s Basic Safety Requirements.');
   });
 
   it('adds the clause only where no published limit exists', () => {
@@ -655,12 +656,14 @@ describe('an empty advisory list is not an all-clear', () => {
       createElement(AdvisoryPanel, {
         advisories: [],
         profile: 'Student',
+        student: true,
         hasWindLimit: true,
       }),
     );
     expect(html).toContain('No conditions flagged');
     expect(html).not.toContain('never flagged');
     expect(html).toContain('not clearance to jump');
+    expect(html).toContain('Check with your instructor, and follow the drop zone’s guidance and USPA’s Basic Safety Requirements.');
   });
 
   it('carries the licensed profile’s sourced absence of a limit on the Wind card at any speed', () => {

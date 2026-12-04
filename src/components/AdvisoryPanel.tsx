@@ -1,3 +1,4 @@
+import { whoDecides } from './flagWords';
 import type { Advisory } from '../domain/types';
 import { LEVEL_LABEL } from '../domain/advisories';
 import { Panel } from './common/Panel';
@@ -52,6 +53,7 @@ import { fmtClock } from './format';
 export function AdvisoryPanel({
   advisories,
   profile,
+  student = false,
   hasWindLimit,
   editedLimits = [],
   ownLimits = [],
@@ -62,6 +64,9 @@ export function AdvisoryPanel({
   advisories: Advisory[];
   /** Active wind-limit profile, as shown on the header control ("Licensed"). */
   profile: string;
+  /** A student profile (the BSR's or a waiver tier): the list then points
+   *  the reader to their instructor (`whoDecides`). */
+  student?: boolean;
   /** Whether the profile has a surface-wind limit, published or the
    *  reader's own (`hasWindLimit` in thresholds.ts) — i.e. whether a
    *  surface-wind flag can appear in this list at all. */
@@ -178,7 +183,7 @@ export function AdvisoryPanel({
             ) : (
               <>
                 This is not clearance to jump: confirm winds, clouds and the spot yourself and with the{' '}
-                <SimTerm term="sta">S&amp;TA</SimTerm>.
+                <SimTerm term="sta">S&amp;TA</SimTerm>. {whoDecides(student)}
               </>
             )}
           </p>
