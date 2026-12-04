@@ -1,0 +1,60 @@
+import { describe, expect, it, vi } from 'vitest';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { appAt, textOf } from './support/appAt';
+
+/* The pieces that make the page built for Skydive Arizona's config safe to
+ * show (the maintainer, 2026-12-03 and 12-04): its own title and banner
+ * names, one bold statement at the head of every page that it is not the
+ * drop zone's, none of LSPC's waiver tiers or facts, and the Drift card's
+ * airspeed box opening on the config's labelled Twin Otter figure. */
+
+vi.mock('../src/config/dz', async (original) =>
+  (await import('./support/dzMock')).mockedDz(
+    await original<typeof import('../src/config/dz')>(),
+    (await import('../src/config/dz/sdaz.json')).default,
+  ),
+);
+
+const STATEMENT =
+  'Unofficial: not run by, affiliated with or approved by Skydive Arizona. Their staff, briefings and posted rules always come first.';
+
+describe('the page built for Skydive Arizona’s config', () => {
+  it('heads every dashboard page with the statement, in bold, and the Eloy heading', async () => {
+    for (const hash of ['', '#pilots']) {
+      const html = await appAt(hash);
+      expect(html).toContain(`<p class="page-statement"><strong>${STATEMENT}</strong></p>`);
+      expect(html).toMatch(/<h1>Eloy Jump Weather \(unofficial\)<\/h1>/);
+      expect(html).not.toMatch(/<h1>LSPC Weather<\/h1>/);
+    }
+  });
+
+  it('names Skydive Arizona, not LSPC, as not having endorsed the page', async () => {
+    const text = textOf(await appAt(''));
+    expect(text).toContain('not endorsed or approved by USPA, Skydive Arizona, or any instructor or S&TA');
+    expect(text).not.toContain('USPA, LSPC');
+    expect(text).not.toContain('club wind tiers are transcribed');
+  });
+
+  it('offers no LSPC waiver and states no LSPC fact', async () => {
+    const text = textOf(await appAt(''));
+    expect(text).not.toContain('LSPC waiver');
+    expect(text).not.toContain('No student rig at LSPC');
+    expect(text).not.toContain('LSPC’s Cessna 182s');
+  });
+
+  it('opens the Drift card’s airspeed box on the Twin Otter’s 80 kt, saying it is not Skydive Arizona’s figure', async () => {
+    const { ExitSeparation } = await import('../src/components/ExitSeparation');
+    const levels = [
+      { altitudeFtAgl: 0, altitudeFtMsl: 1510, directionDeg: 200, speedKt: 8, tempC: 20 },
+      { altitudeFtAgl: 13000, altitudeFtMsl: 14510, directionDeg: 250, speedKt: 30, tempC: -10 },
+    ];
+    const html = renderToStaticMarkup(createElement(ExitSeparation, { levels, exitFtAgl: 13000 }));
+    expect(html).toMatch(/<input[^>]*value="80"/);
+    expect(textOf(html)).toContain(
+      '80 kt is a typical Twin Otter jump-run airspeed (DiverDriver); Skyvans fly 75 to 95 kt by weight. Not Skydive Arizona’s figure: enter your aircraft’s.',
+    );
+    expect(textOf(html)).not.toContain('LSPC');
+    expect(textOf(html)).not.toContain('NaN');
+  });
+});

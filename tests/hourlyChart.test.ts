@@ -262,7 +262,7 @@ describe('HourlyChart limit lines', () => {
     expect(key).toMatch(/wind limit 13 kt<\/span>/);
   });
 
-  it('names the BSR round-reserve figure the student line is not', () => {
+  itLspc('names the BSR round-reserve figure the student line is not', () => {
     // The Surface wind card's standing note, carried to the chart: the line
     // is the ram-air figure, and a reader on a round reserve has a lower one.
     expect(text(withoutGlossaryLinks(legend(resolveThresholds('student'))))).toContain(

@@ -1,6 +1,7 @@
 import type { Citation, JumperClass } from '../domain/types';
 import { mphToKt } from '../domain/units';
-import { repoDoc, SITE } from './site';
+import { repoDoc, SITE, TYPED_FACTS_ARE_OURS } from './site';
+import { DZ } from './dz';
 import { SIM_EDITION, SIM_LAST_READ } from './readingLog';
 
 /**
@@ -998,6 +999,26 @@ export const JUMP_RUN_AIRSPEED_FACT = dzFact({
   consequence: `so the airspeed box opens on ${JUMP_RUN_AIRSPEED_KT.low} kt`,
 });
 
+/** Whether the profile selector offers LSPC's waiver tiers: on LSPC's build
+ *  only, since they are LSPC's posted policy (Eloy's copy, 2026-12-04: no
+ *  SDAZ page offers another club's limits). */
+export const WAIVER_OFFERED: boolean = TYPED_FACTS_ARE_OURS;
+
+/** The figure the Drift card's airspeed box opens on, and the sentence that
+ *  says where it came from. On LSPC's build the maintainer's 182 figure; on
+ *  another drop zone's, the first of its aircraft with a jump-run airspeed in
+ *  the config, with that airspeed's own caveat (for Skydive Arizona: a
+ *  typical Twin Otter figure, not the drop zone's, the maintainer
+ *  2026-12-04); with none, the box opens empty and says why. */
+const CONFIG_AIRSPEED = DZ.jumping?.aircraft?.find((a) => a.jumpRunAirspeed)?.jumpRunAirspeed;
+export const JUMP_RUN_AIRSPEED_OPENS_KT: number | null = TYPED_FACTS_ARE_OURS
+  ? JUMP_RUN_AIRSPEED_KT.low
+  : (CONFIG_AIRSPEED?.lowKt ?? null);
+export const JUMP_RUN_AIRSPEED_NOTE: string = TYPED_FACTS_ARE_OURS
+  ? JUMP_RUN_AIRSPEED_FACT.sentence
+  : (CONFIG_AIRSPEED?.caveat ??
+    'This page holds no jump-run airspeed for this drop zone: enter your aircraft’s indicated airspeed.');
+
 /** The one fact about this drop zone the Student profile's wind figures
  *  rest on, with its source and date, so the card, the flag and the
  *  `#citations` asks all say the same thing and move together when an
@@ -1052,7 +1073,9 @@ const STUDENT: Thresholds = {
     appliesTo: 'solo students on round reserves',
     bandIs: 'the 14 mph ram-air figure rounded down to whole knots',
     citation: CITATIONS.uspaStudentWinds,
-    notHere: STUDENT_ROUND_RESERVE_FACT.sentence,
+    // LSPC's fact, so said on LSPC's build alone (Eloy's copy, 2026-12-04:
+    // the SDAZ page carries none of LSPC's facts).
+    notHere: TYPED_FACTS_ARE_OURS ? STUDENT_ROUND_RESERVE_FACT.sentence : undefined,
   },
   visibilityCautionSm: VISIBILITY_ROWS[VISIBILITY_ROW].sm,
   visibilityRow: VISIBILITY_ROW,

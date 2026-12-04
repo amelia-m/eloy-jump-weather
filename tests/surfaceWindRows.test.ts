@@ -185,7 +185,7 @@ describe('the forecast-gust note', () => {
     }
   });
 
-  it('is behind the card’s one fold, closed, with every warning and limit still in view', () => {
+  itLspc('is behind the card’s one fold, closed, with every warning and limit still in view', () => {
     // The maintainer, 2026-11-25: "important warnings stay out. details on
     // data-source comparisons get hidden". Student, so the round-reserve
     // note and the caution's source are on the card.

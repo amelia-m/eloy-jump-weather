@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { itLspc } from './support/lspc';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
@@ -128,7 +129,7 @@ describe('the Drift card’s exit separation', () => {
   const SOLO = 'Solo jumpers, at least 1,000 ft: between exits';
   const GROUPS = 'Small groups, at least 1,500 ft: between exits';
 
-  it('opens on a run into the forecast wind and on the club’s slower jump-run airspeed, and says where each came from', () => {
+  itLspc('opens on a run into the forecast wind and on the club’s slower jump-run airspeed, and says where each came from', () => {
     const html = section();
     expect(html).toContain('Forecast wind at 10,000 ft AGL: from W (270°) at 35 kt.');
     expect(html).toContain('Jump run toward (° true; into the forecast wind)');

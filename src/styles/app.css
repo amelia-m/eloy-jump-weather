@@ -2737,3 +2737,16 @@ a.sim-term {
 .csd-hourly-table .night {
   background: var(--hc-night);
 }
+
+/* The config's statement at the head of the banner (PageStatement): bold, in
+   a box of its own, bordered in the link blue, which no flag, band or limit
+   mark uses, so it reads as the page's words and not as a warning. */
+.page-statement {
+  margin: 0 0 0.6rem;
+  padding: 0.6rem 0.8rem;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 1.05rem;
+}

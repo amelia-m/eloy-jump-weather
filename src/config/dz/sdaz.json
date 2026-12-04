@@ -151,7 +151,15 @@
         "source": "Skydive Arizona's Aircraft Policies page",
         "url": "https://www.skydiveaz.com/aircraft-policies/",
         "date": "2026-12-02",
-        "note": "No jump-run airspeed: the research of 2026-11-30 found none for the type, but it opened no flight manual and could reach neither Skydive Arizona's site nor any operator's that day (docs/skydiving-aircraft-research-2026-11-30.md), so that one is published is not ruled out. Its pilots have given none."
+        "jumpRunAirspeed": {
+          "lowKt": 80,
+          "source": "DiverDriver, DHC-6 Twin Otter page",
+          "url": "https://diverdriver.com/dehavilland-twin-otter/",
+          "date": "2026-12-04",
+          "caveat": "80 kt is a typical Twin Otter jump-run airspeed (DiverDriver); Skyvans fly 75 to 95 kt by weight. Not Skydive Arizona’s figure: enter your aircraft’s.",
+          "note": "The maintainer, 2026-12-04, \"y\" to opening on 80 kt with this caveat. DiverDriver's Twin Otter page: \"Typically jump run can be flown at an indicated airspeed of 80 knots\"; its SC-7 Skyvan page: \"95-75KIAS\" by weight. Both read 2026-12-04 (docs/sdaz-draft-answers-2026-12-02.md on dirt-dive's claude/brave-edison-daj9v0, item 7)."
+        },
+        "note": "No jump-run airspeed of Skydive Arizona's own: none on its pages (docs/skydiving-aircraft-research-2026-11-30.md). The typical Twin Otter figure above is a pilots' site's, labelled as not the drop zone's."
       },
       {
         "type": "Skyvan",
@@ -230,6 +238,13 @@
         "risks": ["Being pushed into the obstacle field west of the landing area. Both areas have significant hazards to the west."]
       }
     ]
+  },
+  "page": {
+    "title": "Eloy Jump Weather (unofficial)",
+    "heading": "Eloy Jump Weather (unofficial)",
+    "disclaimerNames": "Skydive Arizona",
+    "statement": "Unofficial: not run by, affiliated with or approved by Skydive Arizona. Their staff, briefings and posted rules always come first.",
+    "note": "The maintainer, 2026-12-03 and 12-04: the title \"Go with the Eloy jump weather name\", and Skydive Arizona named on the banner (\"Yes to the other part of item to\"); the statement in her words of 2026-12-04, with \"approved by\" added at her word, at the top only (\"merge the language and just keep at the top\")."
   },
   "links": [
     {

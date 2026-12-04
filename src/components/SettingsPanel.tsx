@@ -7,6 +7,7 @@ import {
   isOwnLimitKey,
   type EditableLimit,
   type Thresholds,
+  WAIVER_OFFERED,
 } from '../config/thresholds';
 import { NumberField } from './common/NumberField';
 import { SimTerm } from './common/SimTerm';
@@ -63,8 +64,13 @@ export function SettingsPanel({
         {!allowed ? (
           <p className="muted small">
             Not on a student profile. A student&rsquo;s wind limits are the{' '}
-            <SimTerm term="bsr">BSR</SimTerm>&rsquo;s, or the LSPC waiver&rsquo;s posted tier, which the
-            selector at the top of the page already picks. Choose Licensed to set your own.
+            <SimTerm term="bsr">BSR</SimTerm>&rsquo;s
+            {WAIVER_OFFERED ? (
+              <>, or the LSPC waiver&rsquo;s posted tier, which the selector at the top of the page already picks</>
+            ) : (
+              ''
+            )}
+            . Choose Licensed to set your own.
           </p>
         ) : (
           <>

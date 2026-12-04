@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { itLspc } from './support/lspc';
 import { createElement, isValidElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ProfileSelector } from '../src/components/ProfileSelector';
@@ -77,14 +78,14 @@ describe('the wind-limit profile selector', () => {
     expect(html).toContain('<button type="button"');
   });
 
-  it('under Student, offers the USPA BSR limits or the waiver, BSR with no tiers', () => {
+  itLspc('under Student, offers the USPA BSR limits or the waiver, BSR with no tiers', () => {
     const html = render('student');
     expect(groups(html)).toEqual(['Jumper class', 'Student wind limits']);
     expect(active(html)).toEqual(['Student', 'USPA BSR']);
     expect(html).not.toContain(WAIVER_TIERS[0].label);
   });
 
-  it('on a waiver tier, shows Student, the waiver and that tier as chosen', () => {
+  itLspc('on a waiver tier, shows Student, the waiver and that tier as chosen', () => {
     const tier = WAIVER_TIERS[2];
     const html = render(tier.id, tier.id);
     expect(groups(html)).toEqual(['Jumper class', 'Student wind limits', 'Waiver experience tier']);
@@ -127,7 +128,7 @@ describe('what the selector’s buttons choose', () => {
     expect(click(t21, t21, 'Licensed')).toBe('licensed');
   });
 
-  it('opens the waiver on the tier last used, and BSR on the BSR limits', () => {
+  itLspc('opens the waiver on the tier last used, and BSR on the BSR limits', () => {
     // From BSR, where App holds lastStudent = 'student': the tier is its own
     // memory, so waiver 21+ → BSR → waiver comes back to 21+.
     expect(click('student', 'student', 'LSPC waiver', t21)).toBe(t21);

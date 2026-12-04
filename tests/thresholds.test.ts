@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { itLspc } from './support/lspc';
 import type { Citation } from '../src/domain/types';
 import { fmtLimitSpeed } from '../src/domain/units';
 import { VISIBILITY_ROW, VISIBILITY_ROWS,
@@ -415,7 +416,7 @@ describe('guidance says only what its own citation carries', () => {
   /* Not the citation's: the club's own fact, said beside the BSR's figure
    * with its source and date, and pointing at the page that asks an
    * instructor to confirm it. One constant feeds the card and #citations. */
-  it('carries the drop zone’s round-reserve fact, attributed and dated, from the one constant the asks use', () => {
+  itLspc('carries the drop zone’s round-reserve fact, attributed and dated, from the one constant the asks use', () => {
     const t = resolveThresholds('student');
     expect(t.windBandCaveat?.notHere).toBe(STUDENT_ROUND_RESERVE_FACT.sentence);
     expect(STUDENT_ROUND_RESERVE_FACT.sentence).toContain(`(${STUDENT_ROUND_RESERVE_FACT.source}, ${STUDENT_ROUND_RESERVE_FACT.date}; confirmation asked on the citations page)`);

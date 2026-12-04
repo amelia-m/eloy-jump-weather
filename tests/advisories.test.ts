@@ -679,7 +679,7 @@ describe('an empty advisory list is not an all-clear', () => {
     }
   });
 
-  it('names the round-reserve limit the student band does not check, below the band', () => {
+  itLspc('names the round-reserve limit the student band does not check, below the band', () => {
     // 10 kt is 11.5 mph: over the BSR's 10 mph round-reserve maximum, under
     // the 12 kt band, so no flag fires. The card is then the only place a
     // student on a round reserve can learn the band is not their limit.
@@ -935,7 +935,7 @@ describe('a limit edited in Settings is not presented as the published one', () 
   const wind = (t: Thresholds) =>
     evaluateAdvisories(snapshot({ current: windy }), t, now, 'kt').find((a) => a.id === 'surface-wind');
 
-  it('says which figure the student flag uses, and what it leaves unchecked below the band', () => {
+  itLspc('says which figure the student flag uses, and what it leaves unchecked below the band', () => {
     const g = wind(withOverrides(DEFAULT_THRESHOLDS.student))?.guidance ?? '';
     expect(g).toContain('10 mph on round reserves');
     expect(g).toContain(

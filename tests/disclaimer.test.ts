@@ -14,7 +14,7 @@ describe('the dashboard banner', () => {
   const html = renderToStaticMarkup(createElement(DashboardDisclaimer));
   const [shown, more] = html.split('<details');
 
-  it('keeps who has not endorsed it, that it decides nothing, that its limits are readings and not a sign-off, and who decides outside the closed section', () => {
+  itLspc('keeps who has not endorsed it, that it decides nothing, that its limits are readings and not a sign-off, and who decides outside the closed section', () => {
     expect(shown).toContain('not endorsed or approved by USPA, LSPC, or any instructor or S&amp;TA.');
     // Not "licensed professional" (the maintainer, 2026-11-30): a licensed
     // skydiver is not who the note means.
@@ -27,7 +27,7 @@ describe('the dashboard banner', () => {
     expect(withoutGlossaryLinks(shown)).toContain('the S&amp;TA, and the pilot in command');
   });
 
-  it('moves the reading dates and the photo of the sign into a section closed by default', () => {
+  itLspc('moves the reading dates and the photo of the sign into a section closed by default', () => {
     expect(more).toBeDefined();
     expect(more).not.toMatch(/^[^>]*\bopen\b/);
     for (const detail of ['2026-09-22 and 2026-09-23', 'undated photo of the posted sign']) {
@@ -60,7 +60,7 @@ describe('the banner in full and as one line', () => {
     expect(first).not.toContain('Read in full');
   });
 
-  it('keeps on the one line who has not endorsed it, that it does not decide, and where the observations are taken', () => {
+  itLspc('keeps on the one line who has not endorsed it, that it does not decide, and where the observations are taken', () => {
     expect(line).toContain('In development: not endorsed by USPA or LSPC.');
     expect(line).toContain('It does not decide whether it is safe to jump.');
     expect(line).toContain(station);

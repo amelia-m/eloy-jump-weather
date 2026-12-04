@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { SITE } from './config/site';
+import { DZ } from './config/dz';
 import {
   resolveThresholds,
   withOverrides,
@@ -14,6 +15,7 @@ import {
   type EditableLimit,
   profileLabel,
   profileShortLabel,
+  WAIVER_OFFERED,
   WAIVER_TIERS,
   toLicense,
   type License,
@@ -99,7 +101,10 @@ const WINDS_METHOD_KEY = 'lspc:windsMethod';
 
 /** Validate a persisted profile id; anything unknown falls back to 'student'. */
 function toWindProfileId(raw: string | null): WindProfileId {
-  return WIND_PROFILE_IDS.includes(raw as WindProfileId) ? (raw as WindProfileId) : 'student';
+  const id = WIND_PROFILE_IDS.includes(raw as WindProfileId) ? (raw as WindProfileId) : 'student';
+  // A waiver tier stored where none is offered (WAIVER_OFFERED) is not a
+  // choice this page can show, so it reads as the BSR's student limit.
+  return !WAIVER_OFFERED && id.startsWith('waiver') ? 'student' : id;
 }
 
 /** Which page or dashboard tab is showing. A hash rather than a router: the
@@ -404,7 +409,7 @@ export default function App(): JSX.Element {
   const header = (
       <header className="app-head">
         <div>
-          <h1>LSPC Weather</h1>
+          <h1>{DZ.page?.heading ?? 'LSPC Weather'}</h1>
           <p className="app-sub">
             {/* The identifier and the town where the config gives them; the
                 name alone where it does not (docs/dz-template-plan.md,

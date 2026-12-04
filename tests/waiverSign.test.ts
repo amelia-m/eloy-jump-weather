@@ -63,7 +63,7 @@ describe('the photo of the waiver sign', () => {
     expect(html).toContain(`please confirm the transcription matches the current posted sign. It was made from this ${LINK}.`);
   });
 
-  it('is no longer under the tier buttons in the header, on a waiver tier or any other profile', () => {
+  itLspc('is no longer under the tier buttons in the header, on a waiver tier or any other profile', () => {
     const header = (profile: WindProfileId) =>
       renderToStaticMarkup(
         createElement(ProfileSelector, {

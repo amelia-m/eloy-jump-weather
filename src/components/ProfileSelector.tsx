@@ -1,4 +1,4 @@
-import { LICENSES, WAIVER_TIERS, type License, type WindProfileId } from '../config/thresholds';
+import { LICENSES, WAIVER_OFFERED, WAIVER_TIERS, type License, type WindProfileId } from '../config/thresholds';
 
 /**
  * The wind-limit profile, chosen the way the limits are organised: first
@@ -61,7 +61,7 @@ export function ProfileSelector({
           </div>
         </div>
       )}
-      {!licensed && (
+      {!licensed && WAIVER_OFFERED && (
         <div className="class-toggle class-toggle-sub" role="group" aria-label="Student wind limits">
           {button('USPA BSR', profile === 'student', 'student')}
           {button('LSPC waiver', isWaiver, isWaiver ? profile : lastTier)}
@@ -70,7 +70,7 @@ export function ProfileSelector({
       {/* The photo of the sign these tiers were read off is on the Surface
           wind card, beside the source of the tier's limit, and on
           `#citations` (WaiverSignLink; the maintainer, 2026-11-30). */}
-      {isWaiver && (
+      {isWaiver && WAIVER_OFFERED && (
         <div className="tier-toggle" role="group" aria-label="Waiver experience tier">
           {WAIVER_TIERS.map((tier) => button(tier.label, tier.id === profile, tier.id))}
         </div>

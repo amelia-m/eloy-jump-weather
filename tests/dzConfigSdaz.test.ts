@@ -422,14 +422,20 @@ describe('the edge cases the contract says a config must carry, as Skydive Arizo
     expect(sdaz.site.landingAreas).toHaveLength(3);
   });
 
-  it('has several aircraft, none with a jump-run airspeed, each attributed to a page of the drop zone\'s', () => {
+  // The maintainer, 2026-12-04: the airspeed box opens on 80 kt, a typical
+  // Twin Otter figure from a pilots' site, labelled as not the drop zone's.
+  it('has several aircraft, each attributed to a page of the drop zone\'s, and one jump-run airspeed: the Twin Otter\'s typical 80 kt, not Skydive Arizona\'s', () => {
     const aircraft = sdaz.jumping!.aircraft!;
     expect(aircraft.map((a) => a.type)).toEqual(['Twin Otter', 'Skyvan', 'DC-3', 'Beech-18', 'Huey']);
     for (const a of aircraft) {
-      expect(a.jumpRunAirspeed, a.type).toBeUndefined();
       expect(a.source, a.type).toContain('Skydive Arizona');
       expect(a.url, a.type).toMatch(/^https:\/\/www\.skydiveaz\.com\//);
+      if (a.type !== 'Twin Otter') expect(a.jumpRunAirspeed, a.type).toBeUndefined();
     }
+    const otter = aircraft[0].jumpRunAirspeed!;
+    expect(otter.lowKt).toBe(80);
+    expect(otter.url).toBe('https://diverdriver.com/dehavilland-twin-otter/');
+    expect(otter.caveat).toContain('Not Skydive Arizona');
   });
 
   it('says of every link whether it was opened, in a note beside it', () => {

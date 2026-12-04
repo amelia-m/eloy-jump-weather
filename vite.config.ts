@@ -41,6 +41,19 @@ const BUILD = BUILD_FROM_ENVIRONMENT!;
 const RELAY_ASKED = relayServes(SITE.metarStation.id, SITE.tafStations.map((s) => s.id));
 const CSP = contentSecurityPolicy({ countEndpoint: PAGE_COUNT_ENDPOINT, connect: connectSources(RELAY_ASKED ? TAF_RELAY_URL : null) });
 
+// The browser tab's title from the config (`page.title`), where it gives one;
+// index.html holds LSPC's, so LSPC's build is unchanged.
+function pageTitlePlugin(): Plugin {
+  const title = BUILD_FROM_ENVIRONMENT?.config.page?.title;
+  const escaped = title?.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return {
+    name: 'page-title-from-config',
+    transformIndexHtml(html) {
+      return escaped ? html.replace(/<title>[^<]*<\/title>/, `<title>${escaped}</title>`) : html;
+    },
+  };
+}
+
 function cspMetaPlugin(): Plugin {
   return {
     name: 'inject-csp-meta',
@@ -172,6 +185,7 @@ export default defineConfig(({ command }) => {
   plugins: [
     react(),
     cspMetaPlugin(),
+    pageTitlePlugin(),
     betaPagePlugin(),
     dzShapeUnusedPlugin(),
     previewStaticPagesPlugin(),

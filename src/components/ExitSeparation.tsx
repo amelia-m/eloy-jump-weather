@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { WindsAloftLevel } from '../domain/types';
 import { compass, round } from '../domain/units';
 import { estimateExitSeparation, secondsToCover, windAtAltitude, windOnTrack } from '../domain/exitSeparation';
-import { CITATIONS, EXIT_SEPARATION_FT, JUMP_RUN_AIRSPEED_FACT, JUMP_RUN_AIRSPEED_KT } from '../config/thresholds';
+import { CITATIONS, EXIT_SEPARATION_FT, JUMP_RUN_AIRSPEED_NOTE, JUMP_RUN_AIRSPEED_OPENS_KT } from '../config/thresholds';
 import { SelectField } from './common/SelectField';
 import { SourceLink } from './common/SourceLink';
 import { JumpRunMap } from './JumpRunMap';
@@ -58,7 +58,13 @@ export function ExitSeparation({
 }): JSX.Element {
   const [chosenTrack, setTrack] = useState<number | null>(initialTrackDeg ?? null);
   const [ias, setIas] = useState(
-    initialIndicatedKt === null ? '' : String(initialIndicatedKt ?? JUMP_RUN_AIRSPEED_KT.low),
+    initialIndicatedKt === null
+      ? ''
+      : initialIndicatedKt !== undefined
+        ? String(initialIndicatedKt)
+        : JUMP_RUN_AIRSPEED_OPENS_KT === null
+          ? ''
+          : String(JUMP_RUN_AIRSPEED_OPENS_KT),
   );
 
   const wind = windAtAltitude(levels, exitFtAgl);
@@ -178,7 +184,7 @@ export function ExitSeparation({
             GPS reads the real one.
           </>
         )}{' '}
-        {JUMP_RUN_AIRSPEED_FACT.sentence} Separation at exit only: drift after it is not worked out. Source:{' '}
+        {JUMP_RUN_AIRSPEED_NOTE} Separation at exit only: drift after it is not worked out. Source:{' '}
         <SourceLink citation={CITATIONS.uspaSpotting} /> · <SourceLink citation={CITATIONS.uspaCategoryF} />
       </p>
     </div>
