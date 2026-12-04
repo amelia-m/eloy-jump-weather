@@ -270,7 +270,7 @@ describe('the drop zone’s own pages', () => {
     expect(DZ_LINKS.length).toBeGreaterThan(0);
     for (const l of DZ_LINKS) expect(about, l.label).toContain(link(l));
     expect(about).toContain('>At the DZ</');
-    expect(about).toContain('These are the drop zone’s pages, not this site’s, and nothing on them is copied here.');
+    expect(about).toContain('These pages belong to the drop zone or to businesses at it, not to this site. Prices, hours and rules are on them, not copied here.');
   });
 
   it('lists them on the trial’s More page too', () => {
