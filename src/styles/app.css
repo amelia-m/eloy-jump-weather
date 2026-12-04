@@ -19,10 +19,14 @@
      blue"): against the page 8.8, the cards 8.0 and 7.0, dark text on it
      9.3. LSPC's is #4aa8ff. */
   --accent: #40c9c0;
+  /* The fill of a measured figure (the Surface wind bar, the precip bars):
+     LSPC's blue kept for Eloy, since turquoise sits near the OK green and a
+     bar in it could read as "fine" (the rules review, 2026-12-04). */
+  --fill: #4aa8ff;
   /* A second hue, for the side of zero the accent does not take on the
      #wind-errors charts: magenta, which no flag, band or limit mark uses,
-     and far enough from the blue to read apart (teal was not: the
-     maintainer, 2026-10-27). */
+     and far enough from LSPC's blue to read apart (teal was not: the
+     maintainer, 2026-10-27; Eloy's turquoise accent is not on those charts). */
   --accent-2: #d65db1;
   --caution: #ff5d5d;
   --watch: #ffb454;
@@ -35,7 +39,7 @@
   --error: #ff5d5d;
   --radius: 10px;
   /* The hourly chart's background marks, each defined once so its legend
-     swatch cannot drift from it. Precip is the accent (#40c9c0) at 25%,
+     swatch cannot drift from it. Precip is the fill blue (#4aa8ff) at 25%,
      written out rather than color-mix()ed: Safari before 16.2 has no
      color-mix, and an invalid fill paints the bars solid black. Translucent
      so the gridlines and the night band show through: a bar's height is its
@@ -45,7 +49,7 @@
      away from the amber the gust line and stale data use. */
   --sun: #ffe08a;
   --moon: #cfd8e3;
-  --hc-precip: rgba(64, 201, 192, 0.25);
+  --hc-precip: rgba(74, 168, 255, 0.25);
   /* NWS sky cover on the Ceiling & sky card: a light slate, apart from the
      Precip card's blue so cloud cover is not read as precip chance, and
      from Open-Meteo's grey beside it. */
@@ -803,7 +807,7 @@ a.sim-term {
   /* One colour whatever the speed: a green end read as "fine", a verdict
      the bar has no source for. Where the reading stands against a limit,
      the limit lines under the bar say in words. */
-  background: var(--accent);
+  background: var(--fill);
 }
 .wind-band {
   position: absolute;
@@ -1358,7 +1362,7 @@ a.sim-term {
   margin: 0 -8px;
 }
 .sky-bar.precip-bar {
-  background: linear-gradient(180deg, var(--accent), #2a8f88);
+  background: linear-gradient(180deg, var(--fill), #2f6db5);
 }
 
 /* Hourly chart */
@@ -2747,7 +2751,7 @@ a.sim-term {
 }
 
 /* The config's statement at the head of the banner (PageStatement): bold, in
-   a box of its own, bordered in the link blue, which no flag, band or limit
+   a box of its own, bordered in the link colour, which no flag, band or limit
    mark uses, so it reads as the page's words and not as a warning. */
 .page-statement {
   margin: 0 0 0.6rem;
@@ -2760,7 +2764,7 @@ a.sim-term {
 }
 
 /* The config's temporary beta notice (PreviewNotice, `page.beta`): a slim
-   strip in the link blue, which no flag uses, above the preview line. */
+   strip in the link colour, which no flag uses, above the preview line. */
 .beta-notice {
   margin: 0 0 0.5rem;
   padding: 0.4rem 0.8rem;

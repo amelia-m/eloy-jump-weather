@@ -21,7 +21,9 @@ export const UNMOVED_DESCRIBES = 'the Lincoln Sport Parachute Club (LSPC)';
 
 /**
  * The line at the head of every page of a preview build, for the drop
- * zone `name` (the config's `site.name`). One sentence of fact: which
+ * zone `name` (the config's `site.name`). "For jumping at", not "built
+ * for": the page is the maintainer's, for her and her friends, not the
+ * drop zone's (the maintainer, 2026-12-04). One sentence of fact: which
  * drop zone the build is for, and that parts of the page are another
  * place's. No verdict and no advice, since the reader is whoever is
  * previewing a config, and what they need to know is which lines not to
@@ -31,5 +33,5 @@ export const UNMOVED_DESCRIBES = 'the Lincoln Sport Parachute Club (LSPC)';
  * maintainer's to change, here and nowhere else.
  */
 export function previewLine(name: string): string {
-  return `This is a preview built for ${name}: its wind limits, dated facts and wording have not been entered yet, so parts of this page still describe another drop zone, ${UNMOVED_DESCRIBES}.`;
+  return `This is a preview of the page for jumping at ${name}: its wind limits, dated facts and wording have not all been entered yet, so parts of this page still describe another drop zone, ${UNMOVED_DESCRIBES}.`;
 }

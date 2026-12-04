@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { SITE, TYPED_FACTS_ARE_OURS } from './config/site';
+import { RESEARCH_PAGES, SITE, TYPED_FACTS_ARE_OURS } from './config/site';
 import { DZ } from './config/dz';
 import {
   resolveThresholds,
@@ -126,8 +126,11 @@ function useHash(): string {
 
 function routeOf(hash: string): Route | null {
   if (hash === '#citations') return 'citations';
-  if (hash === '#parity') return 'parity';
-  if (hash === '#wind-errors') return 'wind-errors';
+  // Only where the config names the page: another drop zone's build ships
+  // neither page's data (vite.config.ts), so a typed or old link to one
+  // falls through to the dashboard rather than an error.
+  if (hash === '#parity' && RESEARCH_PAGES.includes('parity')) return 'parity';
+  if (hash === '#wind-errors' && RESEARCH_PAGES.includes('wind-errors')) return 'wind-errors';
   if (hash === '#winds-method') return 'winds-method';
   if (hash === '#about') return 'about';
   if (hash === '#share') return 'share';

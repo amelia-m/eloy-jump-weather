@@ -127,10 +127,11 @@ describe('the jump-run image, for a reference point that is not a landing area a
 });
 
 describe('the links and the addresses', () => {
-  it('lists its own ten pages under "At the DZ", in the config’s order, and none of LSPC’s', async () => {
+  it('lists every link the config gives under "At the DZ", in the config’s order, and none of LSPC’s', async () => {
     const { DZ_LINKS } = await import('../src/config/dzLinks');
-    expect(DZ_LINKS).toHaveLength(10);
-    expect(DZ_LINKS[0]).toEqual({ label: 'Facilities', url: 'https://www.skydiveaz.com/facilities/' });
+    const sdaz = (await import('../src/config/dz/sdaz.json')).default;
+    expect(DZ_LINKS.map((l) => l.url)).toEqual(sdaz.links.map((l) => l.url));
+    expect(DZ_LINKS[0]).toMatchObject({ label: 'Facilities', url: 'https://www.skydiveaz.com/facilities/' });
     // The config's `source`, `date` and `note` stay in the file.
     expect(DZ_LINKS.every((l) => Object.keys(l).every((k) => ['label', 'url', 'about'].includes(k)))).toBe(true);
     const about = await appAt('#about', '/');
@@ -217,7 +218,10 @@ describe('what was measured at LSPC’s station or on LSPC’s radar, on Skydive
   });
 
   it('does not call the research pages’ station its own', async () => {
-    const windErrors = textOf(await appAt('#wind-errors', '/'));
+    const { WindErrorsPage } = await import('../src/components/WindErrorsPage');
+    // The page itself, as another build would draw it were the page named in
+    // the config: since 2026-12-04 the route opens the dashboard instead.
+    const windErrors = textOf(renderToStaticMarkup(createElement(WindErrorsPage, { data: null, state: 'loading' })));
     expect(windErrors).not.toContain('The reports are KP08');
     expect(windErrors).toContain('not for this page’s station (KP08)');
     const { ParityPage } = await import('../src/components/ParityPage');

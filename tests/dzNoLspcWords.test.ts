@@ -53,11 +53,10 @@ const LSPC_WORDS = [
 
 /** Typed for LSPC and not yet moved, each with the row it waits for. */
 const STILL_TYPED = [
-  // Row 7, the research pages: a page's title in the list of pages, on
-  // the page itself and on About. (The ceiling page's description went
-  // with the page from builds that do not name it, 2026-12-04.)
-  'How far the wind forecasts were from KPMV',
-  'this dashboard’s decode of the latest KPMV observation against usairnet’s page',
+  // Row 7, the research pages: none is left on a build that does not
+  // name them. The ceiling page's description went with the page
+  // (2026-12-04), and #parity and #wind-errors now open the dashboard
+  // there (the review of the same day).
   'Against KPMV’s measured wind over 369 hours',
   // Rows 4 and 6, the citations page's claims as written for LSPC.
   'KPMV’s altimeter setting is reduced to the drop zone’s 1,182 ft, not KPMV’s own 1,204 ft',

@@ -35,7 +35,7 @@ for (const a of process.argv.slice(2)) {
 }
 const [out] = args.out ?? [];
 if (!out || !args.fresh) {
-  console.error('usage: surfaceWindArchive.ts --fresh <logs…> [--archives <archives…>] --out <file.jsonl.gz>');
+  console.error('usage: surfaceWindArchive.ts [--this-dz] --fresh <logs…> [--archives <archives…>] --out <file.jsonl.gz>');
   process.exit(2);
 }
 

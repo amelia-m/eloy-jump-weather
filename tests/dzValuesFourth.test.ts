@@ -47,7 +47,7 @@ describe('every page of a preview build', () => {
 
   it('names the drop zone the build is for and says parts of the page still describe LSPC', () => {
     expect(previewLine(NAME)).toBe(
-      'This is a preview built for Fourth Field Skydiving: its wind limits, dated facts and wording have not been entered yet, so parts of this page still describe another drop zone, the Lincoln Sport Parachute Club (LSPC).',
+      'This is a preview of the page for jumping at Fourth Field Skydiving: its wind limits, dated facts and wording have not all been entered yet, so parts of this page still describe another drop zone, the Lincoln Sport Parachute Club (LSPC).',
     );
   });
 
@@ -383,7 +383,10 @@ describe('figures measured at LSPC’s station', () => {
   it('are not said to be this build’s station’s on the research pages', async () => {
     const { RESEARCH_PAGES } = await import('../src/config/site');
     expect(RESEARCH_PAGES).toEqual([]);
-    const windErrors = textOf(await appAt('#wind-errors', '/'));
+    const { WindErrorsPage } = await import('../src/components/WindErrorsPage');
+    // The page itself, as another build would draw it were the page named in
+    // the config: since 2026-12-04 the route opens the dashboard instead.
+    const windErrors = textOf(renderToStaticMarkup(createElement(WindErrorsPage, { data: null, state: 'loading' })));
     expect(windErrors).toContain('The reports are those of the station each section’s title names, counted for another drop zone and not for this page’s station (KZZV).');
     expect(windErrors).not.toContain('The reports are KZZV,');
   });

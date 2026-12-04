@@ -166,8 +166,8 @@ function previewStaticPagesPlugin(): Plugin {
 // The files under public/ that belong to LSPC's own pages: a research
 // page's folder ships only where the config names that page
 // (`extras.researchPages`), and the photo of LSPC's posted waiver sign
-// only in a build that is not a preview, the one that offers the waiver
-// (`WAIVER_OFFERED`). Vite copies public/ whole, so another drop zone's
+// only in a build that is not a preview: the one that offers the waiver,
+// since `WAIVER_OFFERED` is `TYPED_FACTS_ARE_OURS`, which is `!DZ_PREVIEW`. Vite copies public/ whole, so another drop zone's
 // build removes them after the copy (the maintainer, 2026-12-04: leave
 // LSPC's own pages out of the Eloy build).
 const RESEARCH_FOLDERS = ['parity', 'wind-errors', 'ceiling-errors', 'talk'] as const;

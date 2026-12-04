@@ -10,8 +10,9 @@ name: Surface-wind archive (drop zones other than LSPC)
 # names a drop zone (the DZ_CONFIG variable), so LSPC's repository does
 # not archive twice.
 #
-# Same download, same script (scripts/surfaceWindArchive.ts, which reads no
-# drop zone setting), same file names: data/parity/surfacewind-<YYYY-MM>.jsonl.gz
+# Same download, same script (scripts/surfaceWindArchive.ts, here with
+# --this-dz, which reads the DZ_CONFIG variable's drop zone and keeps only
+# its samples), same file names: data/parity/surfacewind-<YYYY-MM>.jsonl.gz
 # on main. The archive is not part of any site, so no deploy runs.
 on:
   schedule:

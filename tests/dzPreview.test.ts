@@ -17,7 +17,7 @@ describe('the preview line', () => {
   it('is one sentence that names the drop zone and says parts of the page still describe LSPC', () => {
     const line = previewLine('Skydive Arizona');
     expect(line).toBe(
-      'This is a preview built for Skydive Arizona: its wind limits, dated facts and wording have not been entered yet, so parts of this page still describe another drop zone, the Lincoln Sport Parachute Club (LSPC).',
+      'This is a preview of the page for jumping at Skydive Arizona: its wind limits, dated facts and wording have not all been entered yet, so parts of this page still describe another drop zone, the Lincoln Sport Parachute Club (LSPC).',
     );
     expect(line.match(/\./g)).toHaveLength(1);
     expect(line).toContain(UNMOVED_DESCRIBES);
