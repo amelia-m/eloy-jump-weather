@@ -2771,25 +2771,18 @@ a.sim-term {
   text-align: center;
 }
 
-/* A wind cell's direction, speed, "g" and gust as narrow columns, so each
-   lines up down the table: the direction and the "g" left (16-point labels
-   run to three letters), the figures right, in figures of one width. Class
-   names apart from the Surface wind card's .wind-gust, which is coloured. */
-.wc {
-  display: inline-grid;
-  grid-template-columns: 1.4em 0.7em 1.4em;
-  column-gap: 0.3em;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+/* The outlook tables' wind columns: direction, wind and gust packed close
+   (the maintainer, 2026-12-04: "keep these closer together"), the figures
+   right-aligned in one width so each lines up down the table. */
+.daily-table .wind-dir-col {
+  padding-right: 2px;
 }
-.wc.has-dir {
-  grid-template-columns: 2.1em 1.4em 0.7em 1.4em;
-}
-.wc-dir,
-.wc-g {
-  text-align: left;
-}
-.wc-spd,
-.wc-gust {
+.daily-table .wind-num {
   text-align: right;
+  font-variant-numeric: tabular-nums;
+  padding-left: 2px;
+  padding-right: 2px;
+}
+.daily-table .wind-gust-col {
+  padding-right: 6px;
 }

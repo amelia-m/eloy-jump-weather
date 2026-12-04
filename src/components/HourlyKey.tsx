@@ -56,10 +56,10 @@ export function HourlyKey({ unit }: { unit: SpeedUnit }): JSX.Element {
           </a>
           ). An hour the forecast gives no ceiling counts as clear for the category.
         </dd>
-        <dt>Wind ({unit})</dt>
+        <dt>Dir, Wind ({unit}), Gust</dt>
         <dd>
-          The direction the wind blows from, then its speed, then &ldquo;g&rdquo; and the gust where the
-          forecast gives one: the NWS forecast&rsquo;s surface wind. A station&rsquo;s report gives a gust
+          The direction the wind blows from, its speed, and the gust where the forecast gives one: the
+          NWS forecast&rsquo;s surface wind. A station&rsquo;s report gives a gust
           only when the wind varied by 10 knots or more between peaks and lulls (
           <a href={NWS_GLOSSARY + '?word=gust'} target="_blank" rel="noopener noreferrer">
             NWS glossary

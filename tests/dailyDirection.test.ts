@@ -83,8 +83,8 @@ describe('the outlook’s Dir column', () => {
   });
 });
 
-describe('the outlook’s wind cells (columns that line up, the maintainer 2026-12-04)', () => {
-  it('splits speed, "g" and gust into their own columns and still reads as "9 g 15"', () => {
+describe('the outlook’s wind columns (the maintainer 2026-12-04: gust in a column of its own)', () => {
+  it('heads Wind and Gust apart and prints each day’s figures under them, with no "g"', () => {
     const html = renderToStaticMarkup(
       createElement(DailyForecastPanel, {
         daily: normalizeOpenMeteoDaily(OPEN_METEO_DAILY_FIXTURE),
@@ -94,7 +94,8 @@ describe('the outlook’s wind cells (columns that line up, the maintainer 2026-
         onUnitChange: () => {},
       }),
     );
-    const cell = /<span class="wc">(.*?)<\/span><\/td>/.exec(html)?.[1] ?? '';
-    expect(cell).toMatch(/^<span class="wc-spd">\d+<\/span> <span class="wc-g">g<\/span> <span class="wc-gust">\d+<\/span>$/);
+    expect(html).toContain('<th class="wind-num">Wind (kt)</th><th class="wind-num wind-gust-col">Gust</th>');
+    expect(html).toMatch(/<td class="wind-num">\d+<\/td><td class="wind-num wind-gust-col">\d+<\/td>/);
+    expect(html).not.toMatch(/\d g \d/);
   });
 });

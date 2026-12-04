@@ -119,7 +119,8 @@ export function DailyForecastPanel({
                 <th>Day</th>
                 <th>Sky</th>
                 <th>Hi/Lo °{tempUnit}</th>
-                <th>Wind ({unit})</th>
+                <th className="wind-num">Wind ({unit})</th>
+                <th className="wind-num wind-gust-col">Gust</th>
                 <th title="Dominant direction: the day’s speed-weighted mean 10 m wind direction">Dir</th>
                 <th>Rain</th>
               </tr>
@@ -165,7 +166,8 @@ export function DailyForecastPanel({
                       </td>
                     )}
                     <td>{tempRange(d.tempMaxC, d.tempMinC, tempUnit)}</td>
-                    <td>{windCell(null, d.windMaxKt, d.gustMaxKt, unit)}</td>
+                    <td className="wind-num">{speedText(d.windMaxKt, unit)}</td>
+                    <td className="wind-num wind-gust-col">{speedText(d.gustMaxKt, unit)}</td>
                     <td title={d.windDirDominantDeg != null ? `${d.windDirDominantDeg}°` : undefined}>
                       {d.windDirDominantDeg != null ? compass(d.windDirDominantDeg) : '—'}
                     </td>
@@ -258,7 +260,9 @@ export function DayDetail({
                 <tr>
                   <th>Time</th>
                   <th>Flight</th>
-                  <th>Wind ({unit})</th>
+                  <th className="wind-dir-col">Dir</th>
+                  <th className="wind-num">Wind ({unit})</th>
+                  <th className="wind-num wind-gust-col">Gust</th>
                   <th>Sky</th>
                   <th>Vis</th>
                   <th>Temp</th>
@@ -281,7 +285,7 @@ export function DayDetail({
                   return [
                     note ? (
                       <tr key={`reach-${h.time}`} className="reach-row">
-                        <td colSpan={8}>
+                        <td colSpan={10}>
                           <div className="reach-text">
                             {note} from {fmtTime(h.time)}
                             {note.endsWith('not forecast')
@@ -304,7 +308,9 @@ export function DayDetail({
                           </span>
                         )}
                       </td>
-                      <td>{windCell(h.windDirectionDeg, h.windSpeedKt, h.windGustKt, unit)}</td>
+                      <td className="wind-dir-col">{h.windDirectionDeg != null ? compass(h.windDirectionDeg) : '\u2014'}</td>
+                      <td className="wind-num">{speedText(h.windSpeedKt, unit)}</td>
+                      <td className="wind-num wind-gust-col">{speedText(h.windGustKt, unit)}</td>
                       <td>{h.skyCoverPct != null ? `${round(h.skyCoverPct)}%` : '—'}</td>
                       <td>{h.visibilitySm != null ? `${fmtVisibilitySm(h.visibilitySm)} SM` : '—'}</td>
                       <td>{h.tempC != null ? fmtTemp(h.tempC, tempUnit) : '—'}</td>
@@ -379,31 +385,13 @@ const tempRange = (maxC: number | null, minC: number | null, u: TempUnit): strin
 };
 
 /**
- * A wind cell, "SW 12 g 20" or "12 g 20" (the unit lives in the column
- * header), as three small columns so the direction, the speed and the gust
- * line up from row to row (the maintainer, 2026-12-04: "make it so the
- * direction, wind, g align vertically"). The spaces between the parts stay
- * in the text, so it reads and copies as one phrase.
+ * A speed in the reader's unit, or a dash where the forecast gives none.
+ * Direction, wind and gust are columns of their own, headed "Dir", "Wind"
+ * and "Gust", so each lines up down the table and the cells need no "g"
+ * (the maintainer, 2026-12-04: "the g goes with the number to the right,
+ * but we can probably just label the top of the column gust").
  */
-function windCell(dirDeg: number | null, windKt: number | null, gustKt: number | null, unit: SpeedUnit): JSX.Element | string {
-  if (windKt == null) return '\u2014';
-  return (
-    <span className={dirDeg != null ? 'wc has-dir' : 'wc'}>
-      {dirDeg != null && (
-        <>
-          <span className="wc-dir">{compass(dirDeg)}</span>{' '}
-        </>
-      )}
-      <span className="wc-spd">{round(toSpeed(windKt, unit))}</span>
-      {gustKt != null && (
-        <>
-          {' '}
-          <span className="wc-g">g</span> <span className="wc-gust">{round(toSpeed(gustKt, unit))}</span>
-        </>
-      )}
-    </span>
-  );
-}
+const speedText = (kt: number | null, unit: SpeedUnit): string => (kt != null ? `${round(toSpeed(kt, unit))}` : '\u2014');
 
 /** Mean sky cover across a day's forecast hours, or null when none carry it.
  *  Used only on the gridpoint fallback, where the day has no published weather
