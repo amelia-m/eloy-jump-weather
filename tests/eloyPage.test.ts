@@ -72,6 +72,8 @@ describe('the page built for Skydive Arizona’s config', () => {
     expect(text).toMatch(/Rccm Foodtown IGA Market\s*: a grocery store at 13 North Santa Cruz, Eloy, in IGA’s store list, 5\.4 mi by road \(4\.2 mi SSE in a straight line\)/);
     expect(text).toContain('OpenStreetMap contributors');
     expect(text).toMatch(/Sun Life Health, Eloy: pharmacy\s*: the pharmacy at Sun Life’s Eloy clinic, 205 N\. Stuart Blvd\., its hours on the page, 5\.2 mi by road \(4\.0 mi SSE in a straight line\)/);
+    // The hospital page's own map pin: 5.1 mi at 159°.
+    expect(text).toMatch(/Exceptional Community Hospital, Eloy\s*: a hospital with an emergency room at 340 E Milligan Rd\., open 24\/7 by its own page, 6\.1 mi by road \(5\.1 mi SSE in a straight line\)/);
   });
 
   it('opens the dashboard, not an empty research page, at #parity and #wind-errors', async () => {

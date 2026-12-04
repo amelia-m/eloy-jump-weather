@@ -269,6 +269,21 @@
       "source": "Sun Life Health's Eloy page, read 2026-12-04",
       "date": "2026-12-04",
       "note": "The maintainer, 2026-12-04, asked for the nearest pharmacy. Sun Life's own Eloy page, opened by curl that day, lists a pharmacy at the clinic with its own line and hours, and says Sun Life's pharmacies offer \"affordable prescriptions to everyone\". Directory listings found that day disagreed on its phone and one marked it closed; the page is the source. The point is the US Census geocoder's for the address (matched \"205 N STUART BLVD, ELOY, AZ, 85131\"); the road distance is OSRM's demo router from the reference point, 5.16 mi, about 15 minutes. No other pharmacy with an Eloy address was found."
+    },
+    {
+      "label": "Exceptional Community Hospital, Eloy",
+      "url": "https://ehc24.com/eloy/",
+      "about": "a hospital with an emergency room at 340 E Milligan Rd., open 24/7 by its own page",
+      "lat": 32.7363575,
+      "lon": -111.5487491,
+      "road": {
+        "mi": 6.1,
+        "source": "OSRM on OpenStreetMap (router.project-osrm.org)",
+        "date": "2026-12-04"
+      },
+      "source": "Exceptional Community Hospital's Eloy page, read 2026-12-04",
+      "date": "2026-12-04",
+      "note": "The maintainer, 2026-12-04, asked for the nearest hospital. The hospital's own Eloy page, opened by curl that day, gives 340 E Milligan Rd. and calls it a \"Full-Service Hospital & ER\" open 24/7. The point is the place pin of the map link on that page (a Google Maps short link, read from its redirect that day); the US Census geocoder did not know the address. The road distance is OSRM's demo router from the reference point, 6.13 mi, about 17 minutes. Not checked: what care it gives a skydiving injury, or whether it is the one EMS would take a jumper to; Banner Casa Grande Medical Center is the larger hospital in the area and is not listed."
     }
   ],
   "page": {
