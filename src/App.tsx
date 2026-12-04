@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { SITE } from './config/site';
+import { SITE, TYPED_FACTS_ARE_OURS } from './config/site';
 import { DZ } from './config/dz';
 import {
   resolveThresholds,
@@ -52,7 +52,7 @@ import { SurfaceWindPanel } from './components/SurfaceWindPanel';
 import { WindsAloftPanel } from './components/WindsAloftPanel';
 import { DensityAltitudePanel } from './components/DensityAltitudePanel';
 import { SunPanel } from './components/SunPanel';
-import { WingLoadingPanel } from './components/WingLoadingPanel';
+import { GeneralWingLoadingPanel, WingLoadingPanel } from './components/WingLoadingPanel';
 import { CanopyRiskPanel } from './components/CanopyRiskPanel';
 import { AboutPage } from './components/AboutPage';
 import { SharePage } from './components/SharePage';
@@ -397,7 +397,10 @@ export default function App(): JSX.Element {
     precip: <PrecipPanel hourly={snapshot.hourly} current={snapshot.current} />,
     densityAltitude: <DensityAltitudePanel da={snapshot.densityAltitude} {...temp} />,
     sun: <SunPanel sun={snapshot.sun} />,
-    wingLoading: <WingLoadingPanel />,
+    // LSPC's student canopies and rig are the club's (the maintainer,
+    // 2026-12-04: "this is lspc-specific"); another drop zone's build gets
+    // the arithmetic on any canopy instead.
+    wingLoading: TYPED_FACTS_ARE_OURS ? <WingLoadingPanel /> : <GeneralWingLoadingPanel />,
     canopyRisk: <CanopyRiskPanel />,
     radar: <RadarPanel />,
     sectional: <SectionalPanel />,

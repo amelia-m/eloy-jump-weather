@@ -3,11 +3,15 @@
      from LSPC's at a glance (the maintainer, 2026-12-04: "make the background
      dark maroon for now just to differentiate from lspc"). Contrast against
      it, worked 2026-12-04 by the WCAG formula: text 15.1, muted 6.8, the
-     caution red 5.9, the watch amber 10.1, the accent blue 7.1. */
+     caution red 5.9, the watch amber 10.1, the accent blue 7.1. The cards
+     maroon too, a step lighter than the page (the maintainer, 2026-12-04:
+     "change the card backgrounds to maroon as well"); against the inner
+     panel, the darker of the two for these, worked the same day: text 12.0,
+     muted 5.4, caution 4.7, watch 8.0, accent 5.6, ok 5.6, magenta 4.1. */
   --bg: #2a0f14;
-  --panel: #171c24;
-  --panel-2: #1f2630;
-  --border: #2a323d;
+  --panel: #3a141b;
+  --panel-2: #4a1c25;
+  --border: #5c2a34;
   --text: #e6edf3;
   --muted: #93a1b0;
   --accent: #4aa8ff;

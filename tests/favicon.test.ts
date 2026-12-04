@@ -110,17 +110,17 @@ describe('the site icon', async () => {
     expect(svg.replaceAll('http://www.w3.org/2000/svg', '')).not.toMatch(/https?:|url\(|href=/);
   });
 
-  it('is drawn only in the accent blues, never a colour the app reads as a claim', () => {
-    // A red, amber or green tab icon would say something about the
-    // conditions on every page load (CLAUDE.md, "A number is not the only
-    // way to assert something"). The two blues are the dashboard's accent and
-    // the ceiling-error page's light-scheme accent.
-    const accents = [appCss, ceilingPage].map((css) => /--accent:\s*(#[0-9a-f]{6})/i.exec(css)?.[1]?.toLowerCase());
-    expect(accents).toEqual(['#4aa8ff', '#2a78d6']);
-    // Comments out: the file's own explains the choice in these words.
+  it('is drawn in Eloy’s one dark red only, nothing the page itself paints', () => {
+    // Eloy's copy (the maintainer, 2026-12-04: "make the parachute dark
+    // red"): LSPC's rule kept the icon to the accent blues, since a red,
+    // amber or green icon could read as a claim about the conditions. The
+    // dark red here is not the page's caution red, nor any colour the page
+    // paints a flag in, and it is the only colour in the file.
     const svg = (publicFile(servedAt(iconLink(appPage)?.href ?? '', '')) ?? '').replace(/<!--[\s\S]*?-->/g, '');
     const colours = new Set((svg.match(/#[0-9a-f]{3,8}\b/gi) ?? []).map((c) => c.toLowerCase()));
-    expect([...colours].sort()).toEqual([...accents].sort());
+    expect([...colours]).toEqual(['#a31d2b']);
+    const flagColours = ['caution', 'watch', 'ok', 'error', 'stale'].map((n) => new RegExp(`--${n}:\\s*(#[0-9a-f]{6})`, 'i').exec(appCss)?.[1]?.toLowerCase());
+    expect(flagColours.every((c) => c !== undefined && c !== '#a31d2b')).toBe(true);
     expect(svg).not.toMatch(/\b(?:rgb|hsl)a?\(|\b(?:red|green|orange|yellow|amber)\b/i);
   });
 });

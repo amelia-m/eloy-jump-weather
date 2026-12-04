@@ -166,3 +166,78 @@ export function WingLoadingPanel({
     </Panel>
   );
 }
+
+/** Input bounds for a canopy's size, in square feet: outside them an entry
+ *  is taken for a typo. Not limits; nothing is flagged against them. */
+const MIN_AREA_SQFT = 30;
+const MAX_AREA_SQFT = 500;
+
+/**
+ * Exit weight and wing loading on any canopy: the reader's body weight,
+ * gear weight and canopy size, and the arithmetic, nothing else. For a drop
+ * zone whose student canopies and rigs are not entered (the maintainer,
+ * 2026-12-04: "keep a general canopy wing loading card though", on Eloy's
+ * copy, where the card above is LSPC's). No maker's chart and no figure to
+ * hold the loading against: a canopy's maker publishes its own maximums,
+ * and which canopy someone jumps is theirs and their instructor's call.
+ * Every box starts empty and nothing is stored, for the reason the card
+ * above gives for body weight.
+ */
+export function GeneralWingLoadingPanel({ initial }: { initial?: { bodyLb: number; gearLb: number; areaSqFt: number } }): JSX.Element {
+  const [body, setBody] = useState(initial ? String(initial.bodyLb) : '');
+  const [gear, setGear] = useState(initial ? String(initial.gearLb) : '');
+  const [areaText, setAreaText] = useState(initial ? String(initial.areaSqFt) : '');
+  const bodyLb = parse(body, MAX_BODY_LB);
+  const gearLb = parse(gear, MAX_GEAR_LB);
+  const areaN = parse(areaText, MAX_AREA_SQFT);
+  const area = areaN != null && areaN >= MIN_AREA_SQFT ? areaN : null;
+  const exitLb = bodyLb != null && gearLb != null ? round(exitWeightLb(bodyLb, gearLb)) : null;
+  const prompt =
+    body.trim() === '' || gear.trim() === '' || areaText.trim() === ''
+      ? 'Enter your body weight, your gear’s weight and your canopy’s size to work out exit weight and wing loading.'
+      : bodyLb == null
+        ? `Check the body weight: a number of pounds above 0 and up to ${MAX_BODY_LB}.`
+        : gearLb == null
+          ? `Check the gear weight: a number of pounds above 0 and up to ${MAX_GEAR_LB}.`
+          : area == null
+            ? `Check the canopy size: a number of square feet from ${MIN_AREA_SQFT} to ${MAX_AREA_SQFT}.`
+            : null;
+
+  return (
+    <Panel title="Exit weight & wing loading" subtitle="any canopy">
+      <div className="drift-inputs">
+        <label>
+          Body weight (lb)
+          <input type="number" inputMode="decimal" step="any" min={0} value={body} placeholder="enter" onChange={(e) => setBody(e.target.value)} />
+        </label>
+        <label>
+          Gear (lb)
+          <input type="number" inputMode="decimal" step="any" min={0} value={gear} placeholder="enter" onChange={(e) => setGear(e.target.value)} />
+        </label>
+        <label>
+          Canopy (sq ft)
+          <input type="number" inputMode="decimal" step="any" min={0} value={areaText} placeholder="enter" onChange={(e) => setAreaText(e.target.value)} />
+        </label>
+      </div>
+      <div aria-live="polite">
+        {prompt != null || exitLb == null || area == null ? (
+          <p className="muted small">{prompt}</p>
+        ) : (
+          <dl className="kv wl-kv">
+            <dt>Exit weight</dt>
+            <dd>
+              {exitLb} lb ({round(exitLb / LB_PER_KG)} kg)
+            </dd>
+            <dt>Wing loading</dt>
+            <dd>{wingLoading(exitLb, area).toFixed(2)} lb/sq ft</dd>
+          </dl>
+        )}
+      </div>
+      <p className="muted small">
+        Wing loading is <SimTerm term="exitWeight">exit weight</SimTerm> (you and everything you jump) over the canopy&rsquo;s
+        area. Arithmetic only: each canopy&rsquo;s maker publishes its own maximum exit weights, and which canopy you jump is
+        yours and your instructor&rsquo;s call. Nothing you enter is saved.
+      </p>
+    </Panel>
+  );
+}

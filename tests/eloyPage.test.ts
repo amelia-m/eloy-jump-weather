@@ -47,6 +47,23 @@ describe('the page built for Skydive Arizona’s config', () => {
     }
   });
 
+  it('shows the general wing loading card on the Canopy tab, none of LSPC’s rigs or PD’s chart', async () => {
+    const text = textOf(await appAt('#canopy'));
+    expect(text).toContain('Exit weight & wing loading');
+    expect(text).toContain('any canopy');
+    expect(text).not.toContain('Navigator');
+    expect(text).not.toContain('student rig');
+    expect(text).toContain('Canopy Risk Quotient');
+  });
+
+  it('works the general card’s exit weight and wing loading from what is entered, and judges neither', async () => {
+    const { GeneralWingLoadingPanel } = await import('../src/components/WingLoadingPanel');
+    const text = textOf(renderToStaticMarkup(createElement(GeneralWingLoadingPanel, { initial: { bodyLb: 180, gearLb: 25, areaSqFt: 190 } })));
+    expect(text).toMatch(/Exit weight\s*205 lb \(93 kg\)/);
+    expect(text).toMatch(/Wing loading\s*1\.08 lb\/sq ft/);
+    expect(text).not.toMatch(/lb (over|under)|\bsafe\b|\btoo\b|\bat it\b/i);
+  });
+
   it('names Skydive Arizona, not LSPC, as not having endorsed the page', async () => {
     const text = textOf(await appAt(''));
     expect(text).toContain('not endorsed or approved by USPA, Skydive Arizona, or any instructor or S&TA');
