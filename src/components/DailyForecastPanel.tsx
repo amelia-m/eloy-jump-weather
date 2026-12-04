@@ -165,7 +165,7 @@ export function DailyForecastPanel({
                       </td>
                     )}
                     <td>{tempRange(d.tempMaxC, d.tempMinC, tempUnit)}</td>
-                    <td>{windText(d, unit)}</td>
+                    <td>{windCell(null, d.windMaxKt, d.gustMaxKt, unit)}</td>
                     <td title={d.windDirDominantDeg != null ? `${d.windDirDominantDeg}°` : undefined}>
                       {d.windDirDominantDeg != null ? compass(d.windDirDominantDeg) : '—'}
                     </td>
@@ -304,7 +304,7 @@ export function DayDetail({
                           </span>
                         )}
                       </td>
-                      <td>{hourWind(h, unit)}</td>
+                      <td>{windCell(h.windDirectionDeg, h.windSpeedKt, h.windGustKt, unit)}</td>
                       <td>{h.skyCoverPct != null ? `${round(h.skyCoverPct)}%` : '—'}</td>
                       <td>{h.visibilitySm != null ? `${fmtVisibilitySm(h.visibilitySm)} SM` : '—'}</td>
                       <td>{h.tempC != null ? fmtTemp(h.tempC, tempUnit) : '—'}</td>
@@ -378,20 +378,32 @@ const tempRange = (maxC: number | null, minC: number | null, u: TempUnit): strin
   return `${f(maxC)}/${f(minC)}`;
 };
 
-/** Compact "12 g 20" (units live in the column header). */
-const windText = (d: DailyPoint, unit: SpeedUnit): string => {
-  if (d.windMaxKt == null) return '—';
-  const base = `${round(toSpeed(d.windMaxKt, unit))}`;
-  return d.gustMaxKt != null ? `${base} g ${round(toSpeed(d.gustMaxKt, unit))}` : base;
-};
-
-/** Per-hour wind with direction, e.g. "SW 12 g 20". */
-const hourWind = (h: HourlyPoint, unit: SpeedUnit): string => {
-  if (h.windSpeedKt == null) return '—';
-  const dir = h.windDirectionDeg != null ? `${compass(h.windDirectionDeg)} ` : '';
-  const base = `${dir}${round(toSpeed(h.windSpeedKt, unit))}`;
-  return h.windGustKt != null ? `${base} g ${round(toSpeed(h.windGustKt, unit))}` : base;
-};
+/**
+ * A wind cell, "SW 12 g 20" or "12 g 20" (the unit lives in the column
+ * header), as three small columns so the direction, the speed and the gust
+ * line up from row to row (the maintainer, 2026-12-04: "make it so the
+ * direction, wind, g align vertically"). The spaces between the parts stay
+ * in the text, so it reads and copies as one phrase.
+ */
+function windCell(dirDeg: number | null, windKt: number | null, gustKt: number | null, unit: SpeedUnit): JSX.Element | string {
+  if (windKt == null) return '\u2014';
+  return (
+    <span className={dirDeg != null ? 'wc has-dir' : 'wc'}>
+      {dirDeg != null && (
+        <>
+          <span className="wc-dir">{compass(dirDeg)}</span>{' '}
+        </>
+      )}
+      <span className="wc-spd">{round(toSpeed(windKt, unit))}</span>
+      {gustKt != null && (
+        <>
+          {' '}
+          <span className="wc-g">g</span> <span className="wc-gust">{round(toSpeed(gustKt, unit))}</span>
+        </>
+      )}
+    </span>
+  );
+}
 
 /** Mean sky cover across a day's forecast hours, or null when none carry it.
  *  Used only on the gridpoint fallback, where the day has no published weather

@@ -82,3 +82,19 @@ describe('the outlook’s Dir column', () => {
     expect(html).not.toMatch(/Confidence drops|which days to watch/);
   });
 });
+
+describe('the outlook’s wind cells (columns that line up, the maintainer 2026-12-04)', () => {
+  it('splits speed, "g" and gust into their own columns and still reads as "9 g 15"', () => {
+    const html = renderToStaticMarkup(
+      createElement(DailyForecastPanel, {
+        daily: normalizeOpenMeteoDaily(OPEN_METEO_DAILY_FIXTURE),
+        source: 'open-meteo',
+        hourly: [],
+        unit: 'kt',
+        onUnitChange: () => {},
+      }),
+    );
+    const cell = /<span class="wc">(.*?)<\/span><\/td>/.exec(html)?.[1] ?? '';
+    expect(cell).toMatch(/^<span class="wc-spd">\d+<\/span> <span class="wc-g">g<\/span> <span class="wc-gust">\d+<\/span>$/);
+  });
+});
