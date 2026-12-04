@@ -2750,3 +2750,15 @@ a.sim-term {
   color: var(--text);
   font-size: 1.05rem;
 }
+
+/* The config's temporary beta notice (PreviewNotice, `page.beta`): a slim
+   strip in the link blue, which no flag uses, above the preview line. */
+.beta-notice {
+  margin: 0 0 0.5rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #0e1116;
+  font-weight: 700;
+  text-align: center;
+}

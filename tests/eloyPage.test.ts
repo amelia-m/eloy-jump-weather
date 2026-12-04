@@ -29,6 +29,14 @@ describe('the page built for Skydive Arizona’s config', () => {
     }
   });
 
+  it('heads every page, dashboard and pages behind it, with the temporary beta notice', async () => {
+    for (const hash of ['', '#pilots', '#about']) {
+      expect(await appAt(hash)).toContain(
+        '<p class="beta-notice">In beta: this page is new and still being built and checked. Expect changes, and gaps.</p>',
+      );
+    }
+  });
+
   it('names Skydive Arizona, not LSPC, as not having endorsed the page', async () => {
     const text = textOf(await appAt(''));
     expect(text).toContain('not endorsed or approved by USPA, Skydive Arizona, or any instructor or S&TA');

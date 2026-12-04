@@ -30,7 +30,7 @@ describe('the preview line', () => {
 
 describe('PreviewNotice', () => {
   it('draws nothing where the build is not a preview', () => {
-    expect(renderToStaticMarkup(createElement(PreviewNotice, { previewFor: null }))).toBe('');
+    expect(renderToStaticMarkup(createElement(PreviewNotice, { previewFor: null, beta: null }))).toBe('');
   });
 
   it('draws nothing by default on LSPC’s build, and the line by default on any other', () => {
@@ -40,7 +40,7 @@ describe('PreviewNotice', () => {
   });
 
   it('draws the line in the banner’s own box and type, with no warning colour, and outside any fold', () => {
-    const html = renderToStaticMarkup(createElement(PreviewNotice, { previewFor: 'Elsewhere Skydiving' }));
+    const html = renderToStaticMarkup(createElement(PreviewNotice, { previewFor: 'Elsewhere Skydiving', beta: null }));
     expect(html).toBe(
       `<div class="app" style="padding-bottom:0" data-dz-preview=""><p class="disclaimer" style="border-left-color:var(--border);margin-bottom:0">${previewLine('Elsewhere Skydiving')}</p></div>`,
     );

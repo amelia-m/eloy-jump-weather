@@ -26,18 +26,26 @@ import { previewLine } from '../config/dz/preview';
 export function PreviewNotice({
   pageClass = 'app',
   previewFor = DZ_PREVIEW ? DZ.site.name : null,
+  beta = DZ.page?.beta ?? null,
 }: {
   pageClass?: string;
   previewFor?: string | null;
+  /** The config's temporary notice (`page.beta`; Eloy's copy, the
+   *  maintainer 2026-12-04: "add a \"in beta\" temporary banner"), above
+   *  the preview line on every page; null for none. */
+  beta?: string | null;
 }): JSX.Element | null {
-  if (previewFor === null) return null;
+  if (previewFor === null && !beta) return null;
   return (
     // The page's own padding at the foot is left off: the page proper
     // follows at once, with its own.
     <div className={pageClass} style={{ paddingBottom: 0 }} data-dz-preview="">
-      <p className="disclaimer" style={{ borderLeftColor: 'var(--border)', marginBottom: 0 }}>
-        {previewLine(previewFor)}
-      </p>
+      {beta && <p className="beta-notice">{beta}</p>}
+      {previewFor !== null && (
+        <p className="disclaimer" style={{ borderLeftColor: 'var(--border)', marginBottom: 0 }}>
+          {previewLine(previewFor)}
+        </p>
+      )}
     </div>
   );
 }

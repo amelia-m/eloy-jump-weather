@@ -244,6 +244,7 @@ What the dispatching session chose and the maintainer has not yet carries a `not
 | `page.heading` | string | no | 6 | The page’s main heading. |
 | `page.description` | string | no | 6 | The description a search result or a shared link shows. |
 | `page.disclaimerNames` | string | no | 6 | Whom, beside USPA, the banner says has not endorsed the page. Left out, the short name, then the name. |
+| `page.beta` | string | no | 6 | A temporary notice above everything on every page, while the instance is new ("In beta: ..."). Left out, none. |
 | `page.statement` | string | no | 6 | A statement at the head of every page, in bold and in view in both forms of the banner: for another drop zone, that the page is not its own. Left out, none. |
 | `page.url` | URL (https) | no | 6 | The deployed page’s address: what the Share page prints and encodes, and the one host page views are counted on. Left out until the instance is deployed. |
 | `page.repoUrl` | URL (https) | no | 6 | Where the instance’s source lives: where the citations page sends a reviewer’s answers. |
