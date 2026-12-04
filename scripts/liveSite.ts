@@ -41,7 +41,7 @@ import { judgeLoad, pagePasses, type LoadObservation, type LoadVerdict, type Sou
 import { TAF_RELAY_SET } from '../src/config/tafRelay';
 import { collectOverflowing, measureHourNavs } from './liveSiteDom';
 import { ALLOWED_ORIGINS as RELAY_ORIGINS } from '../relay/src/station';
-import { SITE, SITE_URL } from '../src/config/site';
+import { RESEARCH_PAGES, SITE, SITE_URL } from '../src/config/site';
 import { SHARE_QR_ROWS } from '../src/config/shareQrRows';
 import { qrDarkRuns } from '../src/domain/qrPath';
 
@@ -58,7 +58,18 @@ if (CLOCK && Number.isNaN(CLOCK.getTime())) {
   console.error(`LIVE_CLOCK is not an ISO instant: ${process.env.LIVE_CLOCK}`);
   process.exit(2);
 }
-const PAGES: { name: string; path: string }[] = [
+// Each research page is checked only where the config names it
+// (`extras.researchPages`), and the Share page only where the config gives
+// the site an address: another drop zone's build leaves them out
+// (vite.config.ts, `dropOtherDzFilesPlugin`; src/components/sitePages.ts),
+// so loading them there would count the build's own choice as a fault.
+const RESEARCH_PAGE_OF: Record<string, string> = {
+  Parity: 'parity',
+  'Wind errors': 'wind-errors',
+  'Ceiling errors': 'ceiling-errors',
+  Talk: 'talk',
+};
+const ALL_PAGES: { name: string; path: string }[] = [
   { name: 'Jumpers', path: '' },
   { name: 'Pilots', path: '#pilots' },
   { name: 'Canopy', path: '#canopy' },
@@ -77,6 +88,11 @@ const PAGES: { name: string; path: string }[] = [
   // The talk, a reveal.js deck in one file (public/talk/, scripts/renderTalk.sh).
   { name: 'Talk', path: 'talk/index.html' },
 ];
+const PAGES = ALL_PAGES.filter(
+  (page) =>
+    (RESEARCH_PAGE_OF[page.name] === undefined || RESEARCH_PAGES.includes(RESEARCH_PAGE_OF[page.name])) &&
+    (page.name !== 'Share' || SITE_URL !== undefined),
+);
 const WIDTHS = [1280, 390, 320];
 // The least the Share page's QR code may measure, a side, quiet zone
 // included: the maintainer's figure for a phone (2026-11-30). At 320 px the
@@ -229,7 +245,11 @@ async function observe(
               short: d.classList.contains('disclaimer-short'),
               buttons: [...d.querySelectorAll('button')].map((b) => (b.textContent ?? '').trim()),
             }
-          : null)(document.querySelector('.disclaimer')),
+          : null)(
+        // The note's own box, a div: a preview build's line above it is a
+        // paragraph with the same class, and was read as the note.
+        document.querySelector('div.disclaimer'),
+      ),
       // The Share page's code as drawn: its box, how many runs of dark
       // modules its path holds (one subpath each), and where the address
       // under it leads.

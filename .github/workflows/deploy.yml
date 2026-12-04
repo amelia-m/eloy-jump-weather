@@ -1,0 +1,71 @@
+name: Deploy to GitHub Pages
+
+# Builds the site for the drop zone this repository serves, from the
+# repository's Actions variables DZ_CONFIG and DZ_PREVIEW (Settings →
+# Secrets and variables → Actions → Variables), at
+# https://amelia-m.github.io/eloy-jump-weather/. Pages' source must be set
+# to GitHub Actions in Settings → Pages (the maintainer's setting).
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+# One deployment at a time; a running one finishes.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+env:
+  DZ_CONFIG: ${{ vars.DZ_CONFIG }}
+  DZ_PREVIEW: ${{ vars.DZ_PREVIEW }}
+  BASE_PATH: /eloy-jump-weather/
+
+jobs:
+  build:
+    # Without the variables the build would be LSPC's, which is not this
+    # repository's site.
+    if: vars.DZ_CONFIG != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  # Start the live-site check on the site just deployed (a dispatch, since
+  # a workflow_run trigger misses deploys other workflows start).
+  check-live:
+    needs: deploy
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run live-site.yml --repo "${{ github.repository }}" --ref main -f after_deploy=true

@@ -1,4 +1,4 @@
-import { REPO_IS_GITHUB, REPO_URL, SITE_URL } from '../config/site';
+import { REPO_IS_GITHUB, REPO_URL, RESEARCH_PAGES, SITE_URL } from '../config/site';
 
 /** The ceiling-error charts' page, served from public/ceiling-errors/. By
  *  its file, not its folder: Pages serves the folder's index.html, but the
@@ -27,6 +27,10 @@ export interface SitePage {
   about: string;
   /** Off the site, so it opens in a new tab. */
   external?: boolean;
+  /** A research page, listed only where the config names it
+   *  (`extras.researchPages`): its data were gathered at LSPC's station, so
+   *  another drop zone's build leaves it out (the maintainer, 2026-12-04). */
+  research?: string;
 }
 
 /** The Share page (`#share`): the site's address as a QR code, to hold up
@@ -39,16 +43,18 @@ export const SHARE_PAGE: SitePage = {
   about: 'the site’s address as a QR code, to scan from another phone.',
 };
 
-export const SITE_PAGES: readonly SitePage[] = [
+export const SITE_PAGES: readonly SitePage[] = ([
   { label: 'Citations to verify', href: '#citations', about: 'what this dashboard claims, and what nobody has checked yet.' },
   {
     label: 'How different from other sources',
     href: '#parity',
+    research: 'parity',
     about: 'the winds table against Mark Schulze’s and the observation against usairnet’s, from the comparison logs.',
   },
   {
     label: 'How far the wind forecasts were from KPMV',
     href: '#wind-errors',
+    research: 'wind-errors',
     about: 'forecast minus reported surface wind, NWS and Open-Meteo, as histograms.',
   },
   {
@@ -61,11 +67,13 @@ export const SITE_PAGES: readonly SitePage[] = [
   {
     label: 'Ceiling forecast errors',
     href: CEILING_ERRORS_URL,
+    research: 'ceiling-errors',
     about: 'the NWS forecast ceiling, and the rain and thunder chances, against KPMV’s reports, hour by hour.',
   },
   {
     label: 'How this was built',
     href: TALK_URL,
+    research: 'talk',
     about: 'a short talk on the project’s development with AI agents, with every claim traced to the repository.',
   },
   // Each only where the config gives its address: a Share page with no
@@ -74,4 +82,4 @@ export const SITE_PAGES: readonly SitePage[] = [
   ...(REPO_URL !== undefined
     ? [{ label: REPO_IS_GITHUB ? 'Source on GitHub' : 'Source code', href: REPO_URL, about: 'the code, the citations’ readings, and the open questions.', external: true }]
     : []),
-];
+] as SitePage[]).filter((page) => page.research === undefined || RESEARCH_PAGES.includes(page.research));

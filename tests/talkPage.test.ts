@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { itLspc } from './support/lspc';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { AppFooter } from '../src/components/AppFooter';
@@ -13,7 +14,7 @@ import talkSource from '../docs/talks/lincoln-ai-meetup/talk.qmd?raw';
  * file to its source, and the public copy to the contract's rules: no claim
  * references (the draft keeps them), no session link, no run or issue id. */
 describe('the talk page', () => {
-  it('is linked from the footer, by its file', () => {
+  itLspc('is linked from the footer, by its file', () => {
     const html = renderToStaticMarkup(createElement(AppFooter));
     expect(TALK_URL.endsWith('talk/index.html')).toBe(true);
     expect(html).toContain(`href="${TALK_URL}"`);

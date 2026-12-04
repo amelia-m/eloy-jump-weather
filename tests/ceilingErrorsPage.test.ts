@@ -1,6 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { itLspc } from './support/lspc';
 import { AppFooter } from '../src/components/AppFooter';
 import { CEILING_ERRORS_URL } from '../src/components/sitePages';
 import { CHANCE_BINS, CHANCE_ELEMENTS } from '../src/domain/chances';
@@ -17,7 +18,7 @@ import dataText from '../public/ceiling-errors/ceiling-errors.json?raw';
 const data = JSON.parse(dataText);
 
 describe('the ceiling-error page', () => {
-  it('is linked from the dashboard footer by its file, which the dev server and Pages both serve', () => {
+  itLspc('is linked from the dashboard footer by its file, which the dev server and Pages both serve', () => {
     expect(CEILING_ERRORS_URL.endsWith('ceiling-errors/index.html')).toBe(true);
     expect(renderToStaticMarkup(createElement(AppFooter))).toContain(`href="${CEILING_ERRORS_URL}"`);
   });

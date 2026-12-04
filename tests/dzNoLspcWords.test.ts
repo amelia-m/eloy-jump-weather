@@ -54,9 +54,9 @@ const LSPC_WORDS = [
 /** Typed for LSPC and not yet moved, each with the row it waits for. */
 const STILL_TYPED = [
   // Row 7, the research pages: a page's title in the list of pages, on
-  // the page itself and on About, and the ceiling page's description.
+  // the page itself and on About. (The ceiling page's description went
+  // with the page from builds that do not name it, 2026-12-04.)
   'How far the wind forecasts were from KPMV',
-  'against KPMV’s reports, hour by hour',
   'this dashboard’s decode of the latest KPMV observation against usairnet’s page',
   'Against KPMV’s measured wind over 369 hours',
   // Rows 4 and 6, the citations page's claims as written for LSPC.

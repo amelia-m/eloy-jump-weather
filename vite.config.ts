@@ -1,7 +1,7 @@
 /// <reference types="vitest/config" />
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 // First: it chooses the drop zone's config from the environment, reads
 // and checks it, and hands it to the app's modules imported below, which
@@ -163,6 +163,35 @@ function previewStaticPagesPlugin(): Plugin {
   };
 }
 
+// The files under public/ that belong to LSPC's own pages: a research
+// page's folder ships only where the config names that page
+// (`extras.researchPages`), and the photo of LSPC's posted waiver sign
+// only in a build that is not a preview, the one that offers the waiver
+// (`WAIVER_OFFERED`). Vite copies public/ whole, so another drop zone's
+// build removes them after the copy (the maintainer, 2026-12-04: leave
+// LSPC's own pages out of the Eloy build).
+const RESEARCH_FOLDERS = ['parity', 'wind-errors', 'ceiling-errors', 'talk'] as const;
+function dropOtherDzFilesPlugin(): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'drop-other-dz-files',
+    apply: 'build',
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir);
+    },
+    // First and alone: Rollup runs closeBundle hooks side by side, and the
+    // preview line's plugin would otherwise read a page this one removes.
+    closeBundle: { order: 'pre', sequential: true, handler() {
+      if (!existsSync(resolve(outDir, 'index.html'))) return;
+      const listed: readonly string[] = BUILD.config.extras?.researchPages ?? [];
+      for (const id of RESEARCH_FOLDERS) {
+        if (!listed.includes(id)) rmSync(resolve(outDir, id), { recursive: true, force: true });
+      }
+      if (BUILD.preview) rmSync(resolve(outDir, 'lspc-waiver-sign.jpg'), { force: true });
+    } },
+  };
+}
+
 // base is set for GitHub Pages project-site hosting at /lspc-weather/.
 // Override with BASE_PATH env when deploying elsewhere (e.g. '/').
 export default defineConfig(({ command }) => {
@@ -187,6 +216,7 @@ export default defineConfig(({ command }) => {
     cspMetaPlugin(),
     pageTitlePlugin(),
     betaPagePlugin(),
+    dropOtherDzFilesPlugin(),
     dzShapeUnusedPlugin(),
     previewStaticPagesPlugin(),
     ...(process.env.VITEST ? [] : [dzConfigWatchPlugin(dzConfigPath(process.env.DZ_CONFIG))]),

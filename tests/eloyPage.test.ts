@@ -37,6 +37,16 @@ describe('the page built for Skydive Arizona’s config', () => {
     }
   });
 
+  it('lists none of LSPC’s research pages or its talk, in the footer or on About', async () => {
+    for (const hash of ['', '#about']) {
+      const html = await appAt(hash);
+      for (const page of ['#parity', '#wind-errors', 'ceiling-errors/index.html', 'talk/index.html']) {
+        expect(html, `${hash} ${page}`).not.toContain(`href="${page.startsWith('#') ? '' : '/'}${page}"`);
+      }
+      expect(textOf(html)).not.toContain('How this was built');
+    }
+  });
+
   it('names Skydive Arizona, not LSPC, as not having endorsed the page', async () => {
     const text = textOf(await appAt(''));
     expect(text).toContain('not endorsed or approved by USPA, Skydive Arizona, or any instructor or S&TA');
