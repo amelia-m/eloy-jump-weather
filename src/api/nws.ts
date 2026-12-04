@@ -1,0 +1,290 @@
+import { fetchJson, HttpError, NWS_BASE, USE_FIXTURES } from './http';
+import { safeLocalGet, safeLocalRemove, safeLocalSet } from './safeStorage';
+import {
+  aggregateDailyFromHourly,
+  normalizeGridpoint,
+  normalizeNwsObservation,
+  parseTaf,
+  tafFromAwcJson,
+  type RawGridpoint,
+  type RawNwsObservation,
+  type RawNwsProduct,
+} from '../domain/normalize';
+import { fetchTafChain, type TafStationRef } from './tafChain';
+import { TAF_RELAY_URL, tafRelayUrlFor } from '../config/tafRelay';
+import { newerGridpoint } from '../domain/gridpointFreshness';
+import type {
+  CurrentConditions,
+  DailyPoint,
+  HourlyPoint,
+  TafForecast,
+} from '../domain/types';
+import { GRIDPOINT_FIXTURE } from './fixtures/gridpoint';
+import { OBSERVATION_FIXTURE } from './fixtures/observation';
+import { TAF_FIXTURE } from './fixtures/taf';
+
+interface PointsResponse {
+  properties: { forecastGridData: string };
+}
+
+const GRID_CACHE_KEY = (lat: number, lon: number): string => `nws-grid:${lat},${lon}`;
+
+/** The points request for a lat/lon, with each coordinate cut to four
+ *  decimals (about 10 m): api.weather.gov answers a longer one with a 301
+ *  to the four-decimal address (seen 2026-12-02 for a point given to five,
+ *  docs/dz-config-shape.md, "Found on the way"), and a redirect is one
+ *  more thing a browser's cross-origin request can fail on. A point
+ *  already at four or fewer is asked for as it is written. */
+export function pointsUrl(lat: number, lon: number): string {
+  const four = (v: number): number => Number(v.toFixed(4));
+  return `${NWS_BASE}/points/${four(lat)},${four(lon)}`;
+}
+
+export interface ResolvedGridpoint {
+  url: string;
+  /** True when the URL was served from the localStorage cache. */
+  fromCache: boolean;
+}
+
+/**
+ * Resolve the gridpoint forecast URL for a lat/lon. The mapping is stable for a
+ * fixed location, so it's cached in localStorage to skip the two-step lookup on
+ * every load. `fromCache` tells the caller whether a failure on this URL might
+ * be stale-cache-induced (see fetchGridpoint) rather than a real outage.
+ */
+export async function resolveGridpointUrl(lat: number, lon: number): Promise<ResolvedGridpoint> {
+  const key = GRID_CACHE_KEY(lat, lon);
+  const cached = safeLocalGet(key);
+  if (cached) return { url: cached, fromCache: true };
+
+  const point = await fetchJson<PointsResponse>(pointsUrl(lat, lon));
+  const url = point.properties.forecastGridData;
+  safeLocalSet(key, url);
+  return { url, fromCache: false };
+}
+
+/** Drop the cached gridpoint URL for a lat/lon (e.g. after NWS re-grids). */
+export function clearGridpointCache(lat: number, lon: number): void {
+  safeLocalRemove(GRID_CACHE_KEY(lat, lon));
+}
+
+/** Injectable dependencies so the cache-invalidation logic is unit-testable. */
+interface GridpointDeps {
+  resolve: (lat: number, lon: number) => Promise<ResolvedGridpoint>;
+  fetchGrid: (url: string) => Promise<RawGridpoint>;
+  clearCache: (lat: number, lon: number) => void;
+}
+
+/** The newest gridpoint shown so far, per URL, for fetchFreshGrid, and the
+ *  request in flight for each. */
+const heldGrids = new Map<string, RawGridpoint>();
+const gridsInFlight = new Map<string, Promise<RawGridpoint>>();
+
+/** For tests: forget the copies held by fetchFreshGrid. */
+export function resetHeldGrids(): void {
+  heldGrids.clear();
+  gridsInFlight.clear();
+}
+
+/**
+ * The gridpoint, asked of NWS on every refresh, never older than the copy
+ * already shown (docs/nws-gridpoint-age.md). NWS sends it with a `max-age`
+ * of up to an hour, counted down to its edge copy's expiry, and a browser
+ * left to its default answers the app's ten-minute refresh from that copy
+ * without asking (seen in Chromium on 2026-10-23). The edges hold copies
+ * of different ages, so a browser pinned to one stayed behind a newer
+ * forecast another edge already served. `no-cache` revalidates instead: a
+ * 304 when nothing changed. A request can still reach an older edge copy,
+ * so the newer of that and the held copy is kept (newerGridpoint), read
+ * after the answer arrives. Callers asking at once (the hourly chart and
+ * the daily fallback, or a Refresh during a slow refresh) share one
+ * request, so neither can overwrite the other's newer copy.
+ */
+export function fetchFreshGrid(url: string): Promise<RawGridpoint> {
+  const pending = gridsInFlight.get(url);
+  if (pending) return pending;
+  const request = fetchJson<RawGridpoint>(url, { cache: 'no-cache' })
+    .then((fetched) => {
+      const grid = newerGridpoint(heldGrids.get(url) ?? null, fetched, Date.now());
+      heldGrids.set(url, grid);
+      return grid;
+    })
+    .finally(() => gridsInFlight.delete(url));
+  gridsInFlight.set(url, request);
+  return request;
+}
+
+const defaultGridpointDeps: GridpointDeps = {
+  resolve: resolveGridpointUrl,
+  fetchGrid: fetchFreshGrid,
+  clearCache: clearGridpointCache,
+};
+
+/**
+ * Fetch the raw gridpoint forecast, healing a stale cached URL: NWS re-grids
+ * occasionally, and a cached forecastGridData URL that starts returning 4xx
+ * would otherwise fail forever (4xx is non-retryable). On a 4xx for a
+ * cached URL, drop the cache entry, re-resolve via /points, and retry once.
+ * A failure on the freshly resolved URL propagates normally.
+ */
+export async function fetchGridpoint(
+  lat: number,
+  lon: number,
+  deps: GridpointDeps = defaultGridpointDeps,
+): Promise<RawGridpoint> {
+  const { url, fromCache } = await deps.resolve(lat, lon);
+  try {
+    return await deps.fetchGrid(url);
+  } catch (err) {
+    const staleCache =
+      fromCache && err instanceof HttpError && err.status >= 400 && err.status < 500;
+    if (!staleCache) throw err;
+    deps.clearCache(lat, lon);
+    const fresh = await deps.resolve(lat, lon);
+    return deps.fetchGrid(fresh.url);
+  }
+}
+
+/** Fetch + normalize the hourly gridpoint forecast for the drop zone. */
+export async function fetchHourly(lat: number, lon: number): Promise<HourlyPoint[]> {
+  if (USE_FIXTURES) return normalizeGridpoint(GRIDPOINT_FIXTURE);
+  return normalizeGridpoint(await fetchGridpoint(lat, lon));
+}
+
+/**
+ * Fallback daily outlook aggregated from the NWS gridpoint hourlies (~7 days
+ * of data) — used when Open-Meteo's 10-day daily forecast is unreachable.
+ */
+export async function fetchDailyFromGridpoint(
+  lat: number,
+  lon: number,
+  timeZone: string,
+): Promise<DailyPoint[]> {
+  // Same gate as fetchHourly. This used to call the live endpoint regardless,
+  // so in fixture mode the daily fallback was the one path that still went to
+  // the network — and failed there, which made it untestable offline.
+  const grid = USE_FIXTURES ? GRIDPOINT_FIXTURE : await fetchGridpoint(lat, lon);
+  return aggregateDailyFromHourly(normalizeGridpoint(grid, 7 * 24), timeZone);
+}
+
+/**
+ * Fetch + normalize the latest observation (current conditions) for a station.
+ * The backup to IEM's (see src/api/iem.ts, which fetches both and shows the
+ * newer report): api.weather.gov is CORS-enabled but has each report 20
+ * minutes or more after IEM does. The response's `rawMessage` is the actual
+ * METAR, so the displayed raw text is the same whichever feed served it.
+ */
+export async function fetchLatestObservation(
+  stationId: string,
+): Promise<CurrentConditions | null> {
+  const data = USE_FIXTURES
+    ? OBSERVATION_FIXTURE
+    : await fetchJson<RawNwsObservation>(
+        `${NWS_BASE}/stations/${encodeURIComponent(stationId)}/observations/latest`,
+      );
+  if (!data?.properties) return null;
+  return normalizeNwsObservation(data, stationId);
+}
+
+/**
+ * Fetch the latest TAF for a station via the NWS text-products API
+ * (CORS-friendly, unlike aviationweather.gov). Two steps: list the latest TAF
+ * product for the location code, then fetch that product's text. The products
+ * index is flaky, so two equivalent query forms are tried — the typed-path
+ * one, then the query-param one. Returns null when neither lists a product,
+ * which is every time for KOFF: its USAF-issued TAF is not carried on this
+ * feed (see SITE.tafStations).
+ */
+export async function fetchTaf(
+  station: string,
+  productLocation: string,
+): Promise<TafForecast | null> {
+  const loc = encodeURIComponent(productLocation);
+  const listUrls = [
+    `${NWS_BASE}/products/types/TAF/locations/${loc}`,
+    `${NWS_BASE}/products?type=TAF&location=${loc}&limit=1`,
+  ];
+  let lastErr: unknown = null;
+  for (const url of listUrls) {
+    try {
+      const list = await fetchJson<{
+        '@graph'?: Array<{ '@id': string; issuanceTime?: string }>;
+      }>(url);
+      const latest = list['@graph']?.[0];
+      if (!latest) continue;
+      const product = await fetchJson<RawNwsProduct>(latest['@id']);
+      return parseTaf(
+        product.productText ?? '',
+        station,
+        product.issuanceTime ?? latest.issuanceTime,
+      );
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  // Both list forms empty → genuinely no product. Any error with no success
+  // propagates so the chain can distinguish "gap in the feed" from "broken".
+  if (lastErr) throw lastErr;
+  return null;
+}
+
+export { fetchTafChain, type TafStationRef };
+
+/** Entry point for the app: fixture in dev, live fallback chain otherwise. */
+export async function fetchTafAny(stations: readonly TafStationRef[]): Promise<TafForecast | null> {
+  // An empty chain has no TAF and nothing to ask for. The fetch hook does
+  // not call this for one (`TAF_IS_FETCHED`); answered here all the same,
+  // without a request, since the fixture path below read the first
+  // station and threw on every refresh when there was none.
+  if (stations.length === 0) return null;
+  if (USE_FIXTURES) {
+    return parseTaf(TAF_FIXTURE.productText ?? '', stations[0].id, TAF_FIXTURE.issuanceTime);
+  }
+  return fetchTafChain(stations, { fetchOne: fetchTafFrom });
+}
+
+/**
+ * A chain's TAF for the fetch hook: `fetchTafAny`'s answer, or undefined
+ * (not null) for an empty chain, where nothing is asked. Undefined is "not
+ * asked", which the hook leaves alone; null is "asked, and no station had
+ * a TAF", which it reports. The choice is here, and tested, so the hook
+ * has none of its own to get wrong: a hook's effect does not run under
+ * the tests, and a version of it that asked for an empty chain's TAF on
+ * every refresh passed all of them (the review of 2026-12-02).
+ */
+export function fetchTafForChain(stations: readonly TafStationRef[]): Promise<TafForecast | null | undefined> {
+  return stations.length === 0 ? Promise.resolve(undefined) : fetchTafAny(stations);
+}
+
+/** One station's TAF: through the TAF relay when it serves the station
+ *  (Offutt's, which api.weather.gov does not carry), else from the NWS
+ *  products feed. An error from the relay propagates like any fetch error:
+ *  the chain moves to the next station and lists the failure in
+ *  `passedOver`, which the card prints and the source log records. */
+export async function fetchTafFrom(
+  station: string,
+  productLocation: string,
+  /** The relay's address; the setting, except in the tests. */
+  relayBase: string | null = TAF_RELAY_URL,
+): Promise<TafForecast | null> {
+  const relay = tafRelayUrlFor(station, relayBase);
+  if (relay != null) {
+    // Not again after a 502: the relay answers it after its own 8-second
+    // wait on aviationweather.gov (relay/src/relay.ts), and a retry would
+    // send a second request upstream and hold the card twice as long. Any
+    // other failure (a dropped connection, Cloudflare's own 5xx) gets the
+    // one retry every other request gets, so a blip is not read as the
+    // relay down.
+    let body: unknown;
+    try {
+      body = await fetchJson<unknown>(relay, { retries: 0 });
+    } catch (err) {
+      if (err instanceof HttpError && err.status === 502) throw err;
+      body = await fetchJson<unknown>(relay, { retries: 0 });
+    }
+    return tafFromAwcJson(body, station);
+  }
+  const taf = await fetchTaf(station, productLocation);
+  return taf ? { ...taf, via: 'nws' } : null;
+}
+

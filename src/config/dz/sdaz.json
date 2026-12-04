@@ -1,0 +1,311 @@
+{
+  "schema": 1,
+  "note": "Skydive Arizona at Eloy, for an unofficial page of the maintainer's. Each value has its source beside it; the earlier readings are in docs/sdaz-source-survey-2026-11-30.md and docs/sdaz-handoff-2026-12-01.md, whose distances were measured from a point 0.44 mi from this file's reference point. What the dispatching session chose and the maintainer has not yet carries a note that opens \"provisional, not yet the maintainer's choice\", so one search finds every one: the reporting station, the station named second, the TAF chain, the hazards' form, and that the swoop pond has no pin. `source`, `date` and `caveat` may be printed by a page, so they are written for its reader and name no file of this repository; a pointer to a document is in a `note`.",
+  "site": {
+    "name": "Skydive Arizona",
+    "shortName": "SDAZ",
+    "town": "Eloy, AZ",
+    "timeZone": "America/Phoenix",
+    "note": "provisional, not yet the maintainer's choice: no pin for the swoop pond (docs/sdaz-handoff-2026-12-01.md, Deferred 4). The map that gives the three areas their rules also letters, under SWOOP POND, \"NORTH LANDING AREA RULES APPLY UNLESS APPROVED BY THE SAFETY OFFICER\"; with no pin there is nowhere for a page to print it, so it is not carried. No airport identifier: Eloy Municipal's was read by nobody (the same file, Deferred 8). No GPS point: see `jumping.caveat`.",
+    "referencePoint": {
+      "lat": 32.80482,
+      "lon": -111.57939,
+      "elevation": {
+        "ft": 1508,
+        "source": "USGS Elevation Point Query Service (epqs.nationalmap.gov), from 1 m data acquired 2021-11-06",
+        "date": "2026-12-01",
+        "note": "AXIS Flight School's conditions page gives 1,510 ft for its \"SDAZ Main Landing Area\"; USGS gives 1,506 to 1,510 ft at the three landing areas."
+      },
+      "source": "this page's maintainer: the middle of the three landing areas, a point for reading data and not a landing area",
+      "date": "2026-11-30",
+      "note": "Hers, settled 2026-11-30 (\"use the middle point as the reference\"): a choice she has made. Whether it stays the middle of three now that one is the restricted tunnel area is a question still on her list (docs/sdaz-handoff-2026-12-01.md, Deferred 3)."
+    },
+    "landingAreas": [
+      {
+        "name": "North Landing Area",
+        "lat": 32.80612,
+        "lon": -111.58155,
+        "rules": {
+          "quotes": ["100 jumps required", "landings east/west only", "no turns over 180 degrees"],
+          "source": "Skydive Arizona Policy: Canopy Flight, the \"Landing Area Rules\" map on its first page, which letters these under NORTH in capitals",
+          "url": "https://www.skydiveaz.com/wp-content/uploads/2024/07/canopy-flight-policies.pdf",
+          "date": "2026-12-02",
+          "documentDate": "2014-01-14",
+          "caveat": "The file is dated 2014-01-14 by its own metadata; the document prints no date and no revision. Skydive Arizona's Experienced Skydivers page linked it on 2026-12-02. The text under the map states the turn limit with an exception the map leaves out. This page is not the drop zone's: its briefing on the day is the authority."
+        },
+        "source": "Centre measured on USGS's aerial image and confirmed by this page's maintainer on 2026-11-30; the name from the map on the first page of Skydive Arizona's canopy-flight policy",
+        "date": "2026-12-02",
+        "caveat": "The pin is the centre of a rectangle measured on an aerial image and matched to the drop zone's map by eye, not a surveyed point."
+      },
+      {
+        "name": "South Landing Area",
+        "lat": 32.80328,
+        "lon": -111.58002,
+        "rules": {
+          "quotes": ["landings north/south only", "no turns over 90 degrees"],
+          "source": "Skydive Arizona Policy: Canopy Flight, the \"Landing Area Rules\" map on its first page, which letters these under SOUTH in capitals",
+          "url": "https://www.skydiveaz.com/wp-content/uploads/2024/07/canopy-flight-policies.pdf",
+          "date": "2026-12-02",
+          "documentDate": "2014-01-14",
+          "caveat": "The file is dated 2014-01-14 by its own metadata; the document prints no date and no revision. Skydive Arizona's Experienced Skydivers page linked it on 2026-12-02. The text under the map states the turn limit with an exception the map leaves out. This page is not the drop zone's: its briefing on the day is the authority."
+        },
+        "source": "Centre measured on USGS's aerial image and confirmed by this page's maintainer on 2026-11-30; the name from the map on the first page of Skydive Arizona's canopy-flight policy",
+        "date": "2026-12-02",
+        "caveat": "The pin is the centre of a rectangle measured on an aerial image and matched to the drop zone's map by eye, not a surveyed point."
+      },
+      {
+        "name": "Tunnel Landing Area",
+        "lat": 32.80505,
+        "lon": -111.57661,
+        "rules": {
+          "quotes": ["often reserved for military training, do not land here without approval from the safety officer"],
+          "source": "Skydive Arizona Policy: Canopy Flight, the \"Landing Area Rules\" map on its first page, which letters this under TUNNEL in capitals",
+          "url": "https://www.skydiveaz.com/wp-content/uploads/2024/07/canopy-flight-policies.pdf",
+          "date": "2026-12-02",
+          "documentDate": "2014-01-14",
+          "caveat": "The file is dated 2014-01-14 by its own metadata; the document prints no date and no revision. Skydive Arizona's Experienced Skydivers page linked it on 2026-12-02. This page is not the drop zone's: its briefing on the day is the authority."
+        },
+        "source": "Centre measured on USGS's aerial image and confirmed by this page's maintainer on 2026-11-30; the name from the map on the first page of Skydive Arizona's canopy-flight policy",
+        "date": "2026-12-02",
+        "caveat": "The pin is the centre of a rectangle measured on an aerial image and matched to the drop zone's map by eye, not a surveyed point."
+      }
+    ]
+  },
+  "stations": {
+    "reporting": {
+      "id": "KP08",
+      "name": "Coolidge Municipal Airport",
+      "lat": 32.936,
+      "lon": -111.4265,
+      "elevationFt": 1553,
+      "feeds": [
+        { "feed": "iem", "id": "P08", "network": "AZ_ASOS" },
+        {
+          "feed": "nws",
+          "id": "KP08",
+          "source": "api.weather.gov, asked for the station by name",
+          "date": "2026-12-02",
+          "caveat": "api.weather.gov does not list this station for the drop zone's forecast point and answers for it only when asked by name. Its report read on 2026-12-01 came with no decoded wind speed; the one read on 2026-12-02 had one."
+        }
+      ],
+      "reportInterval": {
+        "minutes": 20,
+        "source": "IEM's routine reports over the two days to 2026-12-02: 144, at :00, :20 and :40 of every hour",
+        "date": "2026-12-02",
+        "caveat": "Measured over two days only.",
+        "note": "The template plan asks for thirty days (docs/dz-template-plan.md, the setup command's step 5); the figures are in docs/sdaz-handoff-2026-12-01.md, Deferred 1."
+      },
+      "source": "IEM's AZ_ASOS network list for the position and the elevation; api.weather.gov for the name",
+      "date": "2026-12-02",
+      "caveat": "Two lists give this station two elevations: IEM's 1,553 ft, taken here, and api.weather.gov's 1,574 ft.",
+      "note": "provisional, not yet the maintainer's choice: KP08 as the station the flags read. It is 12.7 mi NE of the reference point, the nearest; the case for it and for KCGZ is in docs/sdaz-handoff-2026-12-01.md, Deferred 1. Which elevation is right was not checked."
+    },
+    "nearby": {
+      "iemNetwork": "AZ_ASOS",
+      "stations": [
+        { "id": "KP08", "iemId": "P08", "name": "Coolidge" },
+        { "id": "KCGZ", "iemId": "CGZ", "name": "Casa Grande" }
+      ],
+      "source": "IEM's AZ_ASOS network list",
+      "date": "2026-12-02",
+      "note": "provisional, not yet the maintainer's choice: KCGZ, 15.0 mi NW of the reference point, named second, as the cross-check and as the station AXIS's page shows."
+    },
+    "taf": {
+      "stations": [
+        { "id": "KIWA", "name": "Phoenix-Mesa Gateway Airport", "lat": 33.3078, "lon": -111.6555, "nwsProductLocation": "IWA" },
+        { "id": "KPHX", "name": "Phoenix Sky Harbor International Airport", "lat": 33.4343, "lon": -112.0116, "nwsProductLocation": "PHX" },
+        { "id": "KSDL", "name": "Scottsdale Airport", "lat": 33.6229, "lon": -111.9105, "nwsProductLocation": "SDL" }
+      ],
+      "source": "The nearest three stations with a TAF issued by the NWS; positions from IEM's AZ_ASOS network list, names from api.weather.gov",
+      "date": "2026-12-02",
+      "note": "provisional, not yet the maintainer's choice: the chain itself. The build brief named none, and the nearest three with an NWS TAF is the template plan's default."
+    },
+    "radar": {
+      "id": "KIWA",
+      "name": "Phoenix",
+      "lat": 33.28916,
+      "lon": -111.66999,
+      "source": "api.weather.gov: the radar it names for the reference point, and that radar's own entry for the name and position",
+      "date": "2026-12-02"
+    }
+  },
+  "jumping": {
+    "source": "Skydive Arizona's Aircraft Policies page",
+    "url": "https://www.skydiveaz.com/aircraft-policies/",
+    "date": "2026-12-02",
+    "caveat": "Skydive Arizona posts its jump run's direction and ground speed on its own Daily Conditions board, by that page. This page holds no jump-run point for the drop zone.",
+    "note": "How the Drift card defers to that board is the maintainer's to say (docs/sdaz-handoff-2026-12-01.md, Deferred 9).",
+    "exitAltitudes": {
+      "highest": {
+        "ftAgl": 13000,
+        "source": "Skydive Arizona's tandem skydiving page, which gives the figure as above ground level",
+        "url": "https://www.skydiveaz.com/tandem-skydiving/",
+        "date": "2026-12-02",
+        "note": "The page: \"you'll jump from up to 13,000 feet above ground level\", read 2026-12-01 and again 2026-12-02. Its 2014 low-pass policy, read 2026-12-01: \"full altitude (13,000 feet/4,000 meters)\". A sourced fact in the drop zone's words, not a choice waiting on anyone."
+      },
+      "note": "The usual exit and the hop-and-pop exit are given by nobody, so they are left out and a card that needs one says so."
+    },
+    "aircraft": [
+      {
+        "type": "Twin Otter",
+        "source": "Skydive Arizona's Aircraft Policies page",
+        "url": "https://www.skydiveaz.com/aircraft-policies/",
+        "date": "2026-12-02",
+        "note": "No jump-run airspeed: the research of 2026-11-30 found none for the type, but it opened no flight manual and could reach neither Skydive Arizona's site nor any operator's that day (docs/skydiving-aircraft-research-2026-11-30.md), so that one is published is not ruled out. Its pilots have given none."
+      },
+      {
+        "type": "Skyvan",
+        "source": "Skydive Arizona's Aircraft Policies page",
+        "url": "https://www.skydiveaz.com/aircraft-policies/",
+        "date": "2026-12-02",
+        "note": "No jump-run airspeed: as for the Twin Otter."
+      },
+      {
+        "type": "DC-3",
+        "source": "Skydive Arizona's Aircraft Policies page",
+        "url": "https://www.skydiveaz.com/aircraft-policies/",
+        "date": "2026-12-02",
+        "caveat": "That page lists it for special events, not among the aircraft flown every day."
+      },
+      {
+        "type": "Beech-18",
+        "source": "Skydive Arizona's Aircraft Policies page",
+        "url": "https://www.skydiveaz.com/aircraft-policies/",
+        "date": "2026-12-02",
+        "caveat": "That page lists it for special events, not among the aircraft flown every day."
+      },
+      {
+        "type": "Huey",
+        "source": "Skydive Arizona's Christmas Boogie event page",
+        "url": "https://www.skydiveaz.com/event/christmas-boogie/",
+        "date": "2026-12-02",
+        "caveat": "Named on that one event's page among the aircraft flying at it, and not on the drop zone's Aircraft Policies page.",
+        "note": "First given by the maintainer on 2026-11-30, of the Christmas boogie; the event's own page was read on 2026-12-02 and names it."
+      }
+    ]
+  },
+  "limits": {
+    "noneFound": {
+      "searched": "Skydive Arizona's website on 2026-11-30 and 2026-12-01: 55 of its addresses, with its Aircraft Policies page and its two landing-area documents read in full and the rest searched for words such as wind, gust, weather and limit",
+      "notSearched": "the Daily Conditions board at the drop zone, its waiver, anything said in a briefing, and AXIS Flight School's own site",
+      "source": "a search of Skydive Arizona's website made for this page",
+      "date": "2026-12-01",
+      "note": "The search is docs/sdaz-wind-limits-research-2026-11-30.md, which lists each address and what was not read. This is not the drop zone saying it posts none, which would be `nonePosted` with its words: nobody at the drop zone has been asked."
+    }
+  },
+  "hazards": {
+    "source": "Skydive Arizona: Known Landing Hazards",
+    "url": "https://www.skydiveaz.com/wp-content/uploads/2024/07/known-landing-hazards.pdf",
+    "date": "2026-12-02",
+    "documentDate": "2014-01-14",
+    "caveat": "The file is dated 2014-01-14 by its own metadata; the document prints no date and no revision. Skydive Arizona's Experienced Skydivers page linked it on 2026-12-02. Each case is the document's heading and what it gives as the risk; what it says on managing each is at the link. This page is not the drop zone's: its briefing on the day is the authority.",
+    "note": "provisional, not yet the maintainer's choice: the form, a standing note with every case in view and no case picked by the observed wind (docs/sdaz-handoff-2026-12-01.md, \"What this app's rules make of it\" and Deferred 2). Each risk is the sentence or sentences the document labels RISK under that heading, word for word; the second and third headings have two each.",
+    "cases": [
+      {
+        "heading": "All wind conditions",
+        "risks": ["Collisions between canopies."]
+      },
+      {
+        "heading": "With light or calm winds, or direct cross wind in the North Landing Area",
+        "risks": [
+          "The number one landing risk at Skydive Arizona is overshooting to the west in our North Landing Area.",
+          "Traffic landing in opposite directions."
+        ]
+      },
+      {
+        "heading": "With winds from the south or southwest in the North and South Landing Areas",
+        "risks": [
+          "When the wind is from the south or southwest, there can be heavy turbulence downwind of buildings and trees in both landing areas, especially the North Landing Area. This turbulence can cause loss of lift or even canopy collapse, resulting in hard landings.",
+          "If the landing pattern in the North Landing Area is to the west and the landing pattern in the South Landing Area is to the south, the two patterns can potentially cross each other in the area northeast of the central dropzone grounds. The crossing patterns present a significant risk of canopy collisions."
+        ]
+      },
+      {
+        "heading": "With winds from the north in the North Landing Area",
+        "risks": [
+          "A crosswind from the north increases the risk of being pushed across the landing area towards obstacles or other traffic, especially along the “beer line” in the North Landing Area."
+        ]
+      },
+      {
+        "heading": "With winds from the northeast or east in the North and South Landing Areas",
+        "risks": ["Being pushed into the obstacle field west of the landing area. Both areas have significant hazards to the west."]
+      }
+    ]
+  },
+  "links": [
+    {
+      "label": "Facilities",
+      "url": "https://www.skydiveaz.com/facilities/",
+      "source": "this page's maintainer",
+      "date": "2026-11-30",
+      "note": "Opened 2026-12-02 by plain curl: answered 200 as Skydive Arizona's facilities page."
+    },
+    {
+      "label": "Bent Prop Saloon",
+      "url": "https://www.skydiveaz.com/bent-prop-saloon/",
+      "about": "hours and online ordering",
+      "source": "this page's maintainer",
+      "date": "2026-11-30",
+      "note": "Opened 2026-12-02 by plain curl: answered 200 as the saloon's page."
+    },
+    {
+      "label": "Bent Prop Saloon menu",
+      "url": "https://www.skydiveaz.com/BentProp%20Main%20Menu%20PROOF.pdf",
+      "source": "this page's maintainer",
+      "date": "2026-11-30",
+      "note": "Opened 2026-12-02 by plain curl: answered 200 with a PDF. Its text was not read."
+    },
+    {
+      "label": "Gear store",
+      "url": "https://www.skydiveaz.com/gear-store/",
+      "source": "this page's maintainer",
+      "date": "2026-11-30",
+      "note": "Opened 2026-12-02 by plain curl: answered 200 as the gear store's page."
+    },
+    {
+      "label": "Load calls",
+      "url": "https://arizona.reservations.dizio.app/loadcall",
+      "about": "the live manifest",
+      "source": "this page's maintainer",
+      "date": "2026-11-30",
+      "note": "Not opened in any pass to 2026-12-02: the host was not on the network list those sessions worked under. Listed for what the maintainer says it is."
+    },
+    {
+      "label": "AXIS tools",
+      "url": "https://axis.tools/",
+      "about": "AXIS Flight School’s conditions page, manifest calls and exit-separation calculator",
+      "source": "this page's maintainer",
+      "date": "2026-11-30",
+      "note": "Opened on 2026-12-01 by an earlier pass (docs/sdaz-wind-limits-research-2026-11-30.md); not opened again on 2026-12-02."
+    },
+    {
+      "label": "Online waiver",
+      "url": "https://app.cleverwaiver.com/render/templateByRefId/609001cb6af1a8f33f130036",
+      "source": "this page's maintainer",
+      "date": "2026-11-30",
+      "caveat": "Not opened when this list was made, so whether it leads to the drop zone's waiver or to the gear store's is not known here.",
+      "note": "Not opened in any pass to 2026-12-02. No card prints a link's caveat yet (src/config/dzLinks.ts passes on the label, the address and the description), so until one does this link is shown without it."
+    },
+    {
+      "label": "Upcoming events",
+      "url": "https://www.skydiveaz.com/events/",
+      "source": "this page's maintainer",
+      "date": "2026-11-30",
+      "note": "Opened 2026-12-02 by plain curl: answered 200 as Skydive Arizona's events list."
+    },
+    {
+      "label": "AXIS Flight School",
+      "url": "https://www.axisflightschool.com/",
+      "source": "this page's maintainer",
+      "date": "2026-11-30",
+      "note": "Not opened in any pass to 2026-12-02: the host was not on the network list those sessions worked under."
+    },
+    {
+      "label": "AXIS Pathfinder badge criteria",
+      "url": "https://www.axisflightschool.com/documents/AXIS%20Pathfinder%20Badge%20Earning%20Criteria.pdf",
+      "about": "a PDF on AXIS Flight School’s site",
+      "source": "this page's maintainer",
+      "date": "2026-11-30",
+      "note": "Not opened in any pass to 2026-12-02: the host was not on the network list those sessions worked under. A link to the file where AXIS keeps it. Its cover, as the maintainer sent it, reserves all rights, so nothing from it is quoted or hosted."
+    }
+  ]
+}

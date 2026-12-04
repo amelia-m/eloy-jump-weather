@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<!-- The dashboard's policy (vite.config.ts) narrowed to what this page
+     needs: its own script and data file, inline styles, nothing else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<!-- The dashboard's icon, one folder up. Relative, since nothing rewrites
+     this page's URLs for the base path; same-origin, so img-src 'self'. -->
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<title>Ceiling forecast errors — LSPC Weather</title>
+<meta name="description" content="How far the NWS forecast ceiling sat from the one KPMV reported, hour by hour from April 2026, by band, lead and grid point. Counts and spreads, not a grade.">
+<!-- Served by the dashboard's GitHub Pages site from public/ceiling-errors/,
+     beside the data file it reads (scripts/ceilingChartData.ts writes it).
+     Standalone: no build step touches it, and it loads nothing from another
+     host. docs/ceiling-heights.md, "The chart". -->
+<style>
+/* Layout: a control row scopes three stacked chart panels and the table view; the method notes sit below them, or beside them on a wide screen. */
+:root {
+  --page: #f6f6f3;
+  --surface: #fcfcfb;
+  --ink: #0b0b0b;
+  --ink-2: #52514e;
+  --muted: #7a7873;
+  --grid: #e1e0d9;
+  --axis: #c3c2b7;
+  --ring: rgba(11, 11, 11, 0.10);
+  --accent: #2a78d6;
+  --accent-wash: rgba(42, 120, 214, 0.18);
+  --chip: #ebebe6;
+  --chip-on: #0b0b0b;
+  --chip-on-ink: #fcfcfb;
+  /* forecast below the report: blue arm, nearest the centre first */
+  --lo-1: #86b6ef; --lo-2: #5598e7; --lo-3: #2a78d6; --lo-4: #184f95;
+  --mid: #cfcec6;
+  /* forecast above the report: red arm, nearest the centre first */
+  --hi-1: #eb9a93; --hi-2: #e3726b; --hi-3: #cf3f3c; --hi-4: #962526;
+  /* ceiling bands, lowest ceiling strongest */
+  --b-lifr: #3b2c9c; --b-ifr: #6250d6; --b-mvfr: #8d7ee6; --b-vfr: #b4aaf0; --b-none: #dcdbd4;
+  /* The dashboard's own stack (src/styles/app.css). */
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0f0f0e; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #94928b;
+    --grid: #2c2c2a; --axis: #45443f; --ring: rgba(255, 255, 255, 0.10);
+    --accent: #3987e5; --accent-wash: rgba(57, 135, 229, 0.28);
+    --chip: #262624; --chip-on: #f0efec; --chip-on-ink: #1a1a19;
+    --lo-1: #1c5cab; --lo-2: #2a78d6; --lo-3: #5598e7; --lo-4: #9ec5f4;
+    --mid: #4a4945;
+    --hi-1: #8f2a2a; --hi-2: #c83c3b; --hi-3: #e66767; --hi-4: #f2a29d;
+    --b-lifr: #c3bcf4; --b-ifr: #9085e9; --b-mvfr: #6a5ad9; --b-vfr: #4a3bb0; --b-none: #3a3a37;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { color-scheme: light; }
+@media (prefers-color-scheme: dark) { html { color-scheme: dark; } }
+body {
+  margin: 0;
+  background: var(--page); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+main { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+.layout, .charts { display: grid; gap: 20px; min-width: 0; }
+/* Wide enough for the notes beside the charts, at about 50 characters a line. */
+@media (min-width: 1280px) {
+  main { max-width: 1240px; }
+  .layout { grid-template-columns: minmax(0, 860px) minmax(0, 1fr); gap: 32px; align-items: start; }
+}
+header { display: grid; gap: 6px; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0; }
+h1 { font-size: clamp(26px, 5vw, 34px); line-height: 1.15; font-weight: 700; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 17px; font-weight: 650; margin: 0; text-wrap: balance; }
+/* A readable measure, about 68 characters a line. */
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--ink-2); }
+.meta { font-size: 13px; color: var(--muted); }
+.controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: end; }
+.control { display: grid; gap: 6px; min-width: 0; }
+.control > span { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+.seg { display: inline-flex; flex-wrap: wrap; background: var(--chip); border-radius: 8px; padding: 3px; gap: 2px; }
+.seg button {
+  font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--ink-2);
+  padding: 5px 11px; border-radius: 6px; cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--chip-on); color: var(--chip-on-ink); font-weight: 600; }
+.seg button:focus-visible, .panel [tabindex]:focus-visible, summary:focus-visible, .file:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.facts b { color: var(--ink); font-weight: 650; }
+.sample-note { font-size: 14px; color: var(--ink); background: var(--chip); border-radius: 8px; padding: 10px 14px; max-width: none; }
+/* A panel's display: grid would otherwise override the hidden attribute. */
+.panel[hidden] { display: none; }
+.panel { background: var(--surface); border-radius: 12px; box-shadow: 0 0 0 1px var(--ring); padding: 18px 18px 14px; display: grid; gap: 12px; min-width: 0; }
+.panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; align-items: start; }
+.panel-head > div:first-child { display: grid; gap: 4px; min-width: 0; flex: 1 1 320px; }
+.panel-head > .seg { flex: 0 0 auto; }
+/* A chart's subtitle is a sentence or two: the full panel, not the measure. */
+.sub { font-size: 13.5px; color: var(--ink-2); max-width: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--ink-2); }
+/* Entries may wrap: the longest ("how the hours spread …") is wider than a 320 px screen. */
+.legend span { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.legend i { flex: 0 0 auto; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.legend i.ring { border-radius: 50%; box-sizing: border-box; border: 2px solid var(--ink-2); background: var(--surface); }
+.legend i.dot { border-radius: 50%; background: var(--accent); }
+.panel details { box-shadow: none; padding: 0; }
+.legend .side { color: var(--muted); font-weight: 600; }
+.chart { position: relative; min-width: 0; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { font-family: var(--font); }
+.tip {
+  position: absolute; pointer-events: none; z-index: 2; background: var(--surface); color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ring), 0 6px 20px rgba(0,0,0,0.12); border-radius: 8px; padding: 8px 10px;
+  font-size: 13px; line-height: 1.4; max-width: 240px; font-variant-numeric: tabular-nums;
+}
+.tip strong { display: block; font-size: 15px; }
+.tip .k { color: var(--ink-2); }
+details { background: var(--surface); border-radius: 12px; box-shadow: 0 0 0 1px var(--ring); padding: 12px 18px; }
+summary { cursor: pointer; font-weight: 600; }
+.tables { display: grid; gap: 18px; padding-top: 12px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; min-width: 100%; }
+caption { text-align: left; font-weight: 600; padding-bottom: 6px; font-size: 13.5px; }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+thead th { color: var(--ink-2); font-weight: 600; }
+.notes { display: grid; gap: 10px; font-size: 14px; color: var(--ink-2); }
+.notes h2 { color: var(--ink); }
+.notes code { font-size: 12.5px; background: var(--chip); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.file { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; }
+.file input { font: inherit; font-size: 13px; color: var(--ink-2); max-width: 100%; }
+.status { font-size: 13px; color: var(--muted); }
+.error { color: var(--ink); background: var(--chip); padding: 10px 12px; border-radius: 8px; }
+@media (prefers-reduced-motion: no-preference) { .seg button { transition: background 120ms, color 120ms; } }
+a { color: var(--accent); }
+.back { font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="../">← LSPC Weather</a></p>
+  <header>
+    <p class="eyebrow">Brown's Airport (NE69) · NWS ceiling forecast against KPMV's reports</p>
+    <h1>Ceiling forecast errors</h1>
+    <p class="lede">How far the National Weather Service's forecast ceiling sat from the one the Blair AWOS (KPMV) reported, hour by hour. Heights are feet above ground; the bands are the FAA flight-category ceiling limits. Below them, the hourly rain and thunder chances the dashboard read, against what KPMV reported. Counts and spreads, not a grade.</p>
+    <p class="meta" id="meta">Loading data…</p>
+  </header>
+
+  <div class="layout">
+  <div class="charts">
+  <div class="controls" role="group" aria-label="What to show">
+    <div class="control"><span id="l-site">Forecast read at</span><div class="seg" id="c-site" aria-labelledby="l-site"></div></div>
+    <div class="control"><span id="l-lead">Forecast issued</span><div class="seg" id="c-lead" aria-labelledby="l-lead"></div></div>
+    <div class="control"><span id="l-by">Group hours by</span><div class="seg" id="c-by" aria-labelledby="l-by"></div></div>
+  </div>
+
+  <div class="facts" id="facts" aria-live="polite"></div>
+  <p class="sample-note" id="sample-note" aria-live="polite" hidden></p>
+
+  <section class="panel" aria-labelledby="h1-size">
+    <div class="panel-head">
+      <div>
+        <h2 id="h1-size">How far off, by size</h2>
+        <p class="sub" id="s1-size">Hours both had a ceiling. Left of centre the forecast was below the report; right of centre, above it.</p>
+      </div>
+    </div>
+    <div class="legend" id="lg-size"></div>
+    <div class="chart" id="ch-size"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h2-spread">
+    <div class="panel-head">
+      <div>
+        <h2 id="h2-spread">The spread, in feet</h2>
+        <p class="sub" id="s2-spread"></p>
+      </div>
+      <div class="seg" id="c-unit" aria-label="Scale"></div>
+    </div>
+    <div class="legend" id="lg-spread"></div>
+    <div class="chart" id="ch-spread"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h3-band">
+    <div class="panel-head">
+      <div>
+        <h2 id="h3-band"></h2>
+        <p class="sub" id="s3-band"></p>
+      </div>
+    </div>
+    <div class="legend" id="lg-band"></div>
+    <div class="chart" id="ch-band"></div>
+  </section>
+
+  <details id="tables-wrap">
+    <summary>Table view</summary>
+    <div class="tables" id="tables"></div>
+  </details>
+
+  <section class="panel" id="chances-panel" aria-labelledby="h4-chance" hidden>
+    <div class="panel-head">
+      <div>
+        <h2 id="h4-chance">Rain and thunder chances</h2>
+        <p class="sub">The hourly chance the card read, kept since 2026-10-13, against whether it happened at KPMV that hour. Hours are grouped by the chance; the ring is the group's average chance, the dot the share of its hours it happened in.</p>
+      </div>
+    </div>
+    <div class="controls" role="group" aria-label="Which chance">
+      <div class="control"><span id="l-el">Chance of</span><div class="seg" id="c-el" aria-labelledby="l-el"></div></div>
+      <div class="control"><span id="l-clead">Forecast issued</span><div class="seg" id="c-clead" aria-labelledby="l-clead"></div></div>
+    </div>
+    <div class="facts" id="c-facts" aria-live="polite"></div>
+    <p class="sample-note" id="c-note" aria-live="polite" hidden></p>
+    <div class="legend" id="lg-chance"></div>
+    <div class="chart" id="ch-chance"></div>
+    <details>
+      <summary>Table view</summary>
+      <div class="tables" id="t-chance"></div>
+    </details>
+  </section>
+  </div>
+
+  <section class="notes" aria-labelledby="h-notes">
+    <h2 id="h-notes">How these are counted, and adding data</h2>
+    <p>Each hour pairs KPMV's report nearest the top of the hour (within 10 minutes) with the newest NWS ceiling issued at least 0, 6 or 24 hours before it, from NOAA's NDFD archive, which matched api.weather.gov's <code>ceilingHeight</code> value for value when checked. A ceiling is the lowest broken, overcast or vertical-visibility base. Both sides are held to 12,000 ft, the most an AWOS reports. Percentiles are nearest rank; the median averages the middle two. In the spread chart each dot is an hour, and each cloud is a smoothed curve through them (a Gaussian kernel density, Silverman's bandwidth, never narrower than 50 ft or, as a ratio, about a 7% step), scaled to its own peak so shapes compare rather than heights; a band with fewer than 5 hours shows only its dots. The axis runs from the 5th to the 95th percentile of the points shown, and points past it are counted at the edge.</p>
+    <p>"Drop zone, as the card read it" is api.weather.gov's own <code>ceilingHeight</code> for the drop zone, saved by an hourly job from 2026-10-13 and issued at the forecast's update time. Until 2026-10-16 GitHub ran that job every 3 to 6 hours rather than hourly, so for those first days its "latest" row is older than the card's own forecast at most hours; since then it keeps one every hour. It began on 2026-10-13, so it holds weeks where the NDFD rows hold seasons. An hour is left out of a row when the forecast that row needs for it would come more than 6 hours after the last one a source's fetch holds, so reports fetched for a later window are never scored against the forecast a fetch happened to end on. Gaps between kept forecasts are not cut; the lead range above the charts shows how old the forecasts were.</p>
+    <p>Grouped by the forecast's band, the rows are what a reader of the forecast faced. Grouped by the reported band, the rows lean by construction: a 300 ft report can be missed upward by thousands of feet but downward by 300 at most.</p>
+    <p>The rain and thunder chances are api.weather.gov's hourly <code>probabilityOfPrecipitation</code> and <code>probabilityOfThunder</code> from the same kept forecasts, picked for each hour as the ceilings are; no archive holds them. NWS's chance of precipitation is the chance of at least 0.01 in. at the point, so rain counts as happening in an hour when one of KPMV's reports in it gave a <code>P</code> group of 0.01 in. or more (its gauge's amount since the last report at :55, so the hour read ends five minutes early). Thunder counts when a report gave <code>TS</code> at the station; <code>VCTS</code>, in the vicinity, is counted beside it but not as thunder. An hour counts only when its report at :55 is on record. The chance of thunder is scored against the station alone, which is this page's choice: NWS's own definition of it was not read.</p>
+    <p>To add data, fetch a later window and regenerate the file this page reads, then merge it to <code>main</code>, which redeploys the site: <code>npx tsx scripts/ceilingChartData.ts --ceiling &lt;ceiling archives…&gt; --cover &lt;cloud-cover archives…&gt; --kept &lt;forecast-archive checkout&gt;/data --out public/ceiling-errors/ceiling-errors.json</code>. Each flag takes any number of files, and a record in two of them counts once. The method, and every figure's source, is in <a href="https://github.com/amelia-m/lspc-weather/blob/main/docs/ceiling-heights.md">docs/ceiling-heights.md</a>.</p>
+    <div class="file">
+      <label for="f-load">View a newer data file in this browser:</label>
+      <input type="file" id="f-load" accept=".json,application/json">
+    </div>
+    <p class="status" id="f-status"></p>
+  </section>
+  </div>
+</main>
+
+<script src="note.js"></script>
+<script src="chart.js"></script>
+</body>
+</html>

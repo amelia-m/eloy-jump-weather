@@ -1,0 +1,16 @@
+node_modules
+dist
+dist-ssr
+*.local
+.DS_Store
+.vite
+coverage
+*.tsbuildinfo
+
+__pycache__/
+
+# scripts/surfaceWindLoop.sh writes the last sample's output here when run by hand
+sample.log
+
+# Worktrees that agents run in from this checkout
+.claude/worktrees/

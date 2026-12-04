@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "site": {
+    "name": "Sample Drop Zone",
+    "timeZone": "America/Chicago",
+    "referencePoint": {
+      "lat": 40.8703,
+      "lon": -96.1085,
+      "elevation": { "ft": 1182 }
+    }
+  },
+  "stations": {
+    "reporting": {
+      "id": "KPMV",
+      "name": "Plattsmouth Municipal / Douglas V Duey Field",
+      "lat": 40.9502,
+      "lon": -95.9179,
+      "elevationFt": 1204,
+      "feeds": [{ "feed": "nws", "id": "KPMV" }]
+    }
+  }
+}

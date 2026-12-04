@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "site": {
+    "name": "Fourth Field Skydiving",
+    "shortName": "FFS",
+    "town": "Madeup, CO",
+    "airport": { "id": "ZZ99", "use": "private" },
+    "timeZone": "America/Denver",
+    "referencePoint": {
+      "lat": 39.5,
+      "lon": -104.8,
+      "elevation": { "ft": 5800, "source": "a made-up survey, for the tests", "date": "2026-11-05" },
+      "source": "the tests' own invention: a point for reading data, with landing areas listed apart from it",
+      "date": "2026-11-05"
+    },
+    "landingAreas": [
+      {
+        "name": "East Field",
+        "lat": 39.501,
+        "lon": -104.797,
+        "source": "the tests' own invention",
+        "date": "2026-11-05"
+      },
+      {
+        "name": "West Field",
+        "lat": 39.499,
+        "lon": -104.803,
+        "source": "the tests' own invention",
+        "date": "2026-11-05"
+      }
+    ],
+    "gpsPoint": {
+      "lat": 39.497,
+      "lon": -104.802,
+      "source": "the chief pilot of Fourth Field",
+      "date": "2026-11-06",
+      "caveat": "read off one aircraft’s GPS"
+    }
+  },
+  "stations": {
+    "reporting": {
+      "id": "KZZV",
+      "name": "Fourth Field Automated Station",
+      "lat": 39.5,
+      "lon": -104.8,
+      "elevationFt": 5800,
+      "feeds": [{ "feed": "iem", "id": "ZZV", "network": "CO_ASOS" }],
+      "reportInterval": { "minutes": 5, "source": "a made-up count of its reports, for the tests", "date": "2026-11-05" }
+    },
+    "nearby": {
+      "iemNetwork": "CO_ASOS",
+      "stations": [
+        { "id": "KZZV", "iemId": "ZZV", "name": "Fourth Field" },
+        { "id": "KZZW", "iemId": "ZZW", "name": "Madeup Regional" }
+      ]
+    },
+    "taf": {
+      "stations": [
+        { "id": "KZZT", "name": "Madeup International Airport", "lat": 39.85, "lon": -104.67, "nwsProductLocation": "ZZT" },
+        { "id": "KZZU", "name": "Elsewhere Municipal Airport", "lat": 38.8, "lon": -104.7, "nwsProductLocation": "ZZU" }
+      ]
+    },
+    "radar": { "id": "KZZR", "name": "Far Away", "lat": 43.6, "lon": -104.8 }
+  },
+  "links": [
+    { "label": "Fourth Field’s manifest", "url": "https://example.org/fourth-field/manifest", "about": "who is on which load" },
+    { "label": "Fourth Field’s landing rules", "url": "https://example.org/fourth-field/landing" }
+  ],
+  "page": {
+    "url": "https://example.org/fourth-field/?dz=4",
+    "repoUrl": "https://gitlab.example.org/group/fourth-field/"
+  },
+  "extras": {
+    "pageCount": { "endpoint": "https://counts.example.org/count" }
+  }
+}

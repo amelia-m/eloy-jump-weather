@@ -1,0 +1,259 @@
+{
+  "schema": 1,
+  "note": "The Lincoln Sport Parachute Club's values, each read from the code as it stood on 2026-12-02 (src/config/, the components and index.html). Since that day the app reads the place, the stations, the links and the two addresses (page.url, page.repoUrl) from this file (src/config/site.ts, src/config/dzLinks.ts), and tests/dzConfigLspc.test.ts holds each to the value written in the test. Every other value is still written a second time in the code, and that test holds the two equal until the constant is moved here; it lists the few values it cannot reach.",
+  "site": {
+    "name": "Lincoln Sport Parachute Club (Brown's Airport)",
+    "shortName": "LSPC",
+    "town": "Weeping Water, NE",
+    "airport": {
+      "id": "NE69",
+      "use": "private",
+      "note": "An FAA local identifier; the field has no ICAO code. Private-use, so the Chart Supplement link opens the reporting station's airport."
+    },
+    "timeZone": "America/Chicago",
+    "referencePoint": {
+      "lat": 40.8703,
+      "lon": -96.1085,
+      "elevation": {
+        "ft": 1182,
+        "note": "The code records no source for this figure. docs/markschulze-altitude-reference.md calls it the published field elevation; that was not checked for this file."
+      },
+      "source": "the maintainer",
+      "date": "2026-10-08",
+      "note": "The middle of the main landing area by the pea gravel (40 52 13.0 N, 96 06 30.5 W), so this point is also the one landing area and no landingAreas list is given. Until 2026-10-08 the point sat in the field south-west of the runway, downhill of it, where the GPS point below still is. Four decimals (about 10 m) because api.weather.gov's points endpoint refuses more."
+    },
+    "gpsPoint": {
+      "lat": 40.8675,
+      "lon": -96.11,
+      "source": "the maintainer",
+      "date": "2026-11-24",
+      "caveat": "not confirmed against a pilot’s GPS",
+      "note": "The point Mark Schulze's Winds Aloft uses for the club (40.8675006, -96.11001 in his dropzones.geojson, docs/markschulze-altitude-reference.md), in the field south-west of the runway. Her words: the actual GPS pin is not the landing-area pin she dropped, and \"I think it's the same as the point Mark Schulze's winds aloft uses\". Her belief, not yet confirmed with a pilot's GPS (docs/open-questions.md). The jump-run image's caption prints the source as her belief, with the date and the caveat."
+    }
+  },
+  "stations": {
+    "reporting": {
+      "id": "KPMV",
+      "name": "Plattsmouth Municipal / Douglas V Duey Field",
+      "lat": 40.9502,
+      "lon": -95.9179,
+      "elevationFt": 1204,
+      "feeds": [
+        { "feed": "iem", "id": "PMV", "network": "NE_ASOS" },
+        { "feed": "nws", "id": "KPMV" }
+      ],
+      "reportInterval": {
+        "minutes": 20,
+        "source": "IEM's archive of the station from 2026-10-10 to 2026-11-22: the gap to the next report was 20 minutes in 3,110 of 3,134",
+        "date": "2026-11-24",
+        "note": "A measured figure, by scripts/reportCadence.ts: measure it again before changing it. The station reports at 15, 35 and 55 past the hour; of the 3,134 gaps the next report came later than 20 minutes in 18, over 40 minutes in 4, the longest 6 h 5 min on 2026-11-03."
+      }
+    },
+    "nearby": {
+      "note": "The airports a pilot reads beside the reporting station's. Each is in IEM's Nebraska ASOS network under its id without the K, so one IEM request returned all six on 2026-10-03, and all six answered aviationweather.gov's METAR API that day.",
+      "iemNetwork": "NE_ASOS",
+      "stations": [
+        { "id": "KPMV", "iemId": "PMV", "name": "Plattsmouth" },
+        { "id": "KOFF", "iemId": "OFF", "name": "Offutt AFB" },
+        { "id": "KOMA", "iemId": "OMA", "name": "Omaha Eppley" },
+        { "id": "KMLE", "iemId": "MLE", "name": "Omaha Millard" },
+        { "id": "KLNK", "iemId": "LNK", "name": "Lincoln" },
+        { "id": "KAFK", "iemId": "AFK", "name": "Nebraska City" }
+      ]
+    },
+    "taf": {
+      "note": "Offutt is nearest, but the USAF issues its TAF and api.weather.gov does not carry it (no product under any lookup on 2026-09-27 or 2026-09-30), so the card reads it through the relay (extras.relay) and falls back to the two after it. Without the relay it still asks the NWS feed for Offutt's first, in case that ever changes, and links Offutt's TAF on aviationweather.gov.",
+      "stations": [
+        { "id": "KOFF", "name": "Offutt AFB", "lat": 41.1183, "lon": -95.9124, "nwsProductLocation": "OFF" },
+        { "id": "KOMA", "name": "Omaha Eppley Airfield", "lat": 41.3032, "lon": -95.8941, "nwsProductLocation": "OMA" },
+        { "id": "KLNK", "name": "Lincoln Airport", "lat": 40.851, "lon": -96.759, "nwsProductLocation": "LNK" }
+      ]
+    },
+    "radar": { "id": "KOAX", "name": "NWS Omaha / Valley", "lat": 41.3203, "lon": -96.3667 }
+  },
+  "jumping": {
+    "exitAltitudes": {
+      "note": "None of the three is an exported constant: each is typed into a card (DriftPanel.tsx, WindsAloftPanel.tsx) or is the top of WINDS_ALOFT_LEVELS_AGL, and the code records no source or date for any of them.",
+      "highest": { "ftAgl": 13000 },
+      "usual": { "ftAgl": 10000, "note": "The Winds aloft card calls it \"LSPC's usual max\"." },
+      "windsTableFold": { "ftAgl": 10000 }
+    },
+    "aircraft": [
+      {
+        "type": "Cessna 182",
+        "shortType": "C-182",
+        "jumpRunAirspeed": {
+          "lowKt": 75,
+          "highKt": 80,
+          "source": "the maintainer",
+          "date": "2026-11-24",
+          "note": "Her words: \"I believe it's typically 75-80kt\". Not held to a published figure for the type; #citations A7 asks an instructor to confirm it."
+        }
+      }
+    ]
+  },
+  "limits": {
+    "windTiers": {
+      "label": "LSPC waiver",
+      "unit": "mph",
+      "binds": "student",
+      "gustWording": "gusts measured over the last 30 min",
+      "approvalRule": "Club policy: an excursion above the BSR wind limits is to be approved on site by at least a USPA instructor, with the S&TA consulted if available.",
+      "tiers": [
+        { "id": "waiver:0-5", "label": "0–5 jumps", "wind": 15, "gust": 16 },
+        { "id": "waiver:6-10", "label": "6–10 jumps", "wind": 16, "gust": 18 },
+        { "id": "waiver:10-20", "label": "10–20 jumps", "wind": 18, "gust": 19 },
+        { "id": "waiver:21+", "label": "21+ jumps", "wind": 18, "gust": 20 }
+      ],
+      "citation": {
+        "source": "LSPC Waivered Wind Limits",
+        "ref": "Club wind-limit policy (posted at the DZ)",
+        "url": "https://github.com/amelia-m/lspc-weather/blob/main/docs/lspc-waivered-wind-limits.md",
+        "date": "2026-07-04",
+        "caveat": "Transcribed from a photo of the LSPC posted policy sign (the photo is undated; in this repository since 2026-07-04) \u2014 verify against the current posted sign.",
+        "note": "The date is the earliest the repository can vouch for the transcription, not the sign's: the photo is undated. The caveat is the citation's printed note, word for word."
+      },
+      "signPhoto": { "file": "lspc-waiver-sign.jpg" }
+    }
+  },
+  "facts": {
+    "studentRoundReserve": {
+      "claim": "no student rig at LSPC carries a round reserve",
+      "source": "the maintainer",
+      "date": "2026-10-26"
+    },
+    "hopAndPop": {
+      "claim": "hop-and-pop exits at LSPC are well below 10,000 ft MSL",
+      "source": "the maintainer",
+      "date": "2026-10-31"
+    }
+  },
+  "links": [
+    {
+      "label": "skydivelspc.com",
+      "url": "https://skydivelspc.com/",
+      "about": "the club’s website",
+      "source": "the maintainer",
+      "date": "2026-11-30",
+      "note": "Read 2026-12-01, once she had allowed the host: the club's site by its own title, and it links the storefront and both social pages at the addresses below."
+    },
+    {
+      "label": "BurbleMe app (Android)",
+      "url": "https://play.google.com/store/apps/details?id=com.burble&hl=en_US",
+      "about": "Burble’s app; the club’s manifest is in it, not on a web page",
+      "source": "the maintainer",
+      "date": "2026-11-30",
+      "note": "The club's manifest has no web page to link: by her word it \"seems to be only available via the burble me app\", and she gave the app's two store pages. Neither was opened (the sandbox's network allows neither host); each address names the app itself. Burble's web sign-in (burblesoft.com/login/me) was on this list for part of that day, labelled as the manifest on an agent's guess from a bare address she pasted; she said it is not, and it came out."
+    },
+    {
+      "label": "BurbleMe app (iPhone)",
+      "url": "https://apps.apple.com/us/app/burbleme/id835467501",
+      "source": "the maintainer",
+      "date": "2026-11-30",
+      "note": "Not opened: see the Android entry."
+    },
+    {
+      "label": "Burble storefront",
+      "url": "https://store.burblesoft.com/?dz_id=6743",
+      "about": "the club’s store",
+      "source": "the maintainer",
+      "date": "2026-11-30",
+      "note": "Read 2026-12-01: the page is headed \"Lincoln Sport Parachute Club\"."
+    },
+    {
+      "label": "Facebook",
+      "url": "https://www.facebook.com/skydivelspc",
+      "source": "the maintainer",
+      "date": "2026-11-30",
+      "note": "Not opened: it answers a script with a sign-in wall. The club's own site links this address."
+    },
+    {
+      "label": "Instagram",
+      "url": "https://www.instagram.com/skydivelspc/",
+      "source": "the maintainer",
+      "date": "2026-11-30",
+      "note": "Not opened: it answers a script with a sign-in wall. The club's own site links this address."
+    }
+  ],
+  "page": {
+    "title": "LSPC Weather \u2014 Skydiving conditions for NE69",
+    "heading": "LSPC Weather",
+    "description": "Skydiving weather for the Lincoln Sport Parachute Club (Brown's Airport, NE69), Weeping Water, NE. Conditions of concern with cited USPA / FAA guidance.",
+    "disclaimerNames": "LSPC",
+    "url": "https://amelia-m.github.io/lspc-weather/",
+    "repoUrl": "https://github.com/amelia-m/lspc-weather",
+    "storagePrefix": "lspc"
+  },
+  "extras": {
+    "canopy": {
+      "maker": "Performance Designs",
+      "model": "Navigator",
+      "chart": {
+        "citation": {
+          "source": "Performance Designs, Navigator Wing Loading Chart (TABLE-0122 Rev.A)",
+          "ref": "Maximum exit weight by canopy size and skill set",
+          "url": "https://www.performancedesigns.com/navigator",
+          "date": "2026-10-08",
+          "caveat": "The chart is on the linked Navigator page, behind its “Navigator Wing Loading Chart” button. Figures transcribed by the maintainer on 2026-10-08; the chart did not open under an automated check from here, so they have not been checked against PD’s copy: check the chart before relying on them, and confirm with an instructor."
+        },
+        "rows": [
+          { "areaSqFt": 200, "maxExit": { "student": [140, 64], "novice": [160, 73], "intermediate": [200, 91], "advanced": [240, 109], "expert": [240, 109], "max": [240, 109] } },
+          { "areaSqFt": 220, "maxExit": { "student": [176, 80], "novice": [187, 85], "intermediate": [220, 100], "advanced": [264, 120], "expert": [264, 120], "max": [264, 120] } },
+          { "areaSqFt": 240, "maxExit": { "student": [216, 98], "novice": [216, 98], "intermediate": [240, 109], "advanced": [288, 131], "expert": [288, 131], "max": [288, 131] } },
+          { "areaSqFt": 260, "maxExit": { "student": [255, 116], "novice": [255, 116], "intermediate": [280, 127], "advanced": [336, 153], "expert": [336, 153], "max": [336, 153] } },
+          { "areaSqFt": 280, "maxExit": { "student": [270, 123], "novice": [270, 123], "intermediate": [300, 136], "advanced": [336, 153], "expert": [336, 153], "max": [336, 153] } },
+          { "areaSqFt": 300, "maxExit": { "student": [290, 132], "novice": [290, 132], "intermediate": [320, 145], "advanced": [350, 159], "expert": [350, 159], "max": [350, 159] } }
+        ]
+      },
+      "studentSizes": {
+        "sqFt": [200, 220, 260, 280],
+        "source": "the maintainer",
+        "date": "2026-10-08",
+        "note": "Her words: \"I believe the LSPC student canopies are all Performance Designs Navigators\", to be confirmed, with a table of student rigs to follow."
+      },
+      "rigWeight": {
+        "lb": 32,
+        "source": "the maintainer",
+        "date": "2026-10-08",
+        "note": "One student rig (a Navigator 260) weighed at about 32 lb, used for every rig until a table of weights replaces it."
+      }
+    },
+    "comparisons": {
+      "forecastGust": {
+        "station": "KPMV",
+        "from": "2026-04-01",
+        "to": "2026-10-25",
+        "gustingHours": 978,
+        "above": 615,
+        "same": 93,
+        "below": 270,
+        "meanKt": 1.51,
+        "medianMissKt": 3,
+        "p90MissKt": 8,
+        "strongGustKt": 23,
+        "strongMeanKt": -0.59,
+        "noGustHours": 3884,
+        "noGustMeanKt": 5.88,
+        "source": "docs/nws-gust-archive.md",
+        "date": "2026-10-27"
+      },
+      "cloudCover": {
+        "station": "KPMV",
+        "period": "April to October 2026",
+        "ceilingHours": { "nws": 73, "omStart": 77, "omDayAhead": 77 },
+        "noCeilingHours": { "nws": 20, "omStart": 21, "omDayAhead": 43, "omLowStart": 4 },
+        "exactlyNoneOrAll": { "nws": 1, "omStart": 51 },
+        "source": "docs/cloud-cover-sources.md",
+        "date": "2026-10-10",
+        "note": "The Open-Meteo figures are weather data by Open-Meteo.com (https://open-meteo.com/), under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), reworked as that document says."
+      }
+    },
+    "relay": {
+      "url": "https://lspc-taf-relay.amelia-m.workers.dev",
+      "tafStation": "KOFF",
+      "nbmStation": "KPMV"
+    },
+    "pageCount": { "endpoint": "https://amelia-m.goatcounter.com/count" },
+    "researchPages": ["parity", "wind-errors", "ceiling-errors", "talk"]
+  }
+}
