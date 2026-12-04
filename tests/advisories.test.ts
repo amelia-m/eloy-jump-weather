@@ -5,7 +5,7 @@ import { evaluateAdvisories } from '../src/domain/advisories';
 import { AdvisoryPanel } from '../src/components/AdvisoryPanel';
 import { CeilingSkyPanel } from '../src/components/CeilingSkyPanel';
 import { MetarPanel } from '../src/components/MetarPanel';
-import { SurfaceWindPanel } from '../src/components/SurfaceWindPanel';
+import { SurfaceWindObserved as SurfaceWindPanel } from '../src/components/SurfaceWindPanel';
 import { SettingsPanel } from '../src/components/SettingsPanel';
 import {
   CITATIONS,
@@ -613,7 +613,6 @@ const windPanel = (t: Thresholds, label: string, unit: SpeedUnit, current: unkno
       thresholds: t,
       label,
       unit,
-      onUnitChange: () => {},
     }),
   );
 
@@ -645,7 +644,7 @@ describe('an empty advisory list is not an all-clear', () => {
     // The clause that keeps the empty state a statement about the app rather
     // than about the weather, plus where the reader goes for the number.
     expect(html).toContain('Surface wind is never flagged on the Licensed profile');
-    expect(html).toContain('Surface wind card');
+    expect(html).toContain('Wind card');
     expect(html).toContain('not clearance to jump');
   });
 
@@ -664,16 +663,17 @@ describe('an empty advisory list is not an all-clear', () => {
     expect(html).toContain('not clearance to jump');
   });
 
-  it('carries the licensed profile’s sourced guidance on the surface-wind card at any speed', () => {
-    // The BSR-cited absence and the PIC referral are non-numeric, so removing
-    // the invented 25 kt trigger did not make them uncheckable — they belong on
-    // the card the way the winds-aloft guidance does, not only when a flag
-    // fires (it never does here).
+  it('carries the licensed profile’s sourced absence of a limit on the Wind card at any speed', () => {
+    // The BSR-cited absence is non-numeric, so removing the invented 25 kt
+    // trigger did not make it uncheckable: it belongs on the card the way
+    // the winds-aloft guidance does, not only when a flag fires (it never
+    // does here). Since 2026-12-04 it is one line with its source (the
+    // maintainer: the card took too much room); the longer guidance, with
+    // the referral to the pilot, is the flag list's and the citation's.
     for (const current of [gale, normalizeMetar({ ...METAR_FIXTURE[0], wspd: 3, wgst: null }), null]) {
       const html = windPanel(DEFAULT_THRESHOLDS.licensed, 'Licensed', 'kt', current);
       expect(html).toContain('No published limit for this profile');
-      expect(html).toContain('no surface-wind flag appears under');
-      expect(html).toContain('ask the pilot.');
+      expect(html).toContain('no surface-wind flag under');
       // The BSR cited for the ABSENCE of a limit, reachable as a link.
       expect(html).toContain(CITATIONS.uspaLicensedWinds.url);
     }
@@ -718,7 +718,7 @@ describe('an empty advisory list is not an all-clear', () => {
 
   it('says on Licensed that no published limit is drawn, and names a sourced profile alone', () => {
     const licensed = windPanel(DEFAULT_THRESHOLDS.licensed, 'Licensed', 'kt', gale);
-    expect(licensed).toContain('Licensed — no published limit');
+    expect(licensed).toContain('Licensed, no published limit');
     // A sourced profile's subtitle is its name; its source is on the
     // citation line.
     const student = windPanel(DEFAULT_THRESHOLDS.student, 'Student · USPA BSR', 'kt', gale);

@@ -285,7 +285,7 @@ What the dispatching session chose and the maintainer has not yet carries a `not
 | `extras.canopy.rigWeight.date` | date (YYYY-MM-DD) | yes | 7 | The day it was said or read. |
 | `extras.canopy.rigWeight.lb` | number (lb), 0 or more | yes | 7 | The weight. |
 | `extras.comparisons` | object | no | 7 | Figures from this drop zone’s own runs of the comparison scripts against its reporting station. Never another station’s. |
-| `extras.comparisons.forecastGust` | object, with `source` and `date` | no | 7 | The NWS forecast gust against the station’s reports, for the note behind the Surface wind card’s fold. |
+| `extras.comparisons.forecastGust` | object, with `source` and `date` | no | 7 | The NWS forecast gust against the station’s reports, for the note behind the Wind card’s fold. |
 | `extras.comparisons.forecastGust.source` | string | yes | 7 | Who or what the value came from. |
 | `extras.comparisons.forecastGust.date` | date (YYYY-MM-DD) | yes | 7 | The day it was said or read. |
 | `extras.comparisons.forecastGust.station` | string (three or four capital letters and digits) | yes | 7 | The station compared against: the reporting station. |

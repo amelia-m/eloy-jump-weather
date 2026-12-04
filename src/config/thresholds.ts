@@ -580,7 +580,7 @@ export interface Thresholds {
    */
   windLimitCitation: Citation | null;
   /** A lower published ground-wind maximum this profile's band does not
-   *  check, for the Surface wind card to name at any speed (and the surface
+   *  check, for the Wind card to name at any speed (and the surface
    *  wind flag when it fires, and the hourly chart's legend under its limit
    *  line) so silence below the band is not read as covering it. Each builds
    *  its sentence from these and the profile's live
@@ -749,7 +749,7 @@ export function editedLimits(t: Thresholds): EditableLimit[] {
 
 /** The reference lines a chart draws for a profile: its wind limit where a
  *  published source sets one or the reader set their own (`hasWindLimit`,
- *  the same switch the Surface wind card's band and the wind flag use), and
+ *  the same switch the Wind card's band and the wind flag use), and
  *  its gust ceiling where it has one, each marked when the figure was edited
  *  in Settings or is the reader's own. */
 export function limitLines(
@@ -1233,7 +1233,7 @@ export function profileLabel(id: WindProfileId): string {
   return tier ? `Student · LSPC waiver · ${tier.label}` : 'Student · USPA BSR';
 }
 
-/** The profile in as few words as name it, for the Surface wind card's
+/** The profile in as few words as name it, for the Wind card's
  *  subtitle beside the unit toggle: "Student · LSPC waiver 21+". "LSPC"
  *  stays: a bare "waiver" beside a student profile reads as a SIM 2-2
  *  waiver of the BSR, which the club's posted one may or may not be (open

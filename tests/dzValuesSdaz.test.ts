@@ -195,7 +195,7 @@ describe('what was measured at LSPC’s station or on LSPC’s radar, on Skydive
   it('prints no forecast-gust figures, and says the page holds no comparison with KP08’s reports', async () => {
     const { FORECAST_GUST_COMPARED_HERE } = await import('../src/config/forecastGustNote');
     expect(FORECAST_GUST_COMPARED_HERE).toBe(false);
-    const wind = textOf(cardOf(await appAt('', '/'), 'Surface wind'));
+    const wind = textOf(cardOf(await appAt('', '/'), 'Wind'));
     expect(wind).toContain('The Forecast flag reads the NWS forecast gust for the drop zone. This page holds no comparison of that gust with KP08’s reports.');
     expect(wind).not.toContain('62.9%');
     expect(wind).not.toContain('KPMV');

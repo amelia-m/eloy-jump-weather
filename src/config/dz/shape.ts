@@ -1026,7 +1026,7 @@ const extras = object('What only some drop zones have (scope row 7). Each part l
     object('Figures from this drop zone’s own runs of the comparison scripts against its reporting station. Never another station’s.', {
       forecastGust: optional(
         object(
-          'The NWS forecast gust against the station’s reports, for the note behind the Surface wind card’s fold.',
+          'The NWS forecast gust against the station’s reports, for the note behind the Wind card’s fold.',
           {
             station: stationId('The station compared against: the reporting station.'),
             from: day('First day compared.'),

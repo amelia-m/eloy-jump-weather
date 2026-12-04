@@ -26,8 +26,12 @@ export interface Place {
 }
 
 export const PLACES: readonly Place[] = [
-  { id: 'now', label: 'Now', icon: 'now', cards: ['surfaceWind', 'hourly', 'metar'] },
-  { id: 'aloft', label: 'Aloft', icon: 'aloft', cards: ['windsAloft', 'drift'] },
+  // The Wind card leads Now since 2026-12-04 (the maintainer: Winds aloft
+  // on Now), with Drift, which shares its hour. The second place is the
+  // hourly forecast; its id and address stay `aloft`/#aloft, provisional
+  // while the trial's split is still hers to settle.
+  { id: 'now', label: 'Now', icon: 'now', cards: ['windsAloft', 'drift', 'metar'] },
+  { id: 'aloft', label: 'Hourly', icon: 'chart', cards: ['hourly'] },
   { id: 'sky', label: 'Sky', icon: 'sky', cards: ['ceilingSky', 'precip', 'radar'] },
   { id: 'outlook', label: 'Outlook', icon: 'outlook', cards: ['daily', 'sun'] },
   { id: 'more', label: 'More', icon: 'more', cards: [] },

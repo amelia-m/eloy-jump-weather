@@ -58,7 +58,7 @@ export function WindsMethodPage(): JSX.Element {
         <p className="muted small">
           The two tables&rsquo; Surface rows are different winds. The card&rsquo;s is the model&rsquo;s
           forecast wind at 10&nbsp;m (33&nbsp;ft), the height an airport sensor measures; the measured wind
-          is under the table and on the Surface wind card. His is a straight line between two of the
+          is at the top of the Wind card. His is a straight line between two of the
           model&rsquo;s pressure levels (one below the ground here, the next up) read at ground level:
           nearer the wind a couple of hundred feet up, so it often shows more wind than the 10&nbsp;m row,
           most of all at night, when the air near the ground goes calm while the air above keeps moving.

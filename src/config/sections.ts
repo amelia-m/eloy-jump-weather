@@ -19,8 +19,8 @@ export interface ViewSection {
 
 export const VIEW_SECTIONS: Readonly<Record<View, readonly ViewSection[]>> = {
   jumpers: [
-    { id: 'wind', label: 'Wind', icon: 'wind', card: 'surfaceWind' },
-    { id: 'aloft', label: 'Aloft', icon: 'aloft', card: 'windsAloft' },
+    { id: 'wind', label: 'Wind', icon: 'wind', card: 'windsAloft' },
+    { id: 'aloft', label: 'Hourly', icon: 'chart', card: 'hourly' },
     { id: 'sky', label: 'Sky', icon: 'sky', card: 'metar' },
     { id: 'outlook', label: 'Outlook', icon: 'outlook', card: 'daily' },
     { id: 'radar', label: 'Radar', icon: 'radar', card: 'radar' },

@@ -48,7 +48,7 @@ import { DriftPanel } from './components/DriftPanel';
 import { TafPanel } from './components/TafPanel';
 import { toSpeedUnit, type SpeedUnit, type TempUnit } from './domain/units';
 import type { WindsMethod } from './domain/types';
-import { SurfaceWindPanel } from './components/SurfaceWindPanel';
+import { SurfaceWindObserved } from './components/SurfaceWindPanel';
 import { WindsAloftPanel } from './components/WindsAloftPanel';
 import { DensityAltitudePanel } from './components/DensityAltitudePanel';
 import { SunPanel } from './components/SunPanel';
@@ -332,15 +332,6 @@ export default function App(): JSX.Element {
 
   const cards: Record<CardId, JSX.Element> = {
     metar: <MetarPanel current={snapshot.current} unit={unit} onUnitChange={setUnit} {...temp} />,
-    surfaceWind: (
-      <SurfaceWindPanel
-        current={snapshot.current}
-        thresholds={thresholds}
-        label={profileShortLabel(profile)}
-        unit={unit}
-        onUnitChange={setUnit}
-      />
-    ),
     ceilingSky: (
       <CeilingSkyPanel
         current={snapshot.current}
@@ -364,7 +355,19 @@ export default function App(): JSX.Element {
         onMethodChange={setWindsMethod}
         schulzeAvailable={winds.schulzeAvailable}
         schulzeGroundFtMsl={winds.schulzeGroundFtMsl}
-        observed={snapshot.current}
+        surface={
+          // The observed surface wind and its limits head the Wind card
+          // for jumpers (2026-12-04); a pilot's tab leaves jumper limits
+          // off, as its flag list does.
+          view === 'pilots' ? null : (
+            <SurfaceWindObserved
+              current={snapshot.current}
+              thresholds={thresholds}
+              label={profileShortLabel(profile)}
+              unit={unit}
+            />
+          )
+        }
       />
     ),
     drift: (

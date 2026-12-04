@@ -19,7 +19,7 @@ import { densityAltitude } from '../src/domain/densityAltitude';
 import { METAR_FIXTURE } from '../src/api/fixtures/metar';
 import { DashboardDisclaimer } from '../src/components/DashboardDisclaimer';
 import { AdvisoryPanel } from '../src/components/AdvisoryPanel';
-import { SurfaceWindPanel } from '../src/components/SurfaceWindPanel';
+import { SurfaceWindObserved as SurfaceWindPanel } from '../src/components/SurfaceWindPanel';
 import { DriftPanel } from '../src/components/DriftPanel';
 import { DensityAltitudePanel } from '../src/components/DensityAltitudePanel';
 import { CeilingSkyPanel } from '../src/components/CeilingSkyPanel';
@@ -159,7 +159,7 @@ const flags: Advisory[] = [
 ];
 const r = (el: Parameters<typeof renderToStaticMarkup>[0]): string => renderToStaticMarkup(el);
 const surface = (id: Parameters<typeof resolveThresholds>[0]) =>
-  r(createElement(SurfaceWindPanel, { current, thresholds: resolveThresholds(id), label: 'x', unit: 'kt', onUnitChange: noop }));
+  r(createElement(SurfaceWindPanel, { current, thresholds: resolveThresholds(id), label: 'x', unit: 'kt'}));
 
 /** Each card, and the terms its prose links: each once. */
 const CARDS: [string, () => string, GlossaryKey[]][] = [
@@ -177,7 +177,9 @@ const CARDS: [string, () => string, GlossaryKey[]][] = [
     ['soloStudent', 'sta', 'bsr'],
   ],
   // The guidance note cites SIM 2-1, so its "BSR" stays plain.
-  ['Surface wind, Licensed', () => surface('licensed'), ['soloStudent', 'sta']],
+  // Since 2026-12-04 Licensed's note is one line with its source, and the
+  // BSR's guidance it quoted is the flag list's: no term on it to link.
+  ['Surface wind, Licensed', () => surface('licensed'), []],
   ['Surface wind, Student', () => surface('student'), ['soloStudent']],
   [
     'the hourly chart key, Student',

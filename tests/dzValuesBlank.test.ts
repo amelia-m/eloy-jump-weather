@@ -99,7 +99,7 @@ describe('the stations, with one feed, no measured interval, no TAF chain, no ra
   });
 
   it('prints no "overdue" line on the Surface wind card for a report a week old', async () => {
-    const { SurfaceWindPanel } = await import('../src/components/SurfaceWindPanel');
+    const { SurfaceWindObserved: SurfaceWindPanel } = await import('../src/components/SurfaceWindPanel');
     const { resolveThresholds } = await import('../src/config/thresholds');
     const { normalizeMetar } = await import('../src/domain/normalize');
     const { METAR_FIXTURE } = await import('../src/api/fixtures/metar');
@@ -110,7 +110,6 @@ describe('the stations, with one feed, no measured interval, no TAF chain, no ra
         thresholds: resolveThresholds('student'),
         label: 'Student',
         unit: 'kt',
-        onUnitChange: () => {},
         now: current.observedAt + 7 * 24 * 3_600_000,
       }),
     );

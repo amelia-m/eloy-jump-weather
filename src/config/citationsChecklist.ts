@@ -95,7 +95,7 @@ export const CHECKLIST: ChecklistEntry[] = [
     claim:
       'USPA BSR maximum ground winds for solo students: 14 mph (~12 kt) on ram-air canopies, 10 mph on round reserves. An S&TA or Examiner may waive it, by a written waiver.',
     value: '14 mph, stored as 12 kt — the caution band',
-    where: 'Surface wind card, and the Surface wind flag, with Student selected',
+    where: 'Wind card, and the Surface wind flag, with Student selected',
     sources: [CITATIONS.uspaStudentWinds, CITATIONS.uspaWaivers],
     citesNote: 'SIM 2-1 H for the figures; SIM 2-2 for who may waive them and that the waiver is written',
     found: {
@@ -155,7 +155,7 @@ export const CHECKLIST: ChecklistEntry[] = [
     title: 'No USPA wind limit for licensed jumpers',
     claim: DEFAULT_THRESHOLDS.licensed.windGuidance,
     where:
-      'Surface wind card with Licensed selected — a standing note under the reading, at any wind speed. No surface-wind flag fires on this profile at any speed unless the jumper sets their own limit in Settings, which every surface calls theirs.',
+      'Wind card with Licensed selected — a standing note under the reading, at any wind speed. No surface-wind flag fires on this profile at any speed unless the jumper sets their own limit in Settings, which every surface calls theirs.',
     sources: [CITATIONS.uspaLicensedWinds],
     citesNote: 'cited for the absence of a limit',
     found: {

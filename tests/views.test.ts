@@ -24,7 +24,7 @@ import { itLspc } from './support/lspc';
  * stay where the split put them. */
 describe('the dashboard tabs', () => {
   const ALL: CardId[] = [
-    'metar', 'surfaceWind', 'ceilingSky', 'windsAloft', 'drift', 'hourly', 'daily', 'precip',
+    'metar', 'ceilingSky', 'windsAloft', 'drift', 'hourly', 'daily', 'precip',
     'densityAltitude', 'sun', 'radar', 'sectional', 'taf', 'pilotLinks', 'nearbyMetars', 'wingLoading', 'canopyRisk',
   ];
 
@@ -35,7 +35,7 @@ describe('the dashboard tabs', () => {
   });
 
   it('keeps the wind limits and drift on Jumpers, and the chart, TAF and density altitude on Pilots', () => {
-    for (const id of ['surfaceWind', 'drift', 'hourly', 'daily', 'precip'] as CardId[]) {
+    for (const id of ['drift', 'hourly', 'daily', 'precip'] as CardId[]) {
       expect(VIEW_CARDS.jumpers).toContain(id);
       expect(VIEW_CARDS.pilots).not.toContain(id);
     }
@@ -65,8 +65,8 @@ describe('the dashboard tabs', () => {
     expect(VIEW_HASH.pilots).toBe('#pilots');
   });
 
-  it('opens the Jumpers tab on the surface wind, then the hourly wind and winds aloft, with drift beside the hour it follows', () => {
-    expect(VIEW_CARDS.jumpers.slice(0, 4)).toEqual(['surfaceWind', 'hourly', 'windsAloft', 'drift']);
+  it('opens the Jumpers tab on the Wind card (surface wind, then winds aloft), with drift beside the hour it follows, then the hourly wind', () => {
+    expect(VIEW_CARDS.jumpers.slice(0, 3)).toEqual(['windsAloft', 'drift', 'hourly']);
   });
 });
 

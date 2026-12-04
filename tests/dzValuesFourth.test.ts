@@ -111,15 +111,17 @@ describe('a reporting station on the field', () => {
     expect(text).not.toContain('not from the field');
   });
 
-  it('is said to be at the field on the Surface wind card', async () => {
-    const text = textOf(cardOf(await appAt('', '/'), 'Surface wind'));
+  it('is said to be at the field on the Wind card', async () => {
+    const text = textOf(cardOf(await appAt('', '/'), 'Wind'));
     expect(text).toContain('Observed at KZZV (at the field)');
     expect(text).not.toMatch(/\d mi [A-Z]+ of the DZ/);
   });
 
-  it('is said to be at the field under the station’s name and beside the winds-aloft table’s report', async () => {
+  it('is said to be at the field under the station’s name and above the winds-aloft table', async () => {
     const { MetarPanel } = await import('../src/components/MetarPanel');
     const { WindsAloftPanel } = await import('../src/components/WindsAloftPanel');
+    const { SurfaceWindObserved } = await import('../src/components/SurfaceWindPanel');
+    const { resolveThresholds } = await import('../src/config/thresholds');
     const current: CurrentConditions = {
       station: 'KZZV',
       observedAt: Date.parse('2026-11-06T18:00:00Z'),
@@ -136,7 +138,7 @@ describe('a reporting station on the field', () => {
     const metar = textOf(renderToStaticMarkup(createElement(MetarPanel, { current, unit: 'kt', onUnitChange: () => {}, tempUnit: 'F', onTempUnitChange: () => {} })));
     expect(metar).toContain('Fourth Field Automated Station · at the field');
     expect(metar).not.toContain('0 mi');
-    const levels = [0, 1000, 2000].map((altitudeFtAgl) => ({ altitudeFtAgl, directionDeg: 270, speedKt: 10, tempC: 5 }));
+    const levels = [0, 1000, 2000].map((altitudeFtAgl) => ({ altitudeFtAgl, altitudeFtMsl: altitudeFtAgl + 1000, directionDeg: 270, speedKt: 10, tempC: 5 }));
     const aloft = textOf(
       renderToStaticMarkup(
         createElement(WindsAloftPanel, {
@@ -145,8 +147,9 @@ describe('a reporting station on the field', () => {
           validity: null,
           unit: 'kt',
           tempUnit: 'F',
-          observed: { station: 'KZZV', observedAt: current.observedAt, wind: current.wind },
-        } as never),
+          onUnitChange: () => {},
+          surface: createElement(SurfaceWindObserved, { current, thresholds: resolveThresholds('licensed'), label: 'Licensed', unit: 'kt' }),
+        }),
       ),
     );
     expect(aloft).toContain('Observed at KZZV (at the field)');
@@ -375,7 +378,7 @@ describe('figures measured at LSPC’s station', () => {
     expect(sky).toContain('Stats for nerds');
     expect(sky).not.toContain('compared with KZZV');
     expect(sky).not.toContain('On hours it reported a ceiling');
-    const wind = textOf(cardOf(jumpers, 'Surface wind'));
+    const wind = textOf(cardOf(jumpers, 'Wind'));
     expect(wind).toContain('This page holds no comparison of that gust with KZZV’s reports.');
     expect(wind).not.toContain('gusting hours');
   });

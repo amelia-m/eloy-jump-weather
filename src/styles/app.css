@@ -30,7 +30,7 @@
   --accent-2: #d65db1;
   --caution: #ff5d5d;
   --watch: #ffb454;
-  /* The gust ceiling's mark: the Surface wind card's band and the hourly
+  /* The gust ceiling's mark: the Wind card's band and the hourly
      chart's line and key. */
   --gust-ceiling: #c879ff;
   --info: #40c9c0;
@@ -761,6 +761,23 @@ a.sim-term {
   letter-spacing: 0.04em;
   font-size: 0.75rem;
 }
+/* The reading itself, in the line since the Wind card took the Surface
+   wind card in (2026-12-04): the card's own colour and weight, not the
+   label's small capitals. */
+.wind-observed strong.wind-observed-reading {
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 1rem;
+}
+/* The two halves of the Wind card: observed at the surface, then the
+   forecast aloft, each under its own heading. */
+.surface-observed-title {
+  margin: 4px 0 6px;
+  font-size: 1rem;
+}
+.surface-observed {
+  margin-bottom: 12px;
+}
 /* What a report cannot show, and the line when reports are overdue: the
    card's own type and colour, not a note's small grey, and no warning
    colour either (a colour would assert; the words state a fact). */
@@ -1414,7 +1431,7 @@ a.sim-term {
 .hc-precip {
   fill: var(--hc-precip);
 }
-/* A profile's limits on the hourly chart, in the Surface wind card's band
+/* A profile's limits on the hourly chart, in the Wind card's band
    colours (.band-caution, .band-gust). The wind limit dotted, the gust
    ceiling dot-dot: neither has the dashes of the gust forecast line, and
    the two differ by more than colour. */

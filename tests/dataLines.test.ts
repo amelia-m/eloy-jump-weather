@@ -26,10 +26,17 @@ function dataLine(card: string): { label: string; url: string }[] {
 const plain = (sources: readonly { label: string; url: string }[]): { label: string; url: string }[] => sources.map(({ label, url }) => ({ label, url }));
 
 describe('the cards that show the report', () => {
-  it.each(['Surface wind', 'Current conditions'])('%s names every feed the station has, in order, and nothing else', async (title) => {
-    const card = cardOf(await appAt('', '/'), title);
+  it('Current conditions names every feed the station has, in order, and nothing else', async () => {
+    const card = cardOf(await appAt('', '/'), 'Current conditions');
     expect(card).not.toBe('');
     expect(dataLine(card)).toEqual(plain(OBSERVATION_SOURCES));
+  });
+
+  it('Wind names every feed the station has, in order, after the forecast’s sources (the observed surface wind heads it since 2026-12-04)', async () => {
+    const card = cardOf(await appAt('', '/'), 'Wind');
+    expect(card).toContain('surface-observed');
+    expect(card).toContain(' · observed: ');
+    expect(dataLine(card).slice(-OBSERVATION_SOURCES.length)).toEqual(plain(OBSERVATION_SOURCES));
   });
 
   it('Density altitude names them too, on the Pilots tab', async () => {
@@ -78,7 +85,8 @@ describeLspc('LSPC’s own lines, word for word', () => {
   it('are IEM’s page for PMV and then the NWS history page for KPMV, on every card that shows the report', async () => {
     expect(plain(OBSERVATION_SOURCES)).toEqual([IEM, NWS]);
     const jumpers = await appAt('', '/');
-    for (const title of ['Surface wind', 'Current conditions']) expect(dataLine(cardOf(jumpers, title)), title).toEqual([IEM, NWS]);
+    expect(dataLine(cardOf(jumpers, 'Current conditions'))).toEqual([IEM, NWS]);
+    expect(dataLine(cardOf(jumpers, 'Wind')).slice(-2)).toEqual([IEM, NWS]);
     expect(dataLine(cardOf(await appAt('#pilots', '/'), 'Density altitude'))).toEqual([IEM, NWS]);
     expect(dataLine(cardOf(jumpers, 'Ceiling &amp; sky')).map((s) => s.label)).toEqual([
       'IEM observation · PMV',

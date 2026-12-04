@@ -117,7 +117,7 @@ describe('Winds aloft explanatory text', () => {
     // the Surface row is. Why Schulze's table can look different is a
     // comparison of two tools, behind the fold since 2026-11-25.
     expect(inView(html)).toContain('A model <strong>forecast</strong> for the DZ, not a measurement.');
-    expect(inView(html)).toContain('The Surface row is the model’s 10\u00a0m wind; the observed wind is under the table and on the Surface wind card.');
+    expect(inView(html)).toContain('The Surface row is the model’s 10\u00a0m wind; the observed wind is at the top of this card.');
     expect(inView(html)).toContain('Strong upper winds increase freefall drift');
     expect(inView(html)).not.toContain('Mark Schulze’s tool reads the same data');
     expect(foldCount(html)).toBe(1);

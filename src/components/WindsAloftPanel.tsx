@@ -1,19 +1,19 @@
-import { useState } from 'react';
-import type { CurrentConditions, WindsAloftLevel, WindsAloftSource, WindsAloftValidity, WindsMethod } from '../domain/types';
+import { useState, type ReactNode } from 'react';
+import type { WindsAloftLevel, WindsAloftSource, WindsAloftValidity, WindsMethod } from '../domain/types';
 import { compass, fmtSpeed, fmtTemp, type SpeedUnit, type TempUnit } from '../domain/units';
 import { windsAloftTop } from '../domain/windsAloft';
-import { SITE, WINDS_ALOFT_LEVELS_AGL, stationWhere } from '../config/site';
-import { DATA_SOURCES, windsAloftSourceInUse } from '../config/sources';
+import { SITE, WINDS_ALOFT_LEVELS_AGL } from '../config/site';
+import { DATA_SOURCES, OBSERVATION_SOURCES, windsAloftSourceInUse } from '../config/sources';
+import { SourceLinks } from './common/SourceLinks';
+import { ForecastGustStats } from './SurfaceWindPanel';
 import { FallbackSources } from './common/FallbackSources';
 import { CITATIONS } from '../config/thresholds';
-import { agoText } from '../domain/reportAge';
 import { useNow } from '../hooks/useNow';
 import { Panel } from './common/Panel';
 import { NerdStats } from './common/NerdStats';
 import { SourceLink } from './common/SourceLink';
 import { SimTerm } from './common/SimTerm';
 import { ForecastHourNav, type WindsHourNav } from './common/ForecastHourNav';
-import { describeWind, fmtClock } from './format';
 
 /** Altitudes (ft AGL) shown when the card is collapsed. LSPC jumps top out
  *  around 10,000 ft, so the default view stops there and keeps the low levels
@@ -46,7 +46,7 @@ export function WindsAloftPanel({
   onMethodChange,
   schulzeAvailable = false,
   schulzeGroundFtMsl = null,
-  observed = null,
+  surface = null,
 }: {
   levels: WindsAloftLevel[];
   source: WindsAloftSource | null | undefined;
@@ -73,10 +73,11 @@ export function WindsAloftPanel({
   /** The ground Mark Schulze's altitudes count from, ft MSL (useWindsHour);
    *  null where it is not known. */
   schulzeGroundFtMsl?: number | null;
-  /** KPMV's latest report, shown under the table as the one measured
-   *  figure beside the forecast (the maintainer, 2026-10-30); null until
-   *  it has loaded, or in a test that has none. */
-  observed?: CurrentConditions | null;
+  /** The observed surface wind with its limits (`SurfaceWindObserved`),
+   *  drawn first: since 2026-12-04 the Wind card is this card's top
+   *  half (the maintainer: the two said the same thing). Null in a test
+   *  of the table alone. */
+  surface?: ReactNode;
 }): JSX.Element {
   const [expanded, setExpanded] = useState(false);
   // The table on screen is his way only when asked for AND this hour has it;
@@ -114,20 +115,31 @@ export function WindsAloftPanel({
     collapsedLevels.length > 0 ? Math.max(...collapsedLevels.map((l) => l.altitudeFtAgl)) : null;
   return (
     <Panel
-      title="Winds aloft"
-      subtitle="freefall drift / spot"
+      title="Wind"
+      subtitle="observed at the surface, forecast aloft"
       footer={
-        <FallbackSources
-          inUse={windsAloftSourceInUse(source)}
-          usual={[DATA_SOURCES.openMeteo]}
-          withUsual={[DATA_SOURCES.markschulze]}
-        />
+        <>
+          <FallbackSources
+            inUse={windsAloftSourceInUse(source)}
+            usual={[DATA_SOURCES.openMeteo]}
+            withUsual={[DATA_SOURCES.markschulze]}
+          />
+          {surface != null && (
+            <>
+              {' '}· observed: <SourceLinks sources={OBSERVATION_SOURCES} />
+            </>
+          )}
+        </>
       }
       unit={unit}
       onUnitChange={onUnitChange}
       tempUnit={tempUnit}
       onTempUnitChange={onTempUnitChange}
     >
+      {surface}
+      <h3 className="surface-observed-title">
+        Winds aloft <span className="muted small">forecast, freefall drift and spot</span>
+      </h3>
       {levels.length > 0 && (
         <>
           {validMs != null ? (
@@ -218,19 +230,6 @@ export function WindsAloftPanel({
           </tbody>
         </table>
       )}
-      {/* The measurement beside the forecast (the maintainer, 2026-10-30:
-          put KPMV's observation where the forecast is read). It is the one
-          measured figure on this card, from another place and time than
-          the table's Surface row, so the line says the station, its
-          distance from the DZ, the report's time, and that it is a report.
-          The same report, with its limits, is the Surface wind card. */}
-      {observed && levels.length > 0 && (
-        <p className="wind-observed">
-          <strong>Observed</strong> at {observed.station} ({stationWhere('', 'the DZ')}), {fmtClock(observed.observedAt)}, {agoText(observed.observedAt, now)}:{' '}
-          {describeWind(observed, unit)}.
-          A report, not a row of the forecast above.
-        </p>
-      )}
       {/* An observed fact about this report, in words: the rows are absent
           because no sample covered them (see `windsAloftTop`), not folded away
           by the collapse. Both figures are derived, never typed in. */}
@@ -268,27 +267,29 @@ export function WindsAloftPanel({
           level up to {fmtFt(top.highestFtAgl)}.
         </p>
       )}
-      {levels.length > 0 ? (
-        /* What a reader needs to read the numbers right stays out, in one
-           line: that they are a forecast and what the Surface row is. How
-           the table differs from Mark Schulze's (its samples, its hour, the
-           ground his altitudes count from) is a comparison of two tools,
-           behind the fold since 2026-11-25 with the link to #winds-method,
-           the page that has the why of each. The missing-levels note under
-           the table is about this report and stays out too. */
-        <>
-          <p className="muted small">
-            A model <strong>forecast</strong> for the DZ, not a measurement.
-            {source === 'open-meteo' && (
-              <>
-                {' '}
-                {schulzeView
-                  ? 'In this view the Surface row is built his way, not the model’s 10\u00a0m wind; the observed wind is under the table and on the Surface wind card.'
-                  : 'The Surface row is the model’s 10\u00a0m wind; the observed wind is under the table and on the Surface wind card.'}
-              </>
-            )}
-          </p>
-          <NerdStats>
+      {/* What a reader needs to read the numbers right stays out, in one
+          line: that they are a forecast and what the Surface row is. */}
+      {levels.length > 0 && (
+        <p className="muted small">
+          A model <strong>forecast</strong> for the DZ, not a measurement.
+          {source === 'open-meteo' && (
+            <>
+              {' '}
+              {schulzeView
+                ? 'In this view the Surface row is built his way, not the model’s 10\u00a0m wind; the observed wind is at the top of this card.'
+                : 'The Surface row is the model’s 10\u00a0m wind; the observed wind is at the top of this card.'}
+            </>
+          )}
+        </p>
+      )}
+      {/* The card's one fold (one to a card): the forecast gust's
+          comparison, from the Surface wind card since 2026-12-04, and, with
+          a table, how it differs from Mark Schulze's (behind the fold since
+          2026-11-25, with the link to #winds-method). */}
+      <NerdStats>
+        <ForecastGustStats />
+        {levels.length > 0 && (
+          <>
             <p className="muted small">
               Mark Schulze&rsquo;s tool reads the same data;{' '}
               {schulzeView
@@ -313,9 +314,9 @@ export function WindsAloftPanel({
               )}
               <a href="#winds-method">How this table is built, and how it compares with Mark Schulze&rsquo;s tool</a>.
             </p>
-          </NerdStats>
-        </>
-      ) : null}
+          </>
+        )}
+      </NerdStats>
     </Panel>
   );
 }

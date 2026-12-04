@@ -204,7 +204,7 @@ export function DriftPanel({
               The source in use has no level under that, so the last{' '}
               {drift.lowestLevelFtAgl.toLocaleString()} ft of descent carries that wind rather than a
               forecast one — the stretch where wind usually changes most. Read the ground wind off
-              the Surface wind card and treat this as the rougher half of the estimate.
+              the Wind card and treat this as the rougher half of the estimate.
             </p>
           )}
 
