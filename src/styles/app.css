@@ -446,13 +446,18 @@ a {
 /* "Got it" and "Read in full" (DashboardDisclaimer.tsx). A real button, big
    enough for a thumb; the short line is the full note's own type and
    colours, not a smaller or greyer one. */
+/* Filled in the note's own amber, the colour of its stripe (the
+   maintainer, 2026-12-04: "make the got it button stand out more", then
+   "make it orange or yellow"): an outlined button read as part of the
+   text, and a turquoise one as one more toggle. */
 .disclaimer-button {
-  background: var(--panel);
-  color: var(--accent);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 7px 14px;
+  background: var(--watch);
+  color: #1a1000;
+  border: 1px solid var(--watch);
+  border-radius: 8px;
+  padding: 9px 22px;
   font: inherit;
+  font-weight: 700;
   cursor: pointer;
 }
 .disclaimer-button:focus-visible {

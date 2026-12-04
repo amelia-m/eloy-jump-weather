@@ -313,18 +313,26 @@
     {
       "label": "Facilities",
       "url": "https://www.skydiveaz.com/facilities/",
-      "about": "what is on the grounds, as Skydive Arizona lists it: three grass landing areas, 51,000 sq ft of indoor packing space, a swoop pond, a rigging loft (Desert Skies Rigging) and the gear store, a restaurant and bar, a swimming pool, which the page calls “where the locals hang out after their summer jumps”, and the Toltec Wellness Center (acupuncture, massage and pilates)",
+      "about": "what is on the grounds, on Skydive Arizona's page",
       "source": "this page's maintainer",
       "date": "2026-11-30",
-      "note": "Opened 2026-12-02 by plain curl, and read again 2026-12-04: the description is in the page's own words and figures as read that day (the maintainer, 2026-12-04, asked for the grounds, the rigging, the pool and the wellness center; the page links none of them to a site of its own). Pin Check LLC's contact on the page is a person's phone and email, so it is not copied here; the page holds it."
+      "note": "Opened 2026-12-02 by plain curl, and read again 2026-12-04. The maintainer, 2026-12-04, first asked for the grounds, the rigging, the pool and the wellness center to be described, then the same day for the link with a very short description instead, so the page's list is not copied. Pin Check LLC's contact on the page is a person's phone and email, so it is not copied here; the page holds it."
     },
     {
       "label": "Lodging",
       "url": "https://www.skydiveaz.com/lodging/",
-      "about": "team rooms, the bunkhouse and RV hookups at the drop zone; prices and booking on the page",
+      "about": "rooms and RV hookups, on Skydive Arizona's page",
       "source": "this page's maintainer",
       "date": "2026-12-04",
       "note": "Opened 2026-12-04 by plain curl: \"Lodging at Skydive Arizona\". Prices are not copied: they are the drop zone's and change without notice."
+    },
+    {
+      "label": "Local business partners",
+      "url": "https://www.skydiveaz.com/business-partners/",
+      "about": "hotels, food and gear makers Skydive Arizona lists as its partners, on its page",
+      "source": "this page's maintainer",
+      "date": "2026-12-04",
+      "note": "Opened 2026-12-04 by plain curl: \"Local Business Partners\", listing among others two Casa Grande hotels, a restaurant, a bank and gear makers. No partner is named here: the list and any deals on it are the drop zone's and change without notice, and naming some would read as this page's recommendation."
     },
     {
       "label": "Swoop pond requirements card",
