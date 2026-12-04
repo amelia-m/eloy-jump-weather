@@ -53,6 +53,10 @@ env:
 
 jobs:
   keep:
+    # In this repository the job waits for the DZ_CONFIG variable: with it
+    # unset the scripts would collect LSPC's data here (the maintainer,
+    # 2026-12-04: this repository collects for Skydive Arizona's area).
+    if: vars.DZ_CONFIG != ''
     runs-on: ubuntu-latest
     # The loop's 340 minutes, plus setup; GitHub's ceiling is 360.
     timeout-minutes: 355
