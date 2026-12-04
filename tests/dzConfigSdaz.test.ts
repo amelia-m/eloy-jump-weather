@@ -446,7 +446,7 @@ describe('the edge cases the contract says a config must carry, as Skydive Arizo
     expect(Object.keys(said)).toHaveLength(15);
     expect(Object.entries(said).filter(([, has]) => !has)).toEqual([]);
     const unopened = sdazJson.links.filter((l) => (l.note ?? '').startsWith('Not opened')).map((l) => l.label);
-    expect(unopened).toEqual(['Load calls']);
+    expect(unopened).toEqual(['Live Manifest']);
   });
 
   it('has no dated fact, relay, page counter, research page, canopy list or comparison', () => {

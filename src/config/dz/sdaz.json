@@ -357,12 +357,12 @@
       "note": "Opened 2026-12-02 by plain curl: answered 200 as the gear store's page."
     },
     {
-      "label": "Load calls",
+      "label": "Live Manifest",
       "url": "https://arizona.reservations.dizio.app/loadcall",
-      "about": "the live manifest",
+      "about": "Skydive Arizona's own load board page, under the name its menu gives it",
       "source": "this page's maintainer",
       "date": "2026-11-30",
-      "note": "Not opened in any pass to 2026-12-02: the host was not on the network list those sessions worked under. Listed for what the maintainer says it is."
+      "note": "Not opened in any pass to 2026-12-02: the host was not on the network list those sessions worked under. Listed for what the maintainer says it is. The name is Skydive Arizona's: its home page menu links this address as \"Live Manifest\" (read 2026-12-04); renamed from \"Load calls\" at the maintainer's word the same day."
     },
     {
       "label": "AXIS tools",

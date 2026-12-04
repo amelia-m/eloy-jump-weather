@@ -137,7 +137,7 @@ describe('the links and the addresses', () => {
     const about = await appAt('#about', '/');
     const card = cardOf(about, 'At the DZ');
     expect(card).toContain('href="https://arizona.reservations.dizio.app/loadcall"');
-    expect(textOf(card)).toContain('Load calls');
+    expect(textOf(card)).toContain('Live Manifest');
     expect(about).not.toContain('skydivelspc');
     expect(about).not.toContain('burble');
   });
