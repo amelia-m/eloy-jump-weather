@@ -14,3 +14,6 @@ sample.log
 
 # Worktrees that agents run in from this checkout
 .claude/worktrees/
+
+# Intermediates and throwaway scripts (the maintainer's global rule)
+_scratch/
