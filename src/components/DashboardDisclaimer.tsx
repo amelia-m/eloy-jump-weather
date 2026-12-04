@@ -23,6 +23,7 @@ import { SIM_LAST_READ } from '../config/readingLog';
 import { safeLocalGet, safeLocalSet } from '../api/safeStorage';
 import { disclaimerAck, disclaimerIsShort } from '../domain/disclaimerSeen';
 import { SimTerm } from './common/SimTerm';
+import { BuildNotices } from './PreviewNotice';
 
 const SEEN_KEY = 'lspc:disclaimerSeen';
 
@@ -54,6 +55,7 @@ export function DisclaimerFull({
   return (
     <div className="disclaimer">
       <PageStatement />
+      <BuildNotices />
       <p>
         <strong>
           In development: not endorsed or approved by USPA, {NAMES}, or any instructor or S&amp;TA.
@@ -109,6 +111,7 @@ export function DisclaimerLine({
   return (
     <div className="disclaimer disclaimer-short">
       <PageStatement />
+      <BuildNotices />
       <p>
         <strong>In development: not endorsed by USPA or {NAMES}.</strong> It does not decide whether it is safe
         to jump. {stationSentence()}.{' '}

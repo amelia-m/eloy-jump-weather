@@ -29,12 +29,10 @@ describe('the page built for Skydive Arizona’s config', () => {
     }
   });
 
-  it('heads every page, dashboard and pages behind it, with the temporary beta notice', async () => {
-    for (const hash of ['', '#pilots', '#about']) {
-      expect(await appAt(hash)).toContain(
-        '<p class="beta-notice">In beta: this page is new and still being built and checked. Expect changes, and gaps.</p>',
-      );
-    }
+  it('carries the temporary beta notice in the banner on the dashboard, and heads the pages behind it', async () => {
+    const beta = 'In beta: this page is new and still being built and checked. Expect changes, and gaps.';
+    for (const hash of ['', '#pilots']) expect(await appAt(hash)).toContain(`<p class="build-notice-beta">${beta}</p>`);
+    expect(await appAt('#about')).toContain(`<p class="beta-notice">${beta}</p>`);
   });
 
   it('lists none of LSPC’s research pages or its talk, in the footer or on About', async () => {

@@ -317,9 +317,10 @@ export default function App(): JSX.Element {
   // Every hook above runs in both views, so switching routes cannot change hook
   // order. The weather polling keeps running behind the citations page, which is
   // what you want when someone ducks in to check a reference and comes back.
-  // Each page is headed by the preview line where the build is a preview
-  // (`PreviewNotice`, which draws nothing on LSPC's build): every return
-  // below carries it, so no page of such a build is without it.
+  // Each page behind the dashboard is headed by the preview line where the
+  // build is a preview (`PreviewNotice`, which draws nothing on LSPC's
+  // build); the dashboard, in both layouts, carries it in its banner instead
+  // (`BuildNotices`, in DashboardDisclaimer), so no page is without it.
   const page = pageBehind(route);
   if (page) {
     return (
@@ -501,7 +502,6 @@ export default function App(): JSX.Element {
   if (isBetaPath(window.location.pathname)) {
     return (
       <>
-      <PreviewNotice pageClass="app has-section-bar" />
       <TrialLayout
         page={trialPageOf(hash)}
         header={header}
@@ -517,7 +517,6 @@ export default function App(): JSX.Element {
 
   return (
     <>
-    <PreviewNotice pageClass={showBar ? 'app has-section-bar' : 'app'} />
     <div className={showBar ? 'app has-section-bar' : 'app'}>
       {header}
 

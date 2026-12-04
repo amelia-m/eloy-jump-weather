@@ -28,21 +28,39 @@ const NAME = 'Fourth Field Skydiving';
 const idle: SourceStatus = { ok: true, fetchedAt: null, stale: false, error: null, pending: false };
 
 describe('every page of a preview build', () => {
-  it.each(ADDRESSES)('$name renders, prints no value that is not there, and is headed by the preview line', async ({ hash, pathname }) => {
+  it.each(ADDRESSES)('$name renders, prints no value that is not there, and carries the preview line before any weather', async ({ hash, pathname }) => {
     const html = await appAt(hash, pathname);
     expect(html).toMatch(/<h1>[^<]+<\/h1>/);
     expect(html).not.toMatch(/undefined|NaN|\[object Object\]/);
-    // The line, once, before anything else on the page: the heading, the
-    // banner and every card come after it.
-    const line = `<p class="disclaimer" style="border-left-color:var(--border);margin-bottom:0">${previewLine(NAME)}</p>`;
+    const text = previewLine(NAME);
+    expect(html.split(text)).toHaveLength(2);
+    if (html.includes('class="build-notices"')) {
+      // The dashboard, in both layouts: in the banner, under the statement
+      // (the maintainer, 2026-12-04), before the flags and every card.
+      const line = `<div class="build-notices" data-dz-preview=""><p>${text}</p></div>`;
+      expect(html.split(line)).toHaveLength(2);
+      const at = html.indexOf(line);
+      expect(at).toBeGreaterThan(html.indexOf('class="disclaimer'));
+      for (const later of ['<section', 'class="flag-bar']) {
+        if (html.includes(later)) expect(at).toBeLessThan(html.indexOf(later));
+      }
+      expect(html.slice(html.indexOf('class="disclaimer'), at)).not.toContain('<details');
+      return;
+    }
+    // A page behind the dashboard: the line, once, before anything else.
+    const line = `<p class="disclaimer" style="border-left-color:var(--border);margin-bottom:0">${text}</p>`;
     expect(html.split(line)).toHaveLength(2);
     expect(html.indexOf(line)).toBeLessThan(html.indexOf('<h1>'));
     expect(html.indexOf(line)).toBeLessThan(html.indexOf('class="app-head"'));
-    expect(html.startsWith('<div class="app')).toBe(true);
     expect(html.slice(0, html.indexOf(line))).toMatch(/^<div class="app( has-section-bar)?" style="padding-bottom:0" data-dz-preview="">$/);
-    // In view: not inside a fold of any kind.
-    const before = html.slice(0, html.indexOf(line));
-    expect(before).not.toContain('<details');
+  });
+
+  it('carries the line in the banner on every dashboard page, and heads the pages behind it', async () => {
+    const inBanner = async (hash: string, path: string) => (await appAt(hash, path)).includes('class="build-notices"');
+    for (const [hash, path] of [['', '/'], ['#pilots', '/'], ['#canopy', '/'], ['', '/beta/'], ['#more', '/beta/']]) {
+      expect(await inBanner(hash, path), `${path}${hash}`).toBe(true);
+    }
+    for (const hash of ['#about', '#citations', '#share']) expect(await inBanner(hash, '/'), hash).toBe(false);
   });
 
   it('names the drop zone the build is for and says parts of the page still describe LSPC', () => {
@@ -51,10 +69,7 @@ describe('every page of a preview build', () => {
     );
   });
 
-  it('stands clear of the section bar’s rail on a page that has the bar, as the page itself does', async () => {
-    expect(await appAt('', '/')).toMatch(/^<div class="app has-section-bar" style="padding-bottom:0" data-dz-preview="">/);
-    expect(await appAt('', '/beta/')).toMatch(/^<div class="app has-section-bar" style="padding-bottom:0" data-dz-preview="">/);
-    expect(await appAt('#canopy', '/')).toMatch(/^<div class="app" style="padding-bottom:0" data-dz-preview="">/);
+  it('heads a page behind the dashboard at the page’s own width', async () => {
     expect(await appAt('#about', '/')).toMatch(/^<div class="app" style="padding-bottom:0" data-dz-preview="">/);
   });
 

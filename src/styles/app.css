@@ -195,11 +195,16 @@ a {
    under the title on a phone. Without it the column sat at the left of its
    own line, as wide as its widest row, so choosing LSPC waiver (whose tier
    row is the widest) threw every toggle from the left to the right. */
+/* One row, the profile and the unit side by side (the maintainer,
+   2026-12-04, choosing the mock-up: "both I think"); they wrap onto two
+   only where a row cannot hold them. */
 .toggles {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  flex-wrap: wrap;
   gap: 6px;
-  align-items: flex-end;
+  align-items: center;
+  justify-content: flex-end;
   margin-left: auto;
 }
 .class-toggle button {
@@ -2804,6 +2809,14 @@ a.sim-term {
 
 /* The config's temporary beta notice (PreviewNotice, `page.beta`): a slim
    strip in the link colour, which no flag uses, above the preview line. */
+/* The beta and preview notices inside the banner: its type, no box. */
+.build-notices p {
+  margin: 6px 0;
+}
+.build-notice-beta {
+  font-weight: 700;
+  color: var(--text);
+}
 .beta-notice {
   margin: 0 0 0.5rem;
   padding: 0.4rem 0.8rem;

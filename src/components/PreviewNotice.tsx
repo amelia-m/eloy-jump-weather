@@ -49,3 +49,27 @@ export function PreviewNotice({
     </div>
   );
 }
+
+/**
+ * The same two notices inside the dashboard's banner (`DashboardDisclaimer`,
+ * in full and as its line), in the banner's own type, under the statement
+ * (the maintainer, 2026-12-04, choosing the mock-up that folds them in:
+ * "both I think"). Two boxes of their own above the heading pushed the flags
+ * 180 px down a phone. On the pages behind the dashboard, which have no
+ * banner, `PreviewNotice` still heads the page.
+ */
+export function BuildNotices({
+  previewFor = DZ_PREVIEW ? DZ.site.name : null,
+  beta = DZ.page?.beta ?? null,
+}: {
+  previewFor?: string | null;
+  beta?: string | null;
+}): JSX.Element | null {
+  if (previewFor === null && !beta) return null;
+  return (
+    <div className="build-notices" data-dz-preview="">
+      {beta && <p className="build-notice-beta">{beta}</p>}
+      {previewFor !== null && <p>{previewLine(previewFor)}</p>}
+    </div>
+  );
+}
