@@ -330,10 +330,10 @@ describe('what a jumper needs to know sits where a page can print it', () => {
     expect(onPage.jumping?.source).toContain('Aircraft Policies');
   });
 
-  it('says the waiver link was not opened', () => {
+  it('says the waiver link is the drop zone’s own, as opened on 2026-12-04', () => {
     const waiver = onPage.links!.find((l) => l.label === 'Online waiver');
-    expect(waiver?.caveat).toContain('Not opened');
-    expect(waiver?.caveat).toContain('the drop zone\'s waiver or to the gear store\'s');
+    expect(waiver?.caveat).toBeUndefined();
+    expect(waiver?.about).toBe('Skydive Arizona’s jumper waiver, to fill in and sign online');
   });
 
   it('says what one feed has served for the reporting station, and over how long its interval was measured', () => {
@@ -446,7 +446,7 @@ describe('the edge cases the contract says a config must carry, as Skydive Arizo
     expect(Object.keys(said)).toHaveLength(10);
     expect(Object.entries(said).filter(([, has]) => !has)).toEqual([]);
     const unopened = sdazJson.links.filter((l) => (l.note ?? '').startsWith('Not opened')).map((l) => l.label);
-    expect(unopened).toEqual(['Load calls', 'Online waiver', 'AXIS Flight School', 'AXIS Pathfinder badge criteria']);
+    expect(unopened).toEqual(['Load calls']);
   });
 
   it('has no dated fact, relay, page counter, research page, canopy list or comparison', () => {

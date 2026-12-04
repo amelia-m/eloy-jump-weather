@@ -298,8 +298,8 @@
       "url": "https://app.cleverwaiver.com/render/templateByRefId/609001cb6af1a8f33f130036",
       "source": "this page's maintainer",
       "date": "2026-11-30",
-      "caveat": "Not opened when this list was made, so whether it leads to the drop zone's waiver or to the gear store's is not known here.",
-      "note": "Not opened in any pass to 2026-12-02. No card prints a link's caveat yet (src/config/dzLinks.ts passes on the label, the address and the description), so until one does this link is shown without it."
+      "about": "Skydive Arizona’s jumper waiver, to fill in and sign online",
+      "note": "Opened 2026-12-04 in a browser: a \"Contract and Assumption of Risk Agreement\" for jumpers (name, USPA number, jumps, gear and repack dates, emergency contacts), naming \"Para Drop Corp., dba Skydive Arizona\" as the party. The drop zone's own waiver, not the gear store's."
     },
     {
       "label": "Upcoming events",
@@ -313,7 +313,7 @@
       "url": "https://www.axisflightschool.com/",
       "source": "this page's maintainer",
       "date": "2026-11-30",
-      "note": "Not opened in any pass to 2026-12-02: the host was not on the network list those sessions worked under."
+      "note": "Opened 2026-12-04 by plain curl: AXIS Flight School's own site (\"Sport & Military Skydiving Training\"), a training business at 4900 North Taylor Street, Eloy, the drop zone's address: canopy piloting, freefall and tunnel courses, and events. A business of its own, not Skydive Arizona."
     },
     {
       "label": "AXIS Pathfinder badge criteria",
@@ -321,7 +321,7 @@
       "about": "a PDF on AXIS Flight School’s site",
       "source": "this page's maintainer",
       "date": "2026-11-30",
-      "note": "Not opened in any pass to 2026-12-02: the host was not on the network list those sessions worked under. A link to the file where AXIS keeps it. Its cover, as the maintainer sent it, reserves all rights, so nothing from it is quoted or hosted."
+      "note": "Opened 2026-12-04 by plain curl: a PDF, \"The AXIS Pathfinder Badges: Earning Criteria & Skill Details\". A link to the file where AXIS keeps it. Its cover, as the maintainer sent it, reserves all rights, so nothing from it is quoted or hosted."
     }
   ]
 }
