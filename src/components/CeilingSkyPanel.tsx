@@ -168,21 +168,42 @@ export function CeilingSkyPanel({
           NWS ceiling forecast ends {fmtWeekday(ceilingEnds)} {fmtShortHour(ceilingEnds)}; its sky row runs on.
         </p>
       )}
-      {/* The tables' key, folded since 2026-11-25 (ReadingKey): the longest
-          block on the page, 182 words. */}
+      {/* The tables' key, folded since 2026-11-25 (ReadingKey). One item per
+          thing to read, since 2026-12-05: as one paragraph of 182 words it
+          read as a wall on a phone (the maintainer, of a screenshot: "break
+          up this text to make it more readable"). The words are the
+          paragraph's, split, not new claims. */}
       <ReadingKey>
-        <p className="muted small">
-          Each day across, every 3 h, in the drop zone&rsquo;s time; the dark columns are night there, sunset to
-          sunrise, the same times the night flag uses, a three-hour slot going by its greater part. Sky cover
-          % as a bar and a figure: the NWS forecast&rsquo;s{showOm && ', Open-Meteo\u2019s cloud cover (OM) as a figure beside it,'} and
-          the NBM&rsquo;s. Heights in thousands of ft AGL; &ldquo;no&rdquo; = no broken/overcast layer (ceiling)
-          or no layer at all (base); a blank cell is a slot that forecast does not cover or gives no figure for, and a
-          row is left out of a day it has no figure in. The band is the heights, ground to 12,000 ft: the NBM&rsquo;s
-          lowest base a short bar at its height, its ceiling as cloud above it, the NWS ceiling a line across the
-          column while that forecast runs; a mark on the top edge is a height at or above 12,000 ft, the row has the
-          figure. &ldquo;hourly&rdquo; opens the day&rsquo;s NWS hours, scrolling sideways; today is its hours alone
-          when two slots or fewer remain.
-        </p>
+        <ul className="muted small csd-key">
+          <li>
+            <strong>Columns:</strong> each day across, every 3 hours, in the drop zone&rsquo;s time.
+          </li>
+          <li>
+            <strong>Dark columns:</strong> night there, sunset to sunrise, the same times the night flag uses. A
+            slot counts as night when most of it is.
+          </li>
+          <li>
+            <strong>Sky %:</strong> sky cover as a bar and a figure, from the NWS forecast
+            {showOm && <>; OM is Open-Meteo&rsquo;s cloud cover, a figure beside it</>}; and the NBM&rsquo;s.
+          </li>
+          <li>
+            <strong>Heights:</strong> thousands of ft AGL. &ldquo;no&rdquo; means no broken or overcast layer
+            (ceiling row) or no layer at all (base row).
+          </li>
+          <li>
+            <strong>Blank cell:</strong> that forecast does not cover the slot or gives no figure for it. A row with no
+            figure on a day is left out of that day.
+          </li>
+          <li>
+            <strong>The band:</strong> the heights, ground to 12,000 ft. The NBM&rsquo;s lowest base is a short bar at
+            its height, its ceiling cloud above it; the NWS ceiling is a line across the column while that forecast
+            runs. A mark on the top edge is a height at or above 12,000 ft; the row has the figure.
+          </li>
+          <li>
+            <strong>&ldquo;hourly&rdquo;:</strong> opens the day&rsquo;s NWS hours, scrolling sideways. Today shows
+            its hours alone when two slots or fewer remain.
+          </li>
+        </ul>
       </ReadingKey>
       {(showBase || nbsShown) && (nbm || nbs) && (
         <p className="muted small">
