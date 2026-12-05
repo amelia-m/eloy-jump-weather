@@ -239,6 +239,7 @@ What the dispatching session chose and the maintainer has not yet carries a `not
 | `links[].label` | string | yes | 5 | The link’s own words. |
 | `links[].url` | URL (https) | yes | 5 | The address. |
 | `links[].about` | string | no | 5 | What it is, where the label does not say. |
+| `links[].show` | "dashboard" | no | 5 | Where else the link is shown: "dashboard" puts it under the dashboard’s header too, on every tab, for a page a jumper opens in a hurry (a load board). Left out, it is on the About page only. |
 | `nearby` | list of objects | no | 5 | The "Near the DZ" list: places in town a visiting jumper looks for (a grocery store, a pharmacy), each with the point the page measures its straight-line distance from the drop zone to. Links and a distance only, nothing copied from the pages. |
 | `nearby[].label` | string | yes | 5 | Its name, as its own page or listing gives it. |
 | `nearby[].url` | URL (https) | yes | 5 | The address of its own page, or of the listing that names it. |

@@ -1,4 +1,4 @@
-import { DZ_LINKS, DZ_NEARBY, type DzLink, type NearbyPlace } from '../config/dzLinks';
+import { DZ_DASHBOARD_LINKS, DZ_LINKS, DZ_NEARBY, type DzLink, type NearbyPlace } from '../config/dzLinks';
 import { Panel } from './common/Panel';
 
 /**
@@ -73,5 +73,28 @@ export function NearbyPlaces({ places = DZ_NEARBY }: { places?: readonly NearbyP
         Each directions link opens Google Maps to the place&rsquo;s point, from wherever you are. Hours and what each place offers are on its own page; check before you drive.
       </p>
     </Panel>
+  );
+}
+
+/**
+ * The drop zone's links a jumper opens in a hurry, under the dashboard's
+ * header on every tab (the maintainer, 2026-12-05: "manifest should be
+ * readily available on main page"). Only those the config marks
+ * `show: "dashboard"`; every link is still listed on About. The drop
+ * zone's own page, opened in a new tab: nothing of it is copied here, so a
+ * link is all it says.
+ */
+export function DzDashboardLinks({ links = DZ_DASHBOARD_LINKS }: { links?: readonly DzLink[] }): JSX.Element | null {
+  if (links.length === 0) return null;
+  return (
+    <p className="dz-quick-links">
+      {links.map((link) => (
+        <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer" className="dz-quick-link">
+          {link.label}
+          <span aria-hidden="true"> ↗</span>
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      ))}
+    </p>
   );
 }

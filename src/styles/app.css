@@ -198,6 +198,30 @@ a {
     font-size: 0.8rem;
   }
 }
+/* The drop zone's links a jumper opens in a hurry (`DzDashboardLinks`,
+   the config's `show: "dashboard"`): under the subtitle, a tap target and
+   not a flag, so in the accent's outline and no warning colour. */
+.dz-quick-links {
+  margin: 6px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dz-quick-link {
+  display: inline-block;
+  padding: 4px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--accent);
+}
+.dz-quick-link:hover,
+.dz-quick-link:focus-visible {
+  text-decoration: underline;
+}
+
 .app-sub {
   margin: 4px 0 0;
   color: var(--muted);

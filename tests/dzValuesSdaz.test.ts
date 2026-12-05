@@ -132,14 +132,27 @@ describe('the links and the addresses', () => {
     const sdaz = (await import('../src/config/dz/sdaz.json')).default;
     expect(DZ_LINKS.map((l) => l.url)).toEqual(sdaz.links.map((l) => l.url));
     expect(DZ_LINKS[0]).toMatchObject({ label: 'Facilities', url: 'https://www.skydiveaz.com/facilities/' });
-    // The config's `source`, `date` and `note` stay in the file.
-    expect(DZ_LINKS.every((l) => Object.keys(l).every((k) => ['label', 'url', 'about'].includes(k)))).toBe(true);
+    // The config's `source`, `date` and `note` stay in the file; `show` becomes `onDashboard`.
+    expect(DZ_LINKS.every((l) => Object.keys(l).every((k) => ['label', 'url', 'about', 'onDashboard'].includes(k)))).toBe(true);
     const about = await appAt('#about', '/');
     const card = cardOf(about, 'At the DZ');
     expect(card).toContain('href="https://arizona.reservations.dizio.app/loadcall"');
     expect(textOf(card)).toContain('Live Manifest');
     expect(about).not.toContain('skydivelspc');
     expect(about).not.toContain('burble');
+  });
+
+  it('puts Live Manifest under the dashboard’s header on every tab, and leaves the other links on About', async () => {
+    // The maintainer, 2026-12-05: "manifest should be readily available on
+    // main page", the waiver and the rest on the other page.
+    for (const hash of ['', '#pilots', '#canopy']) {
+      const head = (await appAt(hash, '/')).split('</header>')[0];
+      expect(head, hash || 'jumpers').toContain('href="https://arizona.reservations.dizio.app/loadcall" target="_blank" rel="noopener noreferrer" class="dz-quick-link">Live Manifest');
+      expect(head.match(/class="dz-quick-link"/g)).toHaveLength(1);
+    }
+    const dashboard = await appAt('', '/');
+    expect(dashboard).not.toContain('Online waiver');
+    expect(cardOf(await appAt('#about', '/'), 'At the DZ')).toContain('Online waiver');
   });
 
   it('has its own address, so the footer offers the Share page and it draws this site’s code, never LSPC’s', async () => {

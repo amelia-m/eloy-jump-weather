@@ -84,6 +84,7 @@ import { openMeteoUsage } from './api/openMeteoUsage';
 // access goes through these guards so a storage failure degrades to
 // in-memory state instead of a white screen on mount.
 import { safeLocalGet, safeLocalSet } from './api/safeStorage';
+import { DzDashboardLinks } from './components/DzLinks';
 
 
 const PROFILE_KEY = 'lspc:windProfile';
@@ -432,6 +433,7 @@ export default function App(): JSX.Element {
             {SITE.dz.icao !== undefined && ` (${SITE.dz.icao})`}
             {SITE.dz.town !== undefined && ` · ${SITE.dz.town}`} · obs from {SITE.metarStation.id}
           </p>
+          <DzDashboardLinks />
         </div>
         {/* The kt/mph switch sits on each card that shows a wind speed AND
             here, because one card cannot host its own copy: "Conditions to

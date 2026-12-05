@@ -941,6 +941,12 @@ const links = list(
     label: text('The link’s own words.'),
     url: link('The address.'),
     about: optional(text('What it is, where the label does not say.')),
+    show: optional(
+      oneOf(
+        ['dashboard'] as const,
+        'Where else the link is shown: "dashboard" puts it under the dashboard’s header too, on every tab, for a page a jumper opens in a hurry (a load board). Left out, it is on the About page only.',
+      ),
+    ),
   }),
   'The "At the DZ" list (scope row 5): links only, each once, nothing copied from the pages.',
   { unique: (l) => l.url, uniqueField: 'url' },

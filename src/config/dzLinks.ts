@@ -28,15 +28,27 @@ export interface DzLink {
   url: string;
   /** What it is, where the label does not say. */
   about?: string;
+  /** Shown under the dashboard's header too (`show: "dashboard"`). */
+  onDashboard?: true;
 }
 
-/** A config's links as the card draws them: the three fields above and
+/** A config's links as the card draws them: the fields above and
  *  nothing else, so the file's provenance fields never reach the page. */
 export function dzLinksFrom(config: DzConfig): readonly DzLink[] {
-  return (config.links ?? []).map(({ label, url, about }) => ({ label, url, ...(about !== undefined ? { about } : {}) }));
+  return (config.links ?? []).map(({ label, url, about, show }) => ({
+    label,
+    url,
+    ...(about !== undefined ? { about } : {}),
+    ...(show === 'dashboard' ? { onDashboard: true as const } : {}),
+  }));
 }
 
 export const DZ_LINKS: readonly DzLink[] = dzLinksFrom(DZ);
+
+/** The links the config asks to have under the dashboard's header as well
+ *  (the maintainer, 2026-12-05, for Eloy: "manifest should be readily
+ *  available on main page", the rest staying on About). */
+export const DZ_DASHBOARD_LINKS: readonly DzLink[] = DZ_LINKS.filter((l) => l.onDashboard);
 
 /** A place in town, drawn as "Near the DZ": the link, what it is, and how
  *  far it lies from the drop zone's reference point in a straight line,

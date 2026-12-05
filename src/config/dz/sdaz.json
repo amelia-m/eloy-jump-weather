@@ -404,6 +404,7 @@
       "label": "Live Manifest",
       "url": "https://arizona.reservations.dizio.app/loadcall",
       "about": "Skydive Arizona's own load board page, under the name its menu gives it",
+      "show": "dashboard",
       "source": "this page's maintainer",
       "date": "2026-11-30",
       "note": "Opened 2026-12-04 by the maintainer in her browser (her screenshot): Dizio's page at this address, reading \"No Loads Available\" when no load was called. Earlier passes could not open it (to 2026-12-02 the host was not on their network list; on 2026-12-04 the session's browser met a Cloudflare check). The name is Skydive Arizona's: its home page menu links this address as \"Live Manifest\" (read 2026-12-04); renamed from \"Load calls\" at the maintainer's word the same day."
