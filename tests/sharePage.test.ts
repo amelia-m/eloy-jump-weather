@@ -12,8 +12,7 @@ import { SharePage } from '../src/components/SharePage';
 import { WindErrorsPage } from '../src/components/WindErrorsPage';
 import { WindsMethodPage } from '../src/components/WindsMethodPage';
 import { SHARE_PAGE } from '../src/components/sitePages';
-import { QR_QUIET_ZONE_MODULES, SHARE_QR_LEVEL, SHARE_QR_REF, SHARE_QR_URL } from '../src/config/share';
-import { SHARE_QR_ROWS } from '../src/config/shareQrRows';
+import { QR_QUIET_ZONE_MODULES, SHARE_QR_LEVEL, SHARE_QR_REF, SHARE_QR_URL, SHARE_QR_ROWS } from '../src/config/share';
 import { SITE_URL } from '../src/config/site';
 import { qrRows } from '../scripts/qrRows';
 import { paintQrPath, withQuietZone } from './support/qrPaint';
@@ -35,7 +34,7 @@ describe('the committed QR code', () => {
   itLspc('is the code the script makes for the address, so neither changes without the other', () => {
     expect(
       SHARE_QR_ROWS,
-      'src/config/shareQrRows.ts is not the code for SHARE_QR_URL: run `npx tsx scripts/shareQr.ts` and commit it',
+      'lspc.json’s page.qrRows are not the code for SHARE_QR_URL: run `npx tsx scripts/shareQr.ts` and commit it',
     ).toEqual(qrRows(SHARE_QR_URL!, SHARE_QR_LEVEL));
   });
 
@@ -56,7 +55,7 @@ describe('the committed QR code', () => {
 describe('the Share page', () => {
   itLspc('draws the committed code, black on white, inside a four-module quiet zone', () => {
     const html = share();
-    const side = SHARE_QR_ROWS.length + 2 * QR_QUIET_ZONE_MODULES;
+    const side = (SHARE_QR_ROWS?.length ?? 0) + 2 * QR_QUIET_ZONE_MODULES;
     expect(QR_QUIET_ZONE_MODULES).toBe(4);
     expect(html).toContain(`viewBox="0 0 ${side} ${side}"`);
     // The white ground covers the whole drawing and comes before the
@@ -64,7 +63,7 @@ describe('the Share page', () => {
     const svg = /<svg class="share-qr"[^>]*>(.*?)<\/svg>/.exec(html)?.[1] ?? '';
     const d = /^<rect width="(\d+)" height="(\d+)" fill="#fff"><\/rect><path d="([^"]*)" fill="#000"><\/path>$/.exec(svg);
     expect(d?.slice(1, 3)).toEqual([String(side), String(side)]);
-    expect(paintQrPath(d?.[3] ?? '', side)).toEqual(withQuietZone(SHARE_QR_ROWS, 4));
+    expect(paintQrPath(d?.[3] ?? '', side)).toEqual(withQuietZone(SHARE_QR_ROWS ?? [], 4));
   });
 
   itLspc('says in words what the picture is and where it leads', () => {

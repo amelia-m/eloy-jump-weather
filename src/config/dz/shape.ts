@@ -971,6 +971,12 @@ const page = object('Its words (scope row 6).', {
   beta: optional(text('A temporary notice above everything on every page, while the instance is new ("In beta: ..."). Left out, none.')),
   statement: optional(text('A statement at the head of every page, in bold and in view in both forms of the banner: for another drop zone, that the page is not its own. Left out, none.')),
   url: optional(link('The deployed page’s address: what the Share page prints and encodes, and the one host page views are counted on. Left out until the instance is deployed.')),
+  qrRows: optional(
+    list(
+      text('One row of modules, left to right: 1 dark, 0 light.'),
+      'The Share page’s QR code for `url` plus `?ref=qr`, row by row, as scripts/shareQr.ts writes it: never by hand. Kept here so a build carries its own code and no other drop zone’s; the build stops when the rows are not the code of its address. Left out, the Share page prints the address and draws no code.',
+    ),
+  ),
   repoUrl: optional(link('Where the instance’s source lives: where the citations page sends a reviewer’s answers.')),
   storagePrefix: optional(text('The prefix of the page’s keys in browser storage, so two instances under one address do not share settings.')),
 });

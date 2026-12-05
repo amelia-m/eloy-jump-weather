@@ -142,11 +142,24 @@ describe('the links and the addresses', () => {
     expect(about).not.toContain('burble');
   });
 
-  it('has no address of its own yet, so the Share page says so and never draws LSPC’s code', async () => {
+  it('has its own address, so the footer offers the Share page and it draws this site’s code, never LSPC’s', async () => {
+    // Before 2026-12-05 the config gave no address, and the footer had no
+    // Share link (the maintainer, that day: "There's no share this site
+    // button at the bottom of the page").
+    const { SITE_URL } = await import('../src/config/site');
+    expect(SITE_URL).toBe('https://amelia-m.github.io/eloy-jump-weather/');
+    const dashboard = await appAt('', '/');
+    expect(dashboard).toContain('href="#share">Share this site</a>');
     const html = await appAt('#share', '/');
-    expect(textOf(html)).toContain('This site’s address is not set, so there is no code or link to share.');
-    expect(html).not.toContain('share-qr');
-    expect(html).not.toContain('amelia-m');
+    expect(html).toContain('share-qr');
+    expect(html).toContain('href="https://amelia-m.github.io/eloy-jump-weather/"');
+    expect(html).not.toContain('lspc-weather');
+    // It counts nothing, so it says nothing of a count.
+    expect(textOf(html)).not.toContain('count how many visits');
+    const { SHARE_QR_ROWS } = await import('../src/config/share');
+    const { qrRows } = await import('../scripts/qrRows');
+    expect(SHARE_QR_ROWS).toEqual(qrRows('https://amelia-m.github.io/eloy-jump-weather/?ref=qr', 'M'));
+    // No count address in this config, so no view is counted.
     const { PAGE_COUNT_HOST } = await import('../src/config/pageCount');
     expect(PAGE_COUNT_HOST).toBeNull();
   });

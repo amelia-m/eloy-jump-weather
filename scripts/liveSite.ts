@@ -42,9 +42,9 @@ import { TAF_RELAY_SET } from '../src/config/tafRelay';
 import { collectOverflowing, measureHourNavs } from './liveSiteDom';
 import { ALLOWED_ORIGINS as RELAY_ORIGINS } from '../relay/src/station';
 import { RESEARCH_PAGES, SITE, SITE_URL } from '../src/config/site';
-import { SHARE_QR_ROWS } from '../src/config/shareQrRows';
 import { qrDarkRuns } from '../src/domain/qrPath';
 import { DISCLAIMER_ACK_LABEL } from '../src/domain/disclaimerSeen';
+import { SHARE_QR_ROWS } from '../src/config/share';
 
 // `||`, not `??`: the workflow sets both from a matrix expression that is
 // the empty string on the live leg.
@@ -339,7 +339,7 @@ async function observe(
     // hold), square, at a size a phone can scan, inside the page; and the
     // address under it is the deployed site's even on a build served
     // somewhere else, as the fixture leg's is.
-    const runs = qrDarkRuns(SHARE_QR_ROWS).length;
+    const runs = qrDarkRuns(SHARE_QR_ROWS ?? []).length;
     const s = seen.share;
     o.checks.push({
       name: 'the QR code drew',

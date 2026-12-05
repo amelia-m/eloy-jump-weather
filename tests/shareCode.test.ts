@@ -2,17 +2,20 @@ import { describe, expect, it } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { SharePage } from '../src/components/SharePage';
-import { SHARE_CODE_IS_OURS, SHARE_QR_LEVEL, SHARE_QR_REF, SHARE_QR_URL } from '../src/config/share';
-import { SHARE_QR_ROWS, SHARE_QR_ROWS_FOR } from '../src/config/shareQrRows';
+import { SHARE_CODE_IS_OURS, SHARE_QR_LEVEL, SHARE_QR_REF, SHARE_QR_ROWS, SHARE_QR_URL } from '../src/config/share';
 import { SITE_URL } from '../src/config/site';
 import { sameRows, shareCodeFault, shareQrUrl } from '../src/domain/shareCode';
-import { qrRows, shareQrRowsSource } from '../scripts/qrRows';
+import { qrRows, withQrRows } from '../scripts/qrRows';
+import lspcJson from '../src/config/dz/lspc.json';
+import sdazJson from '../src/config/dz/sdaz.json';
+import blankJson from '../src/config/dz/blank.json';
+import { readFileSync } from 'node:fs';
 
 /* The Share page's code and the address it is for (src/domain/shareCode.ts):
  * the rules that keep one drop zone's QR code off another's page. The
- * committed rows are one file for the repository; on 2026-12-02 a config
- * with an address of its own drew LSPC's code over that address, labelled
- * as opening it. These hold under any config: what LSPC's own page draws
+ * rows are in each config (`page.qrRows`) since 2026-12-05; on 2026-12-02,
+ * when one rows file served every build, a config with an address of its
+ * own drew LSPC's code over that address. These hold under any config: what LSPC's own page draws
  * is tests/sharePage.test.ts. */
 
 describe('the address a code opens', () => {
@@ -30,50 +33,85 @@ describe('the address a code opens', () => {
   });
 });
 
-describe('the committed rows', () => {
-  it('are the code of the address written beside them, whichever config the run is for', () => {
-    expect(
-      sameRows(SHARE_QR_ROWS, qrRows(SHARE_QR_ROWS_FOR, SHARE_QR_LEVEL)),
-      'src/config/shareQrRows.ts does not hold the code for the address it names: run `npx tsx scripts/shareQr.ts` and commit it',
-    ).toBe(true);
-    expect(new URL(SHARE_QR_ROWS_FOR).searchParams.get('ref')).toBe(SHARE_QR_REF);
+const CONFIGS = { lspc: lspcJson, sdaz: sdazJson, blank: blankJson } as Record<string, { page?: { url?: string; qrRows?: string[] } }>;
+
+describe('each config’s rows', () => {
+  it('are the code of that config’s own address, for every config that has rows', () => {
+    const checked: string[] = [];
+    for (const [name, c] of Object.entries(CONFIGS)) {
+      if (c.page?.qrRows === undefined) continue;
+      expect(c.page.url, `${name} has rows and no address`).toBeDefined();
+      expect(
+        sameRows(c.page.qrRows, qrRows(shareQrUrl(c.page.url!, SHARE_QR_REF), SHARE_QR_LEVEL)),
+        `${name}.json's page.qrRows are not the code for its address: run \`DZ_CONFIG=${name} DZ_PREVIEW=1 npx tsx scripts/shareQr.ts\``,
+      ).toBe(true);
+      checked.push(name);
+    }
+    // LSPC's and Skydive Arizona's have addresses and so codes; the blank
+    // sample has neither. Fails if a config's rows go missing unnoticed.
+    expect(checked).toEqual(['lspc', 'sdaz']);
   });
 
-  it('are this build’s own only when that address is the one this build’s code opens', () => {
-    expect(SHARE_CODE_IS_OURS).toBe(SHARE_QR_URL !== undefined && SHARE_QR_URL === SHARE_QR_ROWS_FOR);
-    if (SITE_URL === undefined) expect(SHARE_CODE_IS_OURS).toBe(false);
-  });
-
-  it('are written by the script with the address they are for', () => {
-    const source = shareQrRowsSource(['101', '010', '111'], 'https://x.example/dz/?ref=qr');
-    expect(source).toContain("export const SHARE_QR_ROWS_FOR = 'https://x.example/dz/?ref=qr';");
-    expect(source).toContain("export const SHARE_QR_ROWS: readonly string[] = [\n  '101',\n  '010',\n  '111',\n];");
-    // What it writes for the committed address and rows is the committed file's two values.
-    const again = shareQrRowsSource(SHARE_QR_ROWS, SHARE_QR_ROWS_FOR);
-    expect(again).toContain(`export const SHARE_QR_ROWS_FOR = '${SHARE_QR_ROWS_FOR}';`);
-    expect(again.match(/^ {2}'[01]+',$/gm)).toHaveLength(SHARE_QR_ROWS.length);
+  it('are this build’s own: the chosen config’s, and only where it gives an address', () => {
+    expect(SHARE_CODE_IS_OURS).toBe(SHARE_QR_ROWS !== undefined);
+    if (SITE_URL === undefined) expect(SHARE_QR_ROWS).toBeUndefined();
+    else expect(SHARE_QR_ROWS === undefined || sameRows(SHARE_QR_ROWS, qrRows(SHARE_QR_URL!, SHARE_QR_LEVEL))).toBe(true);
   });
 });
 
-describe('a build whose address the rows were not made for', () => {
+describe('the script’s writer', () => {
+  const lspcText = readFileSync('src/config/dz/lspc.json', 'utf8');
+  const sdazText = readFileSync('src/config/dz/sdaz.json', 'utf8');
+
+  it('writes the committed files as they are: running it again changes nothing', () => {
+    expect(withQrRows(lspcText, lspcJson.page.qrRows)).toBe(lspcText);
+    expect(withQrRows(sdazText, sdazJson.page.qrRows)).toBe(sdazText);
+  });
+
+  it('puts new rows straight after the address, replaces old ones, and touches nothing else', () => {
+    const rows = ['101', '010'];
+    const out = withQrRows(lspcText, rows);
+    const parsed = JSON.parse(out);
+    expect(parsed.page.qrRows).toEqual(rows);
+    expect(Object.keys(parsed.page).indexOf('qrRows')).toBe(Object.keys(parsed.page).indexOf('url') + 1);
+    expect({ ...parsed, page: { ...parsed.page, qrRows: undefined } }).toEqual({ ...lspcJson, page: { ...lspcJson.page, qrRows: undefined } });
+    // LSPC's file spells its dashes as escapes, and keeps them.
+    expect(out.match(/\\u2014/g)?.length).toBe(lspcText.match(/\\u2014/g)?.length);
+  });
+
+  it('adds rows where the address is the block’s last field, with the commas right', () => {
+    const json = '{\n  "page": {\n    "title": "T",\n    "url": "https://x.example/"\n  }\n}\n';
+    const out = withQrRows(json, ['1']);
+    expect(JSON.parse(out).page).toEqual({ title: 'T', url: 'https://x.example/', qrRows: ['1'] });
+    expect(withQrRows(out, ['0'])).toBe(withQrRows(json, ['0']));
+  });
+
+  it('refuses a config with no address to put them after', () => {
+    expect(() => withQrRows('{\n  "page": {\n    "title": "T"\n  }\n}\n', ['1'])).toThrow('no "url"');
+    expect(() => withQrRows('{\n  "site": {}\n}\n', ['1'])).toThrow('no "page" block');
+  });
+});
+
+describe('a build’s code', () => {
   const url = 'https://example.org/h2-weather/?ref=qr';
   const made = qrRows(url, SHARE_QR_LEVEL);
+  const other = qrRows('https://amelia-m.github.io/lspc-weather/?ref=qr', SHARE_QR_LEVEL);
 
-  it('has a fault to stop on, naming both addresses and the remedy', () => {
-    const fault = shareCodeFault({ url, rowsFor: SHARE_QR_ROWS_FOR, rows: SHARE_QR_ROWS, made });
-    expect(fault).toContain(`were made for ${SHARE_QR_ROWS_FOR}`);
-    expect(fault).toContain(`this build’s address is ${url}`);
-    expect(fault).toContain('npx tsx scripts/shareQr.ts');
+  it('is a fault on any build when the rows are another address’s code, naming the address and the remedy', () => {
+    for (const required of [true, false]) {
+      const fault = shareCodeFault({ url, rows: other, made, required });
+      expect(fault).toContain(`is not the code of its address, ${url}`);
+      expect(fault).toContain('npx tsx scripts/shareQr.ts');
+    }
   });
 
-  it('has one too where the label is right and the rows are not: the label is only what a script wrote', () => {
-    const fault = shareCodeFault({ url, rowsFor: url, rows: SHARE_QR_ROWS, made });
-    expect(fault).toContain(`are labelled for ${url} and are not its code`);
+  it('is a fault when missing only where required, that is not on a preview', () => {
+    expect(shareCodeFault({ url, rows: undefined, made, required: true })).toContain('no QR code for it (page.qrRows)');
+    expect(shareCodeFault({ url, rows: undefined, made, required: false })).toBeUndefined();
   });
 
-  it('has none where the rows are the code made again from the address', () => {
-    expect(shareCodeFault({ url, rowsFor: url, rows: made, made })).toBeUndefined();
-    expect(shareCodeFault({ url: SHARE_QR_ROWS_FOR, rowsFor: SHARE_QR_ROWS_FOR, rows: SHARE_QR_ROWS, made: qrRows(SHARE_QR_ROWS_FOR, SHARE_QR_LEVEL) })).toBeUndefined();
+  it('is no fault where the rows are the code made again from the address', () => {
+    expect(shareCodeFault({ url, rows: made, made, required: true })).toBeUndefined();
   });
 
   it('compares codes module for module', () => {

@@ -1,6 +1,6 @@
 /**
  * Drawing a QR code that was made beforehand (scripts/shareQr.ts writes
- * the code's modules into src/config/shareQrRows.ts; the Share page draws
+ * the code's modules into the drop zone's config, `page.qrRows`; the Share page draws
  * them). Nothing here makes a code: encoding an address needs a QR
  * library, and the page ships none, so the code cannot differ between
  * browsers and no reader downloads an encoder to look at one picture.

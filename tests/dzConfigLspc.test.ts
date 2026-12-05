@@ -4,6 +4,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import App from '../src/App';
 import { parseDzConfig, type DzConfig } from '../src/config/dz/shape';
 import lspcJson from '../src/config/dz/lspc.json';
+import { qrRows } from '../scripts/qrRows';
+import { SHARE_QR_LEVEL, SHARE_QR_REF } from '../src/config/share';
+import { shareQrUrl } from '../src/domain/shareCode';
 import {
   METAR_STATION_OFFSET,
   NEARBY_METAR_NETWORK,
@@ -442,6 +445,13 @@ const CHECKS: Check[] = [
     check(cfg) {
       expect(cfg.page?.url).toBe(LSPC_SITE_URL);
       expect(cfg.page?.repoUrl).toBe(LSPC_REPO_URL);
+    },
+  },
+  {
+    row: 6,
+    title: 'the Share page’s QR code: the code of the address, made again here',
+    check(cfg) {
+      expect(cfg.page?.qrRows).toEqual(qrRows(shareQrUrl(LSPC_SITE_URL, SHARE_QR_REF), SHARE_QR_LEVEL));
     },
   },
   {

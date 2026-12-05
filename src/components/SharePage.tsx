@@ -1,6 +1,6 @@
+import { PAGE_COUNT_HOST } from '../config/pageCount';
 import { SITE_URL } from '../config/site';
-import { QR_QUIET_ZONE_MODULES, SHARE_CODE_IS_OURS, SHARE_QR_REF } from '../config/share';
-import { SHARE_QR_ROWS } from '../config/shareQrRows';
+import { QR_QUIET_ZONE_MODULES, SHARE_CODE_IS_OURS, SHARE_QR_REF, SHARE_QR_ROWS } from '../config/share';
 import { qrPathData, qrSide } from '../domain/qrPath';
 import { Panel } from './common/Panel';
 import { PageFoot } from './PageFoot';
@@ -12,7 +12,7 @@ import { PageFoot } from './PageFoot';
  * pop-up, so it has an address of its own to open and is counted like any
  * other page.
  *
- * The code is drawn from rows made beforehand (src/config/shareQrRows.ts,
+ * The code is drawn from rows made beforehand (the config's `page.qrRows`,
  * scripts/shareQr.ts): no QR library ships with the site and no service is
  * asked for a picture. It always opens the deployed site, whatever host
  * this build is served from: a code that led to a preview or to localhost
@@ -20,10 +20,9 @@ import { PageFoot } from './PageFoot';
  *
  * Three cases, so no page draws a code or prints an address that is not
  * its own (`codeIsOurs` is a parameter so a test can draw each): the
- * config gives no address, and the page says so; it gives one the
- * committed rows were not made for, and the page prints the address and
- * says no code has been made for it; or the rows are its own, and the
- * page draws them.
+ * config gives no address, and the page says so; it gives one but no
+ * rows (`page.qrRows`), and the page prints the address and says no code
+ * has been made for it; or it gives both, and the page draws them.
  *
  * The page says nothing about the weather, and so carries no flag, source
  * line or credit.
@@ -73,7 +72,7 @@ export function SharePage({ codeIsOurs = SHARE_CODE_IS_OURS }: { codeIsOurs?: bo
   // An address the committed rows are not the code of: they open the site
   // they were made for, so they are not drawn here. The address is this
   // site's own and is still printed.
-  if (!codeIsOurs) {
+  if (!codeIsOurs || SHARE_QR_ROWS === undefined) {
     return (
       <div className="app">
         <header className="app-head">
@@ -126,10 +125,15 @@ export function SharePage({ codeIsOurs = SHARE_CODE_IS_OURS }: { codeIsOurs?: bo
           <p className="muted small">
             Point a phone&rsquo;s camera at the code to open the dashboard, or type the address under it.
           </p>
-          <p className="muted small">
-            The code&rsquo;s address carries a tag (?ref={SHARE_QR_REF}) so the site can count how many visits began
-            with a scan; counting sets no cookies.
-          </p>
+          {/* Only where views are counted: a build with no count address
+              (Skydive Arizona's, 2026-12-05) counts nothing, and the
+              sentence would claim a count that is not kept. */}
+          {PAGE_COUNT_HOST !== null && (
+            <p className="muted small">
+              The code&rsquo;s address carries a tag (?ref={SHARE_QR_REF}) so the site can count how many visits
+              began with a scan; counting sets no cookies.
+            </p>
+          )}
         </div>
       </Panel>
 

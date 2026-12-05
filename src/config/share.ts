@@ -1,5 +1,5 @@
 import { SITE_URL } from './site';
-import { SHARE_QR_ROWS_FOR } from './shareQrRows';
+import { DZ } from './dz';
 import { shareQrUrl } from '../domain/shareCode';
 
 /**
@@ -18,15 +18,20 @@ export const SHARE_QR_REF = 'qr';
 export const SHARE_QR_URL: string | undefined = SITE_URL === undefined ? undefined : shareQrUrl(SITE_URL, SHARE_QR_REF);
 
 /**
- * Whether the committed rows are this build's own code: made for the
- * address this build's code opens. The Share page draws them only then.
- * The rows are one committed file, made for one address, and under any
- * other address they open a site that is not this one: LSPC's limits, for
- * another drop zone's jumpers. The build holds the rows to the code made
- * again from the address (vite.config.ts, tests/sharePage.test.ts), so the
- * label compared here cannot stand for rows it does not describe.
+ * The Share page's QR code for this build, as rows of modules ('1' dark),
+ * from the drop zone's own config (`page.qrRows`, written by
+ * scripts/shareQr.ts). Each config holds its own code, so a build carries
+ * no other drop zone's: rows under another address open a site that is
+ * not this one, LSPC's limits for another drop zone's jumpers. The build
+ * holds the rows to the code made again from the address
+ * (vite.config.ts, tests/shareCode.test.ts). Nothing where the config gives
+ * no address or no rows: the page then prints the address and draws no
+ * code.
  */
-export const SHARE_CODE_IS_OURS: boolean = SHARE_QR_URL !== undefined && SHARE_QR_ROWS_FOR === SHARE_QR_URL;
+export const SHARE_QR_ROWS: readonly string[] | undefined = SHARE_QR_URL === undefined ? undefined : DZ.page?.qrRows;
+
+/** Whether the page has a code of this build's own to draw. */
+export const SHARE_CODE_IS_OURS: boolean = SHARE_QR_ROWS !== undefined;
 
 /**
  * The code's error correction level. For this address the library gives 29

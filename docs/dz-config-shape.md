@@ -255,6 +255,7 @@ What the dispatching session chose and the maintainer has not yet carries a `not
 | `page.beta` | string | no | 6 | A temporary notice above everything on every page, while the instance is new ("In beta: ..."). Left out, none. |
 | `page.statement` | string | no | 6 | A statement at the head of every page, in bold and in view in both forms of the banner: for another drop zone, that the page is not its own. Left out, none. |
 | `page.url` | URL (https) | no | 6 | The deployed page’s address: what the Share page prints and encodes, and the one host page views are counted on. Left out until the instance is deployed. |
+| `page.qrRows` | list of string | no | 6 | The Share page’s QR code for `url` plus `?ref=qr`, row by row, as scripts/shareQr.ts writes it: never by hand. Kept here so a build carries its own code and no other drop zone’s; the build stops when the rows are not the code of its address. Left out, the Share page prints the address and draws no code. |
 | `page.repoUrl` | URL (https) | no | 6 | Where the instance’s source lives: where the citations page sends a reviewer’s answers. |
 | `page.storagePrefix` | string | no | 6 | The prefix of the page’s keys in browser storage, so two instances under one address do not share settings. |
 | `extras` | object | no | 7 | What only some drop zones have (scope row 7). Each part left out is a card, a note or a page the build leaves out. |

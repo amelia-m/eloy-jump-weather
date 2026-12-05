@@ -55,7 +55,9 @@ const LSPC_WORDS = [
   'Navigator',
   'Burble',
   'skydivelspc',
-  'amelia-m',
+  // LSPC's relay host: the maintainer's own name stands in this drop
+  // zone's address too, which is hers, so the host is searched and not the name.
+  'amelia-m.workers.dev',
 ];
 
 /** Every station identifier LSPC's config names, on either feed: read from
@@ -125,7 +127,7 @@ describe('Skydive Arizona\'s config holds nothing of LSPC\'s', () => {
         'stations.reporting.id: station KPMV',
         'stations.taf.stations[0].nwsProductLocation: station OFF',
         'stations.radar: a point in Nebraska',
-        'extras.relay.url: "amelia-m"',
+        'extras.relay.url: "amelia-m.workers.dev"',
       ]),
     );
     const planted = (edit: (c: typeof sdazJson) => void): string[] => {

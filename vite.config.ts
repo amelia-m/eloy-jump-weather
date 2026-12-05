@@ -16,8 +16,7 @@ import { dzConfigPath, dzDefines } from './src/config/dz/load';
 import { dzConfigWatchPlugin } from './src/config/dz/devWatch';
 import { previewLine } from './src/config/dz/preview';
 import { PAGE_COUNT_ENDPOINT } from './src/config/pageCount';
-import { SHARE_QR_LEVEL, SHARE_QR_URL } from './src/config/share';
-import { SHARE_QR_ROWS, SHARE_QR_ROWS_FOR } from './src/config/shareQrRows';
+import { SHARE_QR_LEVEL, SHARE_QR_ROWS, SHARE_QR_URL } from './src/config/share';
 import { shareCodeFault } from './src/domain/shareCode';
 import { withPreviewLine } from './src/domain/previewPage';
 import { qrRows } from './scripts/qrRows';
@@ -117,18 +116,16 @@ function dzShapeUnusedPlugin(): Plugin {
   };
 }
 
-// The Share page's code must be this build's own. The page draws the
-// committed rows only when they were made for the build's address
-// (src/config/share.ts, `SHARE_CODE_IS_OURS`) and says otherwise that no
-// code has been made; a build that is not a preview has no excuse for
-// shipping a Share page without its code, so it is stopped, with the
-// command that makes the rows. The code is made again from the address to
-// compare, as tests/shareCode.test.ts does: the label beside the rows is
-// only what a script once wrote. What is wrong, or nothing: a preview, and
-// a config with no address, have no code of their own to hold to.
+// The Share page's code must be this build's own: the config's rows
+// (`page.qrRows`) are held to the code made again from the build's address,
+// on every build, since the page draws them on a preview too (Eloy's site
+// is one). A build that is not a preview is stopped also where the config
+// gives an address and no rows: it has no excuse for a Share page without
+// its code. What is wrong, or nothing; a config with no address has no
+// code to hold to.
 function shareCodeFaultOfBuild(): string | undefined {
-  if (BUILD.preview || SHARE_QR_URL === undefined) return undefined;
-  return shareCodeFault({ url: SHARE_QR_URL, rowsFor: SHARE_QR_ROWS_FOR, rows: SHARE_QR_ROWS, made: qrRows(SHARE_QR_URL, SHARE_QR_LEVEL) });
+  if (SHARE_QR_URL === undefined) return undefined;
+  return shareCodeFault({ url: SHARE_QR_URL, rows: SHARE_QR_ROWS, made: qrRows(SHARE_QR_URL, SHARE_QR_LEVEL), required: !BUILD.preview });
 }
 
 // The pages under public/ are files of their own that no build step
