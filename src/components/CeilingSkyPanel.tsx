@@ -3,7 +3,7 @@ import { DocLink } from './common/DocLink';
 import { observedFlightCategory } from '../domain/flightCategory';
 import { ceilingState, type CeilingState } from '../domain/normalize';
 import { DATA_SOURCES, OBSERVATION_SOURCES, USAIRNET_SOURCE } from '../config/sources';
-import { CITATIONS, FAR_91155_ROWS, visibilityFigure, type Thresholds } from '../config/thresholds';
+import { CITATIONS, FAR_91155_ROWS, visibilityFigure, visibilityFigures, type Thresholds, type VisibilityThresholds } from '../config/thresholds';
 import { CLOUD_COVER_COMPARED_HERE, METAR_STATION_OFFSET, SITE, atTheField, repoDoc } from '../config/site';
 import { CLOUD_COMPARISON } from '../config/cloudComparison';
 import { CEILING_EIGHTHS } from '../domain/cloudCoverSources';
@@ -29,6 +29,13 @@ const CEILING_LABEL: Record<CeilingState, string> = {
  *  beside it, and the NBM's two bulletins' sky cover, ceiling and lowest
  *  base, the heights drawn as a band; usairnet's day-table form, which
  *  jumpers know, since 2026-11-18 (docs/ceiling-sky-layout-review.md). */
+/** Whether the reader edited the visibility in Settings, so the flag fires
+ *  at their figure and not the regulation's: said in view, never folded. */
+const visibilityEdited = (t: VisibilityThresholds): boolean => {
+  const { firesSm, publishedSm } = visibilityFigures(t);
+  return firesSm !== publishedSm;
+};
+
 export function CeilingSkyPanel({
   current,
   hourly,
@@ -135,23 +142,49 @@ export function CeilingSkyPanel({
         // once (docs/card-wording-review-2026-11-21.md, C4): the rows stay in
         // the HTML, closed, so the card's tests and the citation's ref read
         // them as before.
+        // Since 2026-12-05 one line in view and the rest in a fold, as the
+        // flags were cut on 2026-12-04 (the maintainer, of a phone
+        // screenshot of this paragraph: "another wall of text that at
+        // minimum needs to be broken up but also should probably be
+        // collapsed"). In view: the rule, that it has figures, and, where
+        // the reader edited the visibility in Settings, that the flag fires
+        // at their figure, which no fold may hide. In the fold, one item
+        // each: 105.17's two rows, how the visibility flag reads them, the
+        // pilot's 91.155 and the sectional, and 91.155's rows. The words are
+        // the paragraph's, split; the sources sit in the fold beside what
+        // they back.
         <>
-          <p className="muted small">
-            14 CFR 105.17 bars parachute ops into or through cloud and sets flight visibility and
-            distance from cloud: below 10,000 ft MSL, 3 SM and 500 ft below / 1,000 ft above / 2,000 ft
-            horizontal; at or above 10,000 ft MSL, 5 SM and 1,000 ft below / 1,000 ft above / 1 mile
-            horizontal.{' '}
-            {thresholds && `The visibility flag ${visibilityFigure(thresholds)} `}
-            Source:{' '}
-            <SourceLink citation={CITATIONS.far10517} />. The pilot&rsquo;s basic VFR weather minimums
-            are 14 CFR 91.155, by airspace class and altitude (every row below); 105.17&rsquo;s table has
-            no airspace column, so the Class G figures do not loosen the parachute operation. Which
-            airspace is over the DZ is on the sectional chart (Pilots tab). Source:{' '}
-            <SourceLink citation={CITATIONS.far91155} />
+          <p className="muted small ceil-rules-lead">
+            14 CFR 105.17 bars parachute ops into or through cloud and sets visibility and distance from cloud.
+            {thresholds && visibilityEdited(thresholds) && ` The visibility flag ${visibilityFigure(thresholds)}`}
           </p>
-          <details className="far-rows">
-            <summary className="small">14 CFR 91.155&rsquo;s rows, for aircraft other than helicopters</summary>
-            <p className="muted small">{FAR_91155_ROWS}</p>
+          <details className="ceil-rules">
+            <summary className="small">The figures and their sources</summary>
+            <ul className="muted small ceil-rules-list">
+              <li>
+                <strong>Below 10,000 ft MSL:</strong> 3 SM visibility; 500 ft below, 1,000 ft above and 2,000 ft
+                horizontal from cloud.
+              </li>
+              <li>
+                <strong>At or above 10,000 ft MSL:</strong> 5 SM visibility; 1,000 ft below, 1,000 ft above and 1
+                mile horizontal from cloud. Source: <SourceLink citation={CITATIONS.far10517} />
+              </li>
+              {thresholds && !visibilityEdited(thresholds) && (
+                <li>
+                  <strong>The visibility flag</strong> {visibilityFigure(thresholds)}
+                </li>
+              )}
+              <li>
+                <strong>The pilot:</strong> the basic VFR weather minimums are 14 CFR 91.155, by airspace class and
+                altitude (every row below). 105.17&rsquo;s table has no airspace column, so the Class G figures do
+                not loosen the parachute operation. Which airspace is over the DZ is on the sectional chart (Pilots
+                tab). Source: <SourceLink citation={CITATIONS.far91155} />
+              </li>
+            </ul>
+            <details className="far-rows">
+              <summary className="small">14 CFR 91.155&rsquo;s rows, for aircraft other than helicopters</summary>
+              <p className="muted small">{FAR_91155_ROWS}</p>
+            </details>
           </details>
         </>
       )}
