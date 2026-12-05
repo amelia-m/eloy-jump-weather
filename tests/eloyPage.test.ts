@@ -35,6 +35,10 @@ describe('the page built for Skydive Arizona’s config', () => {
     expect(await appAt('#about')).toContain(`<p class="beta-notice">${beta}</p>`);
   });
 
+  it('says on About who the maintainer is: a new A-license holder, not an instructor (her word, 2026-12-05)', async () => {
+    expect(textOf(await appAt('#about'))).toContain('The maintainer is a newly licensed skydiver (USPA A-126055), not an instructor, S&TA or coach.');
+  });
+
   it('lists none of LSPC’s research pages or its talk, in the footer or on About', async () => {
     for (const hash of ['', '#about']) {
       const html = await appAt(hash);
@@ -96,7 +100,9 @@ describe('the page built for Skydive Arizona’s config', () => {
 
   it('names Skydive Arizona, not LSPC, as not having endorsed the page', async () => {
     const text = textOf(await appAt(''));
-    expect(text).toContain('not endorsed or approved by USPA, Skydive Arizona, or any instructor or S&TA');
+    // The statement names Skydive Arizona, so the note does not again.
+    expect(text).toContain('Not endorsed by USPA, or by any instructor or S&TA');
+    expect(text).toContain('not run by, affiliated with or approved by Skydive Arizona');
     expect(text).not.toContain('USPA, LSPC');
     expect(text).not.toContain('club wind tiers are transcribed');
   });

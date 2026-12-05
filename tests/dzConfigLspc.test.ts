@@ -448,7 +448,7 @@ const CHECKS: Check[] = [
     row: 6,
     title: 'whom the banner’s short line names, beside the station and its distance',
     check(cfg) {
-      expectOn(page.disclaimerLine(), `>In development: not endorsed by USPA or ${cfg.page?.disclaimerNames}.<`);
+      expectOn(page.disclaimerLine(), `>Not endorsed by USPA, ${cfg.page?.disclaimerNames}, or by any instructor or S&amp;TA.<`);
       // The station and the distance are worked from the moved values, so
       // they are held to the words the banner had before the move.
       expectOn(page.disclaimerLine(), 'Observations are from KPMV, about 11 mi ENE, not at the drop zone');

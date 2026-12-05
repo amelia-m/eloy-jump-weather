@@ -70,7 +70,8 @@ export function AboutPage(): JSX.Element {
           maintainer&rsquo;s direction. She sets what it should do, decides what ships, and supplies the facts
           about the drop zone, which the cards date and attribute to her. The cited rules were read at their
           sources by the agents; no instructor or S&amp;TA has reviewed them, and the{' '}
-          <a href="#citations">citations page</a> asks one to.
+          <a href="#citations">citations page</a> asks one to. The maintainer is a newly licensed skydiver
+          (USPA A-126055), not an instructor, S&amp;TA or coach.
         </p>
       </Panel>
 

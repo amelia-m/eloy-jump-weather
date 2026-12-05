@@ -14,17 +14,18 @@ describe('the dashboard banner', () => {
   const html = renderToStaticMarkup(createElement(DashboardDisclaimer));
   const [shown, more] = html.split('<details');
 
-  itLspc('keeps who has not endorsed it, that it decides nothing, that its limits are readings and not a sign-off, and who decides outside the closed section', () => {
-    expect(shown).toContain('not endorsed or approved by USPA, LSPC, or any instructor or S&amp;TA.');
+  itLspc('keeps who has not endorsed it, that no instructor signed off its rules, that it decides nothing, and who decides outside the closed section', () => {
+    expect(shown).toContain('Not endorsed by USPA, LSPC, or by any instructor or S&amp;TA');
     // Not "licensed professional" (the maintainer, 2026-11-30): a licensed
     // skydiver is not who the note means.
     expect(html).not.toMatch(/licensed professional/i);
     expect(shown).toContain('it does not decide whether it is safe to jump');
     // A reading is not a sign-off, and CLAUDE.md says the difference is not a
-    // detail to smooth over: it stays in view.
-    expect(shown).toContain('not an instructor’s or S&amp;TA’s sign-off: verify each against its source');
+    // detail to smooth over: it stays in view, in the shorter note of
+    // 2026-12-05 as one clause.
+    expect(shown).toContain('no instructor has signed off its cited rules');
     expect(shown).toContain('href="#citations"');
-    expect(withoutGlossaryLinks(shown)).toContain('the S&amp;TA, and the pilot in command');
+    expect(withoutGlossaryLinks(shown)).toContain('Confirm with the drop zone’s staff, the S&amp;TA and the pilot in command');
   });
 
   itLspc('moves the reading dates and the photo of the sign into a section closed by default', () => {
@@ -54,14 +55,16 @@ describe('the banner in full and as one line', () => {
   it('shows a reader with nothing stored the note in full, with the button that shortens it', () => {
     // Node has no localStorage, which is the browser that refuses storage.
     const first = renderToStaticMarkup(createElement(DashboardDisclaimer));
-    expect(first).toContain('verify each against its source');
+    expect(first).toContain('no instructor has signed off its cited rules');
     expect(first).toContain('<details class="disclaimer-more">');
-    expect(first).toMatch(/<button type="button" class="disclaimer-button">Got it<\/button>/);
+    expect(first).toMatch(/<button type="button" class="disclaimer-button">Got it, hide notice for 90 days<\/button>/);
+    // As a pop-up over the page (the maintainer, 2026-12-05).
+    expect(first).toMatch(/^<div class="disclaimer-modal" role="dialog" aria-modal="true"/);
     expect(first).not.toContain('Read in full');
   });
 
   itLspc('keeps on the one line who has not endorsed it, that it does not decide, and where the observations are taken', () => {
-    expect(line).toContain('In development: not endorsed by USPA or LSPC.');
+    expect(line).toContain('Not endorsed by USPA, LSPC, or by any instructor or S&amp;TA.');
     expect(line).toContain('It does not decide whether it is safe to jump.');
     expect(line).toContain(station);
   });
@@ -89,8 +92,8 @@ describe('the banner in full and as one line', () => {
     const words = inView!.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
     const sha = createHash('sha256').update(words).digest('hex');
     expect({ wording: DISCLAIMER_WORDING, sha }).toEqual({
-      wording: '2026-12-04',
-      sha: '2d07c358df3b3cf8eaf6d6be8438c831c477bac63d4f2009b9d2dd23433972c5',
+      wording: '2026-12-05',
+      sha: '3a4be0ef8fd6010f56a5b43c547b4f893741f4fed5df335f22bcbcf3988330e9',
     });
   });
 });

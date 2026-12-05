@@ -6,6 +6,10 @@ import { DZ } from '../config/dz';
  *  config's words (`page.disclaimerNames`), else its short name. LSPC's
  *  config names LSPC, so its banner reads as before. */
 const NAMES = DZ.page?.disclaimerNames ?? DZ.site.shortName ?? DZ.site.name;
+/** The drop zone beside USPA in "not endorsed by", only where no statement
+ *  above already says the page is not the drop zone's (the maintainer,
+ *  2026-12-05: "reduce redundancy"). LSPC's build has no statement. */
+const ALSO_NAMED = DZ.page?.statement ? '' : `, ${NAMES}`;
 
 /** The config's statement (`page.statement`): for another drop zone, that
  *  the page is not its own (Eloy's copy, the maintainer 2026-12-03 and
@@ -21,7 +25,7 @@ export function PageStatement(): JSX.Element | null {
 }
 import { SIM_LAST_READ } from '../config/readingLog';
 import { safeLocalGet, safeLocalSet } from '../api/safeStorage';
-import { disclaimerAck, disclaimerIsShort } from '../domain/disclaimerSeen';
+import { DISCLAIMER_RETURNS_AFTER_DAYS, disclaimerAck, disclaimerIsShort } from '../domain/disclaimerSeen';
 import { SimTerm } from './common/SimTerm';
 import { BuildNotices } from './PreviewNotice';
 
@@ -42,6 +46,11 @@ const SEEN_KEY = 'lspc:disclaimerSeen';
  * for a reader checking a value, and printed in full it pushed the
  * advisories down a phone screen.
  *
+ * Since 2026-12-05 (the maintainer: shorter, "popup", the button "got it,
+ * hide notice for 90 days") it says once that nobody has endorsed it and
+ * no instructor has signed off its rules, that it decides nothing, and who
+ * does decide.
+ *
  * `onGotIt` draws the button that shortens it; without one (a browser that
  * cannot be asked, a test) the note is simply in full.
  */
@@ -57,14 +66,10 @@ export function DisclaimerFull({
       <PageStatement />
       <BuildNotices />
       <p>
-        <strong>
-          In development: not endorsed or approved by USPA, {NAMES}, or any instructor or S&amp;TA.
-        </strong>{' '}
-        Advisory only. This dashboard flags conditions and cites guidance; it does not decide
-        whether it is safe to jump. Its cited limits are readings of the sources, not an
-        instructor&rsquo;s or S&amp;TA&rsquo;s sign-off: verify each against its source before relying on it (the{' '}
-        <a href="#citations">citations page</a> lists them). Always confirm conditions with current
-        official sources, the <SimTerm term="sta">S&amp;TA</SimTerm>, and the pilot in command.
+        <strong>Not endorsed by USPA{ALSO_NAMED}, or by any instructor or S&amp;TA</strong>, and no instructor has
+        signed off its cited rules (the <a href="#citations">citations page</a> lists them). It flags
+        conditions; it does not decide whether it is safe to jump. Confirm with the drop zone&rsquo;s
+        staff, the <SimTerm term="sta">S&amp;TA</SimTerm> and the pilot in command.
       </p>
       {/* Out of the fold below (the maintainer, 2026-11-24): where the
           observations are taken is a limit on every reading on the page,
@@ -82,9 +87,8 @@ export function DisclaimerFull({
       {onGotIt && (
         <p className="disclaimer-act">
           <button type="button" className="disclaimer-button" ref={buttonRef} onClick={onGotIt}>
-            Got it
-          </button>{' '}
-          shortens this note to one line in this browser.
+            Got it, hide notice for {DISCLAIMER_RETURNS_AFTER_DAYS} days
+          </button>
         </p>
       )}
     </div>
@@ -113,8 +117,8 @@ export function DisclaimerLine({
       <PageStatement />
       <BuildNotices />
       <p>
-        <strong>In development: not endorsed by USPA or {NAMES}.</strong> It does not decide whether it is safe
-        to jump. {stationSentence()}.{' '}
+        <strong>Not endorsed by USPA{ALSO_NAMED}, or by any instructor or S&amp;TA.</strong> It does not decide
+        whether it is safe to jump. {stationSentence()}.{' '}
         <button type="button" className="disclaimer-link" ref={buttonRef} onClick={onReadFull}>
           Read in full
         </button>
@@ -138,7 +142,20 @@ export function DashboardDisclaimer(): JSX.Element {
   const tapped = useRef(false);
   const button = useRef<HTMLButtonElement>(null);
   useEffect(() => {
+    // Open, the pop-up holds the keyboard and the page behind it does not
+    // scroll; closed, focus goes to the line's "Read in full" after a tap.
+    if (!short) {
+      // preventScroll: the button sits where the banner would, and focusing
+      // it scrolled the page behind the pop-up down to it.
+      button.current?.focus({ preventScroll: true });
+      const before = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      return () => {
+        document.body.style.overflow = before;
+      };
+    }
     if (tapped.current) button.current?.focus();
+    return undefined;
   }, [short]);
 
   if (short) {
@@ -152,14 +169,20 @@ export function DashboardDisclaimer(): JSX.Element {
       />
     );
   }
+  // In full it is a pop-up over the page (the maintainer, 2026-12-05:
+  // "popup", so a reader meets it before the header's controls), drawn
+  // where the banner sits so the page's order is unchanged without CSS.
+  // Only the button closes it: the tap is what lets it shorten.
   return (
-    <DisclaimerFull
-      buttonRef={button}
-      onGotIt={() => {
-        tapped.current = true;
-        safeLocalSet(SEEN_KEY, disclaimerAck(Date.now()));
-        setShort(true);
-      }}
-    />
+    <div className="disclaimer-modal" role="dialog" aria-modal="true" aria-label="About this page">
+      <DisclaimerFull
+        buttonRef={button}
+        onGotIt={() => {
+          tapped.current = true;
+          safeLocalSet(SEEN_KEY, disclaimerAck(Date.now()));
+          setShort(true);
+        }}
+      />
+    </div>
   );
 }

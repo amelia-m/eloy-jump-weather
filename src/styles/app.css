@@ -185,6 +185,18 @@ a {
   margin: 0;
   font-size: 1.5rem;
 }
+/* On a phone the title a step smaller, so a drop zone's longer one keeps
+   to one line, and the header's toggles a step smaller with it (the
+   maintainer, 2026-12-05). */
+@media (max-width: 480px) {
+  .app-head h1 {
+    font-size: 1.3rem;
+  }
+  header .class-toggle button {
+    padding: 4px 10px;
+    font-size: 0.8rem;
+  }
+}
 .app-sub {
   margin: 4px 0 0;
   color: var(--muted);
@@ -470,7 +482,27 @@ a {
   outline-offset: 2px;
 }
 .disclaimer-act {
-  margin-top: 8px;
+  margin-top: 18px;
+  text-align: center;
+}
+/* The note in full, over the page until its button is tapped (the
+   maintainer, 2026-12-05). Above the section bar (z-index 20). */
+.disclaimer-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 24px 14px;
+  overflow-y: auto;
+}
+.disclaimer-modal .disclaimer {
+  margin: 0;
+  width: 100%;
+  max-width: 560px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
 }
 /* "Read in full" runs on in the short line's text, as a link does: a boxed
    button there took a row of its own on a phone. */
