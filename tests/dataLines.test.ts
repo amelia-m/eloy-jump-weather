@@ -57,7 +57,7 @@ describe('the flag list and Data health', () => {
     const html = await appAt('', '/');
     const at = html.indexOf('Flag values from:');
     expect(at).toBeGreaterThan(-1);
-    const line = html.slice(at, html.indexOf('Guidance sources are linked', at));
+    const line = html.slice(at, html.indexOf('Each flag’s sources open from it', at));
     const links = [...line.matchAll(/<a href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map((m) => ({ label: m[2], url: m[1].replace(/&amp;/g, '&') }));
     expect(links).toEqual(plain([...OBSERVATION_SOURCES, DATA_SOURCES.computed]));
     expect(line).not.toContain('Open-Meteo');

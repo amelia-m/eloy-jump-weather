@@ -19,7 +19,7 @@ import { densityAltitude } from '../src/domain/densityAltitude';
 import { METAR_FIXTURE } from '../src/api/fixtures/metar';
 import { DashboardDisclaimer } from '../src/components/DashboardDisclaimer';
 import { AdvisoryPanel } from '../src/components/AdvisoryPanel';
-import { SurfaceWindObserved as SurfaceWindPanel } from '../src/components/SurfaceWindPanel';
+import { SurfaceWindObserved } from '../src/components/SurfaceWindPanel';
 import { DriftPanel } from '../src/components/DriftPanel';
 import { DensityAltitudePanel } from '../src/components/DensityAltitudePanel';
 import { CeilingSkyPanel } from '../src/components/CeilingSkyPanel';
@@ -159,27 +159,25 @@ const flags: Advisory[] = [
 ];
 const r = (el: Parameters<typeof renderToStaticMarkup>[0]): string => renderToStaticMarkup(el);
 const surface = (id: Parameters<typeof resolveThresholds>[0]) =>
-  r(createElement(SurfaceWindPanel, { current, thresholds: resolveThresholds(id), label: 'x', unit: 'kt'}));
+  r(createElement(SurfaceWindObserved, { current, thresholds: resolveThresholds(id), label: 'x', unit: 'kt' }));
 
 /** Each card, and the terms its prose links: each once. */
 const CARDS: [string, () => string, GlossaryKey[]][] = [
   ['the banner', () => r(createElement(DashboardDisclaimer)), ['sta']],
   [
-    'Conditions to note, empty',
+    'Flags, empty',
     () => r(createElement(AdvisoryPanel, { advisories: [], profile: 'Student', hasWindLimit: true })),
     ['sta'],
   ],
   [
-    'Conditions to note, two flags naming the same terms',
+    'Flags, two flags naming the same terms',
     () => r(createElement(AdvisoryPanel, { advisories: flags, profile: 'Student', hasWindLimit: true })),
     // The wind flag cites SIM 2-1 and 2-2, so its "BSR" stays plain; the
     // second flag cites neither, so the term's first link is there.
     ['soloStudent', 'sta', 'bsr'],
   ],
   // The guidance note cites SIM 2-1, so its "BSR" stays plain.
-  // Since 2026-12-04 Licensed's note is one line with its source, and the
-  // BSR's guidance it quoted is the flag list's: no term on it to link.
-  ['Surface wind, Licensed', () => surface('licensed'), []],
+  ['Surface wind, Licensed', () => surface('licensed'), ['soloStudent', 'sta']],
   ['Surface wind, Student', () => surface('student'), ['soloStudent']],
   [
     'the hourly chart key, Student',

@@ -155,7 +155,7 @@ export const CHECKLIST: ChecklistEntry[] = [
     title: 'No USPA wind limit for licensed jumpers',
     claim: DEFAULT_THRESHOLDS.licensed.windGuidance,
     where:
-      'Wind card with Licensed selected — a standing note under the reading, at any wind speed. No surface-wind flag fires on this profile at any speed unless the jumper sets their own limit in Settings, which every surface calls theirs.',
+      'Wind card with Licensed selected: a standing note under the reading, at any wind speed. No surface-wind flag fires on this profile at any speed unless the jumper sets their own limit in Settings, which every surface calls theirs.',
     sources: [CITATIONS.uspaLicensedWinds],
     citesNote: 'cited for the absence of a limit',
     found: {
@@ -214,7 +214,7 @@ export const CHECKLIST: ChecklistEntry[] = [
     claim:
       'Strong upper winds increase freefall drift and lengthen the spot: plan jump run and exit separation accordingly.',
     where:
-      'Winds aloft card, standing note under the table, at any wind speed. Since 2026-11-24 the Freefall drift / spot card also works the section’s two distances into seconds between exits, from a jump-run bearing and an indicated airspeed the reader can change and the forecast wind at exit altitude',
+      'Wind card (Winds aloft on the Pilots tab), standing note under the table, at any wind speed. Since 2026-11-24 the Freefall drift / spot card also works the section’s two distances into seconds between exits, from a jump-run bearing and an indicated airspeed the reader can change and the forecast wind at exit altitude',
     sources: [CITATIONS.uspaSpotting, CITATIONS.uspaCategoryF],
     citesNote: 'SIM 4-7 C for the distances; USPA’s Category F page for its table of them as seconds',
     found: {

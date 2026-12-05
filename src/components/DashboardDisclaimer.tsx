@@ -25,7 +25,7 @@ export function PageStatement(): JSX.Element | null {
 }
 import { SIM_LAST_READ } from '../config/readingLog';
 import { safeLocalGet, safeLocalSet } from '../api/safeStorage';
-import { DISCLAIMER_RETURNS_AFTER_DAYS, disclaimerAck, disclaimerIsShort } from '../domain/disclaimerSeen';
+import { DISCLAIMER_ACK_LABEL, disclaimerAck, disclaimerIsShort } from '../domain/disclaimerSeen';
 import { SimTerm } from './common/SimTerm';
 import { BuildNotices } from './PreviewNotice';
 
@@ -87,7 +87,7 @@ export function DisclaimerFull({
       {onGotIt && (
         <p className="disclaimer-act">
           <button type="button" className="disclaimer-button" ref={buttonRef} onClick={onGotIt}>
-            Got it, hide notice for {DISCLAIMER_RETURNS_AFTER_DAYS} days
+            {DISCLAIMER_ACK_LABEL}
           </button>
         </p>
       )}
@@ -96,11 +96,11 @@ export function DisclaimerFull({
 }
 
 /**
- * The banner after "Got it": one sentence-length line (four lines of a
+ * The banner after the button's tap: one sentence-length line (four lines of a
  * phone against the full note's dozen), in the full note's own type and
  * colours. It keeps the three things the page cannot be read without: the
  * club and USPA have not endorsed it, it does not decide, and the
- * observations are not from the field. The rest (no instructor's or S&TA's
+ * observations are not taken at the drop zone. The rest (no instructor's or S&TA's
  * approval either, that the limits are readings to verify, who to confirm
  * with, the sources) is a tap away, and comes back unasked when the words
  * change or the period runs out (src/domain/disclaimerSeen.ts).
@@ -129,8 +129,8 @@ export function DisclaimerLine({
 
 /**
  * The banner above the advisories on every tab, in both layouts: in full
- * until the reader taps "Got it", then one line (the maintainer,
- * 2026-11-30). The tap is kept in this browser; when it stops holding is
+ * until the reader taps its button, then one line (the maintainer,
+ * 2026-11-30; the button read "Got it" until 2026-12-02). The tap is kept in this browser; when it stops holding is
  * src/domain/disclaimerSeen.ts. Storage that cannot be read is no tap, so a
  * private window sees the note in full on every load.
  */

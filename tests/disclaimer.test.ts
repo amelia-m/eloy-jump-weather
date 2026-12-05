@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { DashboardDisclaimer, DisclaimerFull, DisclaimerLine } from '../src/components/DashboardDisclaimer';
-import { DISCLAIMER_WORDING } from '../src/domain/disclaimerSeen';
+import { DISCLAIMER_ACK_LABEL, DISCLAIMER_WORDING } from '../src/domain/disclaimerSeen';
 import { METAR_STATION_OFFSET, SITE } from '../src/config/site';
 import { withoutGlossaryLinks } from './support/glossaryLinks';
 import { itLspc } from './support/lspc';
@@ -44,7 +44,7 @@ describe('the dashboard banner', () => {
   });
 });
 
-/* The maintainer, 2026-11-30: in full until the reader taps "Got it", then
+/* The maintainer, 2026-11-30: in full until the reader taps the button, then
  * one line. Which of the two shows is src/domain/disclaimerSeen.ts (its own
  * tests); these are the two forms. */
 describe('the banner in full and as one line', () => {
@@ -57,7 +57,8 @@ describe('the banner in full and as one line', () => {
     const first = renderToStaticMarkup(createElement(DashboardDisclaimer));
     expect(first).toContain('no instructor has signed off its cited rules');
     expect(first).toContain('<details class="disclaimer-more">');
-    expect(first).toMatch(/<button type="button" class="disclaimer-button">Got it, hide notice for 90 days<\/button>/);
+    expect(DISCLAIMER_ACK_LABEL).toBe('Got it, hide notice for 90 days');
+    expect(first).toContain(`<button type="button" class="disclaimer-button">${DISCLAIMER_ACK_LABEL}</button>`);
     // As a pop-up over the page (the maintainer, 2026-12-05).
     expect(first).toMatch(/^<div class="disclaimer-modal" role="dialog" aria-modal="true"/);
     expect(first).not.toContain('Read in full');
@@ -72,7 +73,7 @@ describe('the banner in full and as one line', () => {
   it('puts nothing of the one line in a fold, and offers the full note from it', () => {
     expect(line).not.toContain('<details');
     expect(line).toMatch(/<button type="button" class="disclaimer-link">Read in full<\/button>/);
-    expect(line).not.toContain('Got it');
+    expect(line).not.toContain('Acknowledge');
   });
 
   it('draws the full note with no button where there is nothing to tap for', () => {
@@ -85,7 +86,7 @@ describe('the banner in full and as one line', () => {
     const { createHash } = (await import(/* @vite-ignore */ 'node:' + 'crypto')) as {
       createHash: (algorithm: string) => { update: (text: string) => { digest: (encoding: string) => string } };
     };
-    // A tap on "Got it" is a tap on these words. When they change, move
+    // A tap on the button is a tap on these words. When they change, move
     // DISCLAIMER_WORDING to the day of the change (every reader then sees
     // the note in full again) and put the new fingerprint here beside it.
     const [inView] = renderToStaticMarkup(createElement(DisclaimerFull)).split('<details');

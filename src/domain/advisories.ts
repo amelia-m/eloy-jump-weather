@@ -2,7 +2,7 @@ import type { Advisory, AdvisoryLevel, Citation, CurrentConditions, HourlyPoint,
 import {
   CITATIONS,
   FLIGHT_CATEGORY_GUIDANCE,
-  flightCategoryComparisonText,
+  flightCategoryComparisonParts,
   hasWindLimit,
   isEdited,
   isOwnLimit,
@@ -29,9 +29,9 @@ import { shortHour } from './localClock';
  *  The ceiling half needs a measured ceiling (`ceilingState` known): a
  *  `BKN///` is in no band. Its layer is the lowest ceiling-making layer at
  *  the ceiling's height; broken is said as such, since gaps are the caveat
- *  (`flightCategoryComparisonText`). Null under MVFR, or when neither half
+ *  (`flightCategoryComparisonParts`). Null under MVFR, or when neither half
  *  is in the bands. */
-function flightCategoryComparison(c: CurrentConditions): { text: string; cites: Citation[] } | null {
+function flightCategoryComparison(c: CurrentConditions): { inView: string; detail: string; cites: Citation[] } | null {
   const low = (cat: FlightCategory): boolean => cat === 'IFR' || cat === 'LIFR';
   const visibility = c.visibilitySm != null && low(visibilityCategory(c.visibilitySm)) ? c.visibilitySm : null;
   const ceiling =
@@ -39,13 +39,24 @@ function flightCategoryComparison(c: CurrentConditions): { text: string; cites: 
   if (visibility == null && ceiling == null) return null;
   const layer =
     ceiling == null ? null : c.skyLayers.find((l) => CEILING_COVERS.includes(l.cover) && l.baseFtAgl === ceiling);
-  const text = flightCategoryComparisonText({
+  const parts = flightCategoryComparisonParts({
     visibility: visibility == null ? null : `Visibility ${fmtVisibilitySm(visibility)} SM`,
     ceiling: ceiling == null ? null : `The ceiling at ${ceiling.toLocaleString('en-US')} ft AGL`,
     broken: layer?.cover === 'BKN',
   });
   const cites = [CITATIONS.far10517, ...(ceiling == null ? [] : [CITATIONS.uspaOpeningAltitude])];
-  return { text, cites };
+  return { ...parts, cites };
+}
+
+/** The flight-category flag's guidance and, under IFR and LIFR, its lead.
+ *  Under MVFR there is no comparison: the guidance is the label's sentence
+ *  and the pointer to 91.155, and the lead its first sentence, by default. */
+function flightCategoryGuidance(comparison: { inView: string; detail: string } | null): Pick<Advisory, 'guidance' | 'lead'> {
+  if (!comparison) return { guidance: FLIGHT_CATEGORY_GUIDANCE };
+  const label = firstSentence(FLIGHT_CATEGORY_GUIDANCE);
+  const lead = `${label} ${comparison.inView}`;
+  const pointer = FLIGHT_CATEGORY_GUIDANCE.slice(label.length).trim();
+  return { guidance: `${lead} ${pointer} ${comparison.detail}`.trim(), lead };
 }
 
 /** A flag's citations from a required first and any optional others: the
@@ -139,7 +150,15 @@ export function evaluateAdvisories(
                   ? ' (gusts at or above the edited caution)'
                   : ' (gusts at or above the caution)'
               : ''),
-          guidance: `${thresholds.windGuidance} ${windBandSentence(thresholds, unit)}`.trim(),
+          // The source's figure first, then which figure the band and flag
+          // use. With a limit edited in Settings, or the reader's own, the
+          // other way round: the flag fired on that figure and no source
+          // set it, and the list keeps a guidance's first sentence in view
+          // (guidanceParts).
+          guidance: (isOwnLimit(thresholds, 'windCautionKt') || isEdited(thresholds, 'windCautionKt')
+            ? `${windBandSentence(thresholds, unit)} ${thresholds.windGuidance}`
+            : `${thresholds.windGuidance} ${windBandSentence(thresholds, unit)}`
+          ).trim(),
           // Waiver tiers: the guidance quotes the club's numbers and then the
           // BSR-excursion rule, which is the SIM's, not the club's.
           citations: cited(thresholds.windCitation, thresholds.windSecondaryCitation),
@@ -204,7 +223,17 @@ export function evaluateAdvisories(
         level: 'caution',
         metric: 'Visibility',
         value: `${fmtVisibilitySm(current.visibilitySm)} SM${under ? `, ${under}` : ''}`,
+        // Where the value says which minimum the reading is under, it is
+        // the flag's one line and the whole guidance opens from the flag:
+        // the rule's two figures, where the rows divide at this DZ, that
+        // the reading is the surface's and not the flight visibility the
+        // rule measures, and how the flag holds it (the maintainer,
+        // 2026-12-04, of the card with the rule's sentence under a value
+        // reading "under both rows": make the value clearer, and "can
+        // probably fold the details"). On one row or an edited figure the
+        // value is the reading alone, and the rule's sentence stays in view.
         guidance: visibilityGuidance(thresholds),
+        ...(under ? { lead: '' } : {}),
         citations: [CITATIONS.far10517],
       });
     }
@@ -229,10 +258,14 @@ export function evaluateAdvisories(
         // and 105.17's is on the visibility flag and the Ceiling & sky card.
         // The operating decision is sent to the PIC, who holds it; the level
         // is the app's (see #citations A9).
-        // Under IFR and LIFR the comparison follows, in the report's
+        // Under IFR and LIFR the comparison is added, in the report's
         // figures, each section it names linked (the maintainer,
-        // 2026-11-03; `flightCategoryComparisonText` says what it compares).
-        guidance: comparison ? `${FLIGHT_CATEGORY_GUIDANCE} ${comparison.text}` : FLIGHT_CATEGORY_GUIDANCE,
+        // 2026-11-03; `flightCategoryComparisonParts` says what it
+        // compares). Its two sentences come straight after the label's, and
+        // the three are the flag's lead, in view (her "y", 2026-12-04, to
+        // keeping the comparisons out of the fold); the pointer to 91.155
+        // and what follows from the comparisons open from the flag.
+        ...flightCategoryGuidance(comparison),
         citations: [CITATIONS.aimFlightCategory, CITATIONS.far91155, ...(comparison?.cites ?? [])],
       });
     }
@@ -259,19 +292,27 @@ export function evaluateAdvisories(
           null,
         );
       const lower = lowest != null && (base == null || lowest.baseFtAgl < base) ? lowest : null;
+      // The rule first, in a sentence, then anything the flag's figure does
+      // not show: a layer lower than the overcast. Those are the lead. The
+      // clearances and the report's own words open from the flag (the
+      // maintainer, 2026-12-04, of this card at 45 words with nothing
+      // folded: "too big/wordy").
+      const overcastRule = '14 CFR 105.17 bars parachute operations into or through a cloud.';
+      const overcastLead =
+        overcastRule + (lower != null ? ` The lowest cloud reported is ${lower.cover} at ${ft(lower.baseFtAgl)}, under the overcast.` : '');
+      const overcastGuidance =
+        `${overcastLead} It requires staying at least 500 ft below cloud under 10,000 ft MSL, 1,000 ft at or above (the field is at ${ft(SITE.dz.elevationFt)} MSL). ` +
+        (base != null
+          ? `The overcast (OVC) layer was reported at ${ft(base)} above ${SITE.metarStation.id}.`
+          : `The overcast (OVC) layer was reported at ${SITE.metarStation.id}, its base not measured.`);
       out.push({
         id: 'overcast',
         basis: 'report',
         level: OVERCAST_LEVEL,
         metric: 'Sky cover',
         value: base != null ? `Overcast at ${ft(base)} AGL` : 'Overcast, base not reported',
-        guidance:
-          (base != null
-            ? `Overcast (OVC) layer reported at ${ft(base)} above ${SITE.metarStation.id}`
-            : `Overcast (OVC) layer reported at ${SITE.metarStation.id}, its base not measured`) +
-          (lower != null ? `; the lowest cloud reported is ${lower.cover} at ${ft(lower.baseFtAgl)}` : '') +
-          '. 14 CFR 105.17 bars parachute operations into or through a cloud, and requires staying at least ' +
-          `500 ft below cloud under 10,000 ft MSL, 1,000 ft at or above (the field is at ${ft(SITE.dz.elevationFt)} MSL).`,
+        guidance: overcastGuidance,
+        lead: overcastLead,
         citations: [CITATIONS.far10517],
       });
     }
@@ -460,12 +501,12 @@ export function forecastWindAdvisories(
         ? 'the gust ceiling you set in Settings, which only you can check'
         : isEdited(t, 'gustCautionKt')
           ? 'the gust ceiling as edited in Settings'
-          : 'the LSPC waiver gust ceiling for this experience tier, which the waiver sets on gusts measured over the last 30 min';
+          : 'the LSPC waiver gust ceiling for this experience tier';
       const after = isOwnLimit(t, 'gustCautionKt')
         ? ` ${t.windGuidance}`
         : isEdited(t, 'gustCautionKt') && t.published?.gustCautionKt != null
           ? ` The LSPC waiver's ceiling for this experience tier is ${fmtLimitSpeed(t.published.gustCautionKt, unit)} (gusts measured over the last 30 min).`
-          : '';
+          : ' The waiver sets that ceiling on gusts measured over the last 30 min.';
       out.push({
         id: 'forecast-gust',
         basis: 'forecast',
@@ -530,6 +571,49 @@ export function withNotHere(sentence: string, t: Thresholds): string {
 export function firstSentence(text: string): string {
   const m = /^.*?\.(?=\s|$)/.exec(text);
   return m ? m[0] : text;
+}
+
+/** A guidance text's first `n` sentences, as it writes them (the single
+ *  spaces between them kept), or all of it where it has fewer. */
+export function firstSentences(text: string, n: number): string {
+  let end = 0;
+  for (let i = 0; i < n && end < text.length; i++) {
+    const next = firstSentence(text.slice(end).trimStart());
+    end = text.indexOf(next, end) + next.length;
+  }
+  return text.slice(0, end);
+}
+
+/**
+ * A flag's guidance in two parts: what the list keeps in view under the
+ * flag's figure, and the rest, which opens from the flag with its source
+ * links (the maintainer, 2026-12-04, three times in a day: of four flags
+ * at 45 to 135 words, "super wordy, let's keep the top line info with
+ * expandable sections or links for details"; of the first cut, still 52
+ * and 60 words on two of them, "too big/wordy ... a warning that gets
+ * ignored because it's a wall of text is nearly pointless"; and "consider
+ * moving source links into the hidden sections?").
+ *
+ * In view is the rule the flag rests on, in a sentence: whose limit and
+ * what it is (the wind and visibility flags), that the flag is a forecast,
+ * that a flight category is "a label for the weather, not a jump rule",
+ * that 105.17 bars jumping through cloud. A flag keeps more than its first
+ * sentence only for a figure the reader would otherwise not see, and says
+ * where its lead ends (`lead`): the flight-category flag's two comparisons
+ * under IFR and LIFR, the overcast flag's layer under the overcast. The
+ * flag itself, its figure and the report it was read from stay in view
+ * whatever is folded: the warning is not behind a tap, the fuller account
+ * of its rule and the links are. No lead runs past 40 words (a test).
+ *
+ * `lead` is used only where the guidance starts with it, so a lead that
+ * drifts from its text cannot print a sentence twice or drop one. An empty
+ * lead is a flag whose figure line carries the comparison itself (the
+ * visibility flag: "2 1/2 SM, under the 3 SM minimum for any exit
+ * altitude"): nothing more is in view, and all of its guidance opens.
+ */
+export function guidanceParts(a: Pick<Advisory, 'guidance' | 'lead'>): { lead: string; rest: string } {
+  const lead = a.lead != null && a.guidance.startsWith(a.lead) ? a.lead : firstSentence(a.guidance);
+  return { lead, rest: a.guidance.slice(lead.length).trim() };
 }
 
 /** The flag's sentence: which figure it uses and, below it, what it leaves

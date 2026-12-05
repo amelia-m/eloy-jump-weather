@@ -34,7 +34,10 @@ describe('the dashboard tabs', () => {
     for (const cards of Object.values(VIEW_CARDS)) expect(new Set(cards).size).toBe(cards.length);
   });
 
-  it('keeps the wind limits and drift on Jumpers, and the chart, TAF and density altitude on Pilots', () => {
+  it('keeps drift and the hourly wind on Jumpers, and the chart, TAF and density altitude on Pilots', () => {
+    // The wind limits are the Wind card's top half, which App gives the
+    // card on the Jumpers tab alone (tests/windCard.test.ts has the two
+    // forms of the card).
     for (const id of ['drift', 'hourly', 'daily', 'precip'] as CardId[]) {
       expect(VIEW_CARDS.jumpers).toContain(id);
       expect(VIEW_CARDS.pilots).not.toContain(id);
@@ -112,7 +115,9 @@ describe('the Pilots tab and the jumper wind limits', () => {
     expect(app).toMatch(/forPilots: !VIEW_USES_PROFILE\[view\],/);
     expect(app).toMatch(/\{VIEW_SHOWS_WEATHER\[view\] && <AdvisoryPanel \{\.\.\.flags\} \/>\}/);
     expect(app).toMatch(/flags=\{VIEW_SHOWS_WEATHER\[view\] \? flags : null\}/);
-    const selector = app.match(/\{VIEW_USES_PROFILE\[view\] && \(\s*(<ProfileSelector\b[^>]*\/>)\s*\)\}/)?.[1] ?? '';
+    // In a box of its own since 2026-12-02 (the header's layout on a
+    // phone); the box is inside the condition, so Pilots draws neither.
+    const selector = app.match(/\{VIEW_USES_PROFILE\[view\] && \(\s*<div className="profile-toggles">\s*(<ProfileSelector\b[^>]*\/>)\s*<\/div>\s*\)\}/)?.[1] ?? '';
     expect(selector).toContain('onChange={chooseProfile}');
     expect(selector).toContain('onLicenseChange={chooseLicense}');
     // Settings likewise: one element, offered by each layout only where

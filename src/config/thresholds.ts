@@ -120,11 +120,13 @@ export const FAR_91155_ROWS =
  *  number, which is the flag's second link, and the parachute rule by what
  *  it is: under MVFR these two are the flag's only links, and 105.17's is
  *  on the visibility flag and the Ceiling & sky card. Under IFR and LIFR
- *  the comparison (`flightCategoryComparisonText`) follows it, naming
+ *  the comparison (`flightCategoryComparisonParts`) is added, naming
  *  105.17 and BSR 2-1 I by number with their links (the flag's
- *  `citations`). */
+ *  `citations`): its two sentences straight after this text's first, in
+ *  view, and what follows from them after its second, under the flag's
+ *  Details (advisories.ts, `flightCategoryGuidance`). */
 export const FLIGHT_CATEGORY_GUIDANCE =
-  'FAA flight category (AIM 7-1-7) from ceiling and visibility: a label for the weather, not a jump rule. Below VFR, check the pilot’s basic VFR weather minimums, 14 CFR 91.155 (by airspace class and altitude), and the flight-visibility and cloud-clearance rule for parachute operations on the Ceiling & sky card; the call is the pilot in command’s.';
+  'A label for the weather, not a jump rule. The category is the FAA’s (AIM 7-1-7), from ceiling and visibility. Below VFR, check the pilot’s basic VFR weather minimums, 14 CFR 91.155 (by airspace class and altitude), and the flight-visibility and cloud-clearance rule for parachute operations on the Ceiling & sky card; the call is the pilot in command’s.';
 
 /** SIM 4-7 C's ground separation between groups leaving on one pass, read
  *  at uspa.org on 2026-11-24 ("Provide at least 1,000 feet of ground
@@ -543,7 +545,7 @@ export interface Thresholds {
    * here (`windLimitCitation`), or the reader set their own on Licensed
    * (`own`). Otherwise (licensed jumpers with none set) no flag fires and the
    * card draws no band; the value then survives only as the upper bound the
-   * surface-wind card scales its bar against.
+   * Wind card scales its bar against, where it draws one.
    */
   windCautionKt: number;
   /** Absolute gust ceiling, knots (LSPC waiver). undefined = no absolute rule. */
@@ -827,7 +829,7 @@ const EXIT_ROW_FROM_FT_AGL = ftAgl(10_000 - SITE.dz.elevationFt);
 
 /** What 105.17 says, the same whichever row the flag uses; the flag then
  *  says which (`visibilityGuidance`). */
-export const VISIBILITY_RULE = `14 CFR 105.17 requires at least 3 SM flight visibility below 10,000 ft MSL, and 5 SM at or above it; from this DZ an exit at or above ${EXIT_ROW_FROM_FT_AGL} ft AGL is in the 5 SM row. This reading is the METAR’s surface visibility; the rule is flight visibility at altitude.`;
+export const VISIBILITY_RULE = `14 CFR 105.17 requires at least 3 SM flight visibility below 10,000 ft MSL, and 5 SM at or above it. From this DZ an exit at or above ${EXIT_ROW_FROM_FT_AGL} ft AGL is in the 5 SM row. This reading is the METAR’s surface visibility; the rule is flight visibility at altitude.`;
 
 /** What the flight-category flag adds under IFR and LIFR, in the report's
  *  figures: the maintainer's call of 2026-11-03 ("make the flag print the
@@ -852,21 +854,52 @@ export function flightCategoryComparisonText(p: {
   ceiling: string | null;
   broken: boolean;
 }): string {
-  const parts: string[] = [];
+  const { inView, detail } = flightCategoryComparisonParts(p);
+  return `${inView} ${detail}`.trim();
+}
+
+/**
+ * The comparison in the two parts the list draws (guidanceParts,
+ * advisories.ts; the maintainer, 2026-12-04, after the flags' details were
+ * folded: "y" to keeping the two comparisons in view and the rest under
+ * Details, "but student opening minimum is higher").
+ *
+ * `inView` is each reported figure against the published one, a sentence
+ * apiece. The ceiling's names the lowest altitude 2-1 I lets anyone open
+ * at and, beside it, the students' and A-license holders' own, which is
+ * higher: a student reading "the lowest" alone would take 2,000 ft for
+ * theirs. `detail` is what follows from them: that 105.17's table has no
+ * airspace column, that every canopy opens above such a ceiling, 105.17's
+ * cloud rules, and a broken layer's gaps.
+ */
+export function flightCategoryComparisonParts(p: {
+  visibility: string | null;
+  ceiling: string | null;
+  broken: boolean;
+}): { inView: string; detail: string } {
+  const inView: string[] = [];
+  const detail: string[] = [];
+  // In view, the figures alone, a short sentence each: a warning read is
+  // worth more than a complete one skipped (the maintainer, 2026-12-04, of
+  // these cards at 52 and 60 words: "a warning that gets ignored because
+  // it's a wall of text is nearly pointless"). Whose figures they are is
+  // the first thing under Details, with the links.
   if (p.visibility) {
-    parts.push(
-      `${p.visibility} is under ${LOW_ROW_SM} SM, the lowest flight visibility in any row of 14 CFR 105.17’s table, which has no airspace column.`,
-    );
+    inView.push(`${p.visibility} is under ${LOW_ROW_SM} SM.`);
+    detail.push(`${LOW_ROW_SM} SM is the lowest row of 14 CFR 105.17’s table, which has no airspace column.`);
   }
   if (p.ceiling) {
-    parts.push(
-      `${p.ceiling} is under ${ftAgl(LOWEST_OPENING_ALTITUDE_FT_AGL)} ft AGL, the lowest minimum container opening altitude in BSR 2-1 I, so every canopy opens above it; 14 CFR 105.17 bars a parachute operation into or through a cloud and, in its rows below 10,000 ft MSL, requires 500 ft below any cloud.` +
+    inView.push(
+      `${p.ceiling} is under ${ftAgl(LOWEST_OPENING_ALTITUDE_FT_AGL)} ft, the lowest opening altitude (students and A license: ${ftAgl(OPENING_ALTITUDES_FT_AGL.students)} ft).`,
+    );
+    detail.push(
+      `${ftAgl(LOWEST_OPENING_ALTITUDE_FT_AGL)} ft AGL is the lowest minimum container opening altitude in BSR 2-1 I, and ${ftAgl(OPENING_ALTITUDES_FT_AGL.students)} ft its minimum for students and A-license holders. Every canopy opens above a ceiling under the lowest; 14 CFR 105.17 bars a parachute operation into or through a cloud and, in its rows below 10,000 ft MSL, requires 500 ft below any cloud.` +
         (p.broken
           ? ' A broken ceiling has gaps; 105.17’s 2,000 ft horizontal distance holds in them, and the report does not give their size.'
           : ''),
     );
   }
-  return parts.join(' ');
+  return { inView: inView.join(' '), detail: detail.join(' ') };
 }
 
 /** Each row's figure, and A8's questions on #citations while the flag uses
@@ -928,16 +961,23 @@ function visibilityFigures(t: VisibilityThresholds): { firesSm: number; publishe
   return { firesSm, publishedSm, both };
 }
 
-/** Which of 105.17's rows a surface reading is under, for the flag's value,
- *  when the flag holds it to both rows and the figure is unedited: a plain
- *  comparison of the reading with the section's two figures, nothing more.
- *  Null when the flag uses one row, or an edited figure, whose wording names
- *  the one figure it fires at. */
+/** Which of 105.17's minimums a surface reading is under, for the flag's
+ *  value, when the flag holds it to both rows and the figure is unedited: a
+ *  plain comparison of the reading with the section's two figures, nothing
+ *  more. Each is named by its figure and the exits it is for, where it
+ *  read "under both rows" and "under the 5 SM row, at or above the 3 SM
+ *  row" until 2026-12-04 (the maintainer: "improve the 'under both rows'
+ *  language to be clearer"): a reader who has not seen the section's table
+ *  has no rows. Under 3 SM is under the minimum whatever the exit; from 3
+ *  to under 5 SM it is under the one for exits in the 5 SM row, which at
+ *  this DZ start at `EXIT_ROW_FROM_FT_AGL`. Null when the flag uses one
+ *  row, or an edited figure, whose wording names the one figure it fires
+ *  at. */
 export function visibilityRowsUnder(t: VisibilityThresholds, readingSm: number): string | null {
   const { firesSm, publishedSm, both } = visibilityFigures(t);
   if (!both || firesSm !== publishedSm) return null;
-  if (readingSm < LOW_ROW_SM) return 'under both rows';
-  if (readingSm < HIGH_ROW_SM) return `under the ${HIGH_ROW_SM} SM row, at or above the ${LOW_ROW_SM} SM row`;
+  if (readingSm < LOW_ROW_SM) return `under the ${LOW_ROW_SM} SM minimum for any exit altitude`;
+  if (readingSm < HIGH_ROW_SM) return `under the ${HIGH_ROW_SM} SM minimum for exits at or above ${EXIT_ROW_FROM_FT_AGL} ft AGL`;
   return null;
 }
 
@@ -977,10 +1017,12 @@ export function visibilityGuidance(t: VisibilityThresholds, opts: { onCitationsP
 const STUDENT_WIND_KT = 12; // BSR 2-1 H: 14 mph, rounded to whole knots
 
 /** Licensed profile: nobody publishes a surface-wind limit for licensed
- *  jumpers, so no band is drawn and no flag fires. This number is NOT a limit —
- *  it is only the upper bound the surface-wind card scales its bar against, so
- *  a 12 kt reading does not render as a full bar. It was previously this
- *  dashboard's own 25 kt caution band, which fired a flag nobody could check. */
+ *  jumpers, so no band is drawn and no flag fires. This number is NOT a limit:
+ *  it is only the upper bound the Wind card scales its bar against where the
+ *  reader has set a gust ceiling of their own and no wind limit (with no
+ *  limit at all the card draws no bar, since 2026-12-04; with a wind limit
+ *  of their own the bar scales to that). It was previously this dashboard's
+ *  own 25 kt caution band, which fired a flag nobody could check. */
 const LICENSED_BAR_SCALE_KT = 25;
 
 /** The indicated airspeed LSPC's planes fly on jump run, kt: the
@@ -1100,7 +1142,7 @@ const STUDENT: Thresholds = {
  * removing the flag must not remove it too: it names no number, so it is
  * checkable exactly as written (the BSR in `windCitation` is cited for the
  * absence, and the takeoff question is referred to the PIC, who holds it). It
- * therefore stands on the surface-wind card at any speed rather than waiting
+ * therefore stands on the Wind card's observed half at any speed rather than waiting
  * for a trigger this profile no longer has — the treatment the winds-aloft and
  * density-altitude guidance got when their invented triggers were removed. A
  * licensed jumper in 60 kt of wind reads it there; nothing in this app flags

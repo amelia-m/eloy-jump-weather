@@ -1,14 +1,15 @@
 import type { CurrentConditions } from '../domain/types';
-import { DocLink } from './common/DocLink';
+import type { ReactNode } from 'react';
 import { fmtLimitSpeed, fmtSpeed, round, toSpeed, type SpeedUnit } from '../domain/units';
-import { CITATIONS, EDITABLE_LIMITS, hasWindLimit, isEdited, isOwnLimit, ownLimits, type Thresholds } from '../config/thresholds';
+import { CITATIONS, EDITABLE_LIMITS, isEdited, isOwnLimit, ownLimits, type Thresholds } from '../config/thresholds';
 import { lowerLimitPublished, lowerLimitUnchecked, windBandUse, withNotHere } from '../domain/advisories';
 import { SITE, stationWhere } from '../config/site';
-import { fmtClock } from './format';
+import { DocLink } from './common/DocLink';
+import { describeWind, fmtClock } from './format';
+import { windLimitMarks } from './windLimitMarks';
 import { agoText, overdueReportText } from '../domain/reportAge';
 import { useNow } from '../hooks/useNow';
 import { spreadLabels } from './format';
-import { describeWind } from './format';
 import { SourceLink } from './common/SourceLink';
 import { WaiverSignLink } from './common/WaiverSignLink';
 import { SimTermSegments } from './common/SimTerm';
@@ -18,10 +19,14 @@ import { FORECAST_GUST_COMPARED_HERE, FORECAST_GUST_NOTE } from '../config/forec
 /**
  * Surface wind, against whatever limit a source has actually published for the
  * active profile: the observed half of the Wind card (the maintainer,
- * 2026-12-04: the Wind card and the report under the Winds aloft
- * table said the same thing, so the two cards became one, which leads the
- * page). It draws no card of its own; `WindsAloftPanel` places it above the
- * forecast table and carries the unit switch and the Data line.
+ * 2026-12-04: the Surface wind card rolled into Winds aloft as one card
+ * that leads the Jumpers tab, with "just make the observed visually
+ * distinct from the forcast"). It draws no card of its own:
+ * `WindsAloftPanel` places it above the forecast table and carries the unit
+ * switch, the Data line and the one fold. What sets it apart from the
+ * forecast under it is the band it stands in (`.surface-observed`: the pale
+ * slate and the edge bar the observed row of the Winds aloft table has had
+ * since 2026-12-02, no flag's colour) and the word on its heading.
  *
  * This is the most-read part of the page, and the band is a marker, not a
  * verdict. Only a published limit, or one the reader set as their own, is
@@ -41,9 +46,9 @@ import { FORECAST_GUST_COMPARED_HERE, FORECAST_GUST_NOTE } from '../config/forec
  * threshold, put the claim where it is always readable. A profile whose band
  * leaves a published limit unchecked says so the same way (`windBandCaveat`).
  *
- * The card is the observation and its published limit. The model's winds,
- * 500 ft included, are on the Winds aloft card, which labels them as a
- * forecast for an hour.
+ * This half is the observation and its published limit. The model's winds,
+ * 500 ft included, are the table under it, which is labelled a forecast for
+ * an hour.
  *
  * Limits print through `fmtLimitSpeed`, not `fmtSpeed`: the waiver's top two
  * tiers post ceilings one mph apart, which collide at whole knots.
@@ -85,35 +90,20 @@ export function SurfaceWindObserved({
   // called theirs.
   const windOwn = isOwnLimit(t, 'windCautionKt');
   const gustOwn = isOwnLimit(t, 'gustCautionKt');
-  const hasWind = hasWindLimit(t);
-  // The limits drawn on the bar and checked below it, in that order.
-  const limits: CardLimit[] = [
-    ...(hasWind
-      ? [
-          {
-            label: `${windOwn ? 'Your limit' : 'Caution'} ≥ ${fmtLimitSpeed(t.windCautionKt, unit)}${windEdited ? ' (edited)' : ''}`,
-            // The caution is held to the higher of the two, as its flag is.
-            heldTo: 'wind or gust',
-            markClass: 'band-caution' as const,
-            limitKt: t.windCautionKt,
-            readingKt: speed == null ? null : gust != null ? Math.max(speed, gust) : speed,
-            readingName: 'no wind reported',
-          },
-        ]
-      : []),
-    ...(t.gustCautionKt != null
-      ? [
-          {
-            label: `${gustOwn ? 'Your gust ceiling' : 'Gust ceiling'} ${fmtLimitSpeed(t.gustCautionKt, unit)}${gustEdited ? ' (edited)' : ''}`,
-            heldTo: 'gust',
-            markClass: 'band-gust' as const,
-            limitKt: t.gustCautionKt,
-            readingKt: gust,
-            readingName: 'no gust reported',
-          },
-        ]
-      : []),
-  ];
+  // The limits drawn on the bar and checked below it, in that order: the
+  // profile's (windLimitMarks, the list the Winds aloft card's ticks read
+  // too), each with the reading it is held to.
+  const limits: CardLimit[] = windLimitMarks(t, unit).map((m) =>
+    m.kind === 'wind'
+      ? {
+          ...m,
+          // The caution is held to the higher of the two, as its flag is.
+          heldTo: 'wind or gust',
+          readingKt: speed == null ? null : gust != null ? Math.max(speed, gust) : speed,
+          readingName: 'no wind reported',
+        }
+      : { ...m, heldTo: 'gust', readingKt: gust, readingName: 'no gust reported' },
+  );
   // The note naming the reader's own limits, by the labels Settings and the
   // advisory list use. The figures go in only with no wind reading, when the
   // bar and the limit lines that print them are not shown.
@@ -134,9 +124,11 @@ export function SurfaceWindObserved({
         linkableTerms([caveat.citation]),
       )
     : [];
+  const guidanceText = splitGlossaryTerms(t.windGuidance, linkableTerms([t.windCitation]));
 
-  // Whose limits the bar draws, if any: the profile alone where a source
-  // sets them (the source is named on the citation line).
+  // The profile alone where a source sets its limits; the source is named
+  // on the citation line. On Licensed it says whose limits, if any, the bar
+  // draws, since no source sets one.
   const whose = t.windLimitCitation
     ? label
     : windOwn || gustOwn
@@ -144,30 +136,38 @@ export function SurfaceWindObserved({
       : `${label}, no published limit`;
 
   return (
+    // A div, not a section: the card is a section, and a test that reads a
+    // card up to its first closing tag would stop at this one.
     <div className="surface-observed" role="group" aria-label="Surface wind, observed">
-      <h3 className="surface-observed-title">
-        Surface wind <span className="muted small">{whose}</span>
-      </h3>
+      <WindHalfTitle title="Surface wind" kind="observed" note={whose} />
       {/* What the card is, said first (the maintainer, 2026-10-30: make it
           very clear): KPMV's latest METAR, a measurement at the station
           11.5 mi from the DZ, not a forecast of either place. The forecast
           enters only through the Forecast flag and the hourly chart, which
-          read the NWS gridpoint; the Winds aloft card's Surface row is a
-          forecast too, and says so there. Outside the reading below on
+          read the NWS gridpoint, and the table under this half, whose
+          Surface row is a forecast too and says so there. Outside the reading below on
           purpose: with no wind reported the line still says what the card
           would show. */}
       <p className="wind-observed">
         <strong>Observed</strong> at {station} ({stationWhere('', 'the DZ')})
-        {current ? `, ${fmtClock(current.observedAt)}, ${agoText(current.observedAt, now)}` : ''}
-        {current && current.wind.speedKt != null ? <>: <strong className="wind-observed-reading">{describeWind(current, unit)}</strong></> : ''}. The latest
-        report, not a forecast.
+        {current ? `, ${fmtClock(current.observedAt)}, ${agoText(current.observedAt, now)}` : ''}:{' '}
+        {/* The reading itself, in the line since the card's big figure went
+            (2026-12-04): with its direction, which the old card left to the
+            row under the Winds aloft table. */}
+        {current && speed != null && (
+          <>
+            <strong className="wind-observed-reading">{describeWind(current, unit)}</strong>.{' '}
+          </>
+        )}
+        {current && speed != null ? 'The' : 'the'} latest report, not a forecast.
       </p>
       {/* What a report cannot do, in the card's ordinary type and not the
           small grey of a note (the maintainer, 2026-11-24, after AXIS's
           page said the like in red): it is one moment at another place.
           A caveat about the data, at any wind; no threshold, no verdict. */}
       <p className="wind-report-limit">
-        It is the wind at {station} when it was taken, not a wind changing now or the wind at the DZ.
+        A report is the wind at {station} when it was taken. It cannot show a wind that is changing now, or
+        the wind at the DZ.
       </p>
       {/* The station's own cadence against the report's age, stated and
           left there (reportAge.ts): no colour, and the reading below is
@@ -189,9 +189,9 @@ export function SurfaceWindObserved({
               "watch" marker: the one that used to sit a few knots under this
               was the app's own arithmetic, and putting an unsourced number
               beside sourced ones lent it their authority. */}
-          {/* The bar only where it has a limit to draw against (2026-12-04):
-              with none, the reading is in the line above and a bar with no
-              mark on it says nothing more. */}
+          {/* The bar only where it has a limit to draw against
+              (2026-12-04): with none, the reading is in the line above and
+              a bar with no mark on it says nothing more. */}
           {limits.length > 0 && <WindScale limits={limits} speedKt={speed} gustKt={gust} pct={pct} unit={unit} />}
           {limits.length > 0 && (
             <ul className="wind-checks">
@@ -270,23 +270,43 @@ export function SurfaceWindObserved({
               </>
             ) : (
               <>
-                <strong>No published limit for this profile</strong>: no surface-wind flag under
+                <strong>No published limit for this profile</strong>: no surface-wind flag appears under
                 &ldquo;Flags&rdquo; at any speed. Judging the reading is yours; set your own limit in
-                Settings (foot of the page) to draw one. Source: <SourceLink citation={t.windCitation} />
+                Settings (foot of the page) to draw one.
               </>
             )}
           </p>
-          {/* With limits of the reader's own, the source that says no
-              published limit exists stands apart from the note naming
-              them, so no link sits beside a figure it does not set. */}
-          {(windOwn || gustOwn) && (
-            <p className="muted small">
-              No published ground-wind limit for this profile. Source: <SourceLink citation={t.windCitation} />
-            </p>
-          )}
+          <p className="muted small">
+            <SimTermSegments segments={guidanceText} /> Source: <SourceLink citation={t.windCitation} />
+          </p>
         </>
       )}
     </div>
+  );
+}
+
+/**
+ * The heading of one half of the Wind card: its name, then whether it is
+ * observed or a forecast, said in a word on a chip, then a note. The
+ * observed chip is filled in the band's own slate and the forecast's is an
+ * outline: the two differ by more than a word, and neither is a flag's
+ * colour (the maintainer, 2026-12-04: "just make the observed visually
+ * distinct from the forcast").
+ */
+export function WindHalfTitle({
+  title,
+  kind,
+  note,
+}: {
+  title: string;
+  kind: 'observed' | 'forecast';
+  note?: ReactNode;
+}): JSX.Element {
+  return (
+    <h3 className="wind-half-title">
+      {title} <span className={`wind-half-kind wind-half-${kind}`}>{kind}</span>
+      {note != null && <span className="wind-half-note muted small">{note}</span>}
+    </h3>
   );
 }
 
@@ -296,8 +316,9 @@ export function SurfaceWindObserved({
  * 2026-10-28). One dated reading of the six-month comparison, with its
  * figures and its doc; no colour, no threshold, and it changes nothing that
  * fires. Shown for every profile, since the gust is the same forecast
- * whichever limit reads it. In the Wind card's "Stats for nerds" fold (one
- * fold to a card): a comparison of two sources, which no reading depends on.
+ * whichever limit reads it. In the Wind card's "Stats for nerds" (one fold
+ * to a card; behind a fold since 2026-11-25): a comparison of two sources,
+ * which no reading of the card depends on.
  */
 export function ForecastGustStats({ station = SITE.metarStation.id }: { station?: string }): JSX.Element {
   return (

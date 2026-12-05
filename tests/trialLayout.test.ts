@@ -93,8 +93,9 @@ function bar(props: Partial<Parameters<typeof FlagBar>[0]> = {}): { html: string
   const html = renderToStaticMarkup(
     createElement(FlagBar, { advisories: [wind, forecast], profile: 'Student', hasWindLimit: true, report: REPORT, now: NOW, ...props }),
   );
-  const [closed, opened] = html.split('</summary>');
-  return { html, closed, opened };
+  // The bar's own summary is the first; each flag in the list has one too.
+  const at = html.indexOf('</summary>');
+  return { html, closed: html.slice(0, at), opened: html.slice(at) };
 }
 
 describe('the flag bar', () => {
@@ -135,6 +136,11 @@ describe('the flag bar', () => {
     // their instructor (the maintainer, 2026-12-04).
     const student = bar({ advisories: [], student: true }).closed;
     expect(student).toContain('This is not clearance to jump. Check with your instructor, and follow the drop zone’s guidance and USPA’s Basic Safety Requirements.');
+    // The Pilots list sends nobody to an instructor or their own judgment:
+    // the pilot in command decides, as its own sentence says.
+    const pilots = bar({ advisories: [], forPilots: true }).closed;
+    expect(pilots).toContain('This is not clearance to fly the load.');
+    expect(pilots).not.toContain('Basic Safety Requirements');
     expect(student).not.toContain('is not flagged at any speed');
   });
 

@@ -1,7 +1,7 @@
 import { agoText } from '../domain/reportAge';
 import { SITE } from '../config/site';
 import type { CurrentConditions } from '../domain/types';
-import { compass, fmtSpeed, type SpeedUnit } from '../domain/units';
+import { compass, fmtSpeed, toSpeed, type SpeedUnit } from '../domain/units';
 import { shortHour } from '../domain/localClock';
 import { round } from '../domain/units';
 
@@ -10,7 +10,8 @@ import { round } from '../domain/units';
 export const fmtShortHour = (ms: number): string => shortHour(ms, SITE.timeZone);
 
 /** A report's surface wind in words, one wording for every card that prints
- *  it (Current conditions, Winds aloft): "SSW (200°) 12 kt, gusting 22 kt",
+ *  it as a phrase (Current conditions; the Winds aloft card's row takes the
+ *  same words by the cell, `windCells` below): "SSW (200°) 12 kt, gusting 22 kt",
  *  "Calm", "— (not reported)". A direction of null is "variable" only when
  *  the report says VRB; a direction the feed dropped (IEM's drct missing,
  *  NWS's failing QC) is "direction not reported", since a one-word label
@@ -27,6 +28,56 @@ export function describeWind(c: CurrentConditions, unit: SpeedUnit): string {
         : 'direction not reported';
   const g = gustKt != null ? `, gusting ${fmtSpeed(gustKt, unit)}` : '';
   return `${dir} ${fmtSpeed(speedKt, unit)}${g}`;
+}
+
+/** The same report's wind as the cells of a winds table row (the Winds
+ *  aloft card's observed row, since 2026-12-02): the direction's words in
+ *  the Wind column (the compass point alone since 2026-12-04, its degrees
+ *  being `fromDeg`, which the card prints in a column of their own), the
+ *  steady speed in Speed with the gust apart, and the bearing an arrow can
+ *  be drawn from, null where the report gives none. The words are
+ *  `describeWind`'s, for the same reasons; a missing figure is said in
+ *  words, since a dash in a marked row read as a figure.
+ *
+ *  A speed is its figure and its unit apart (the figure rounded as
+ *  `fmtSpeed` rounds it), so the card can set the speed's and the gust's
+ *  figures to one width and their units under each other (the maintainer,
+ *  2026-12-02).
+ *
+ *  `noGust` is a wind reported without a gust, which the card states as
+ *  "no gust reported", the Wind card's words. Not "no gusts": a
+ *  station reports a gust only when the wind varied by 10 knots or more
+ *  between peaks and lulls (HourlyKey.tsx cites the NWS glossary), so a
+ *  report with no gust is not a steady wind. */
+export interface SpeedParts {
+  value: string;
+  unit: SpeedUnit;
+}
+const speedParts = (kt: number, unit: SpeedUnit): SpeedParts => ({ value: String(round(toSpeed(kt, unit), 0)), unit });
+
+export function windCells(
+  c: CurrentConditions,
+  unit: SpeedUnit,
+): { wind: string; speed: SpeedParts | null; gust: SpeedParts | null; noGust: boolean; fromDeg: number | null } {
+  const { directionDeg, speedKt, gustKt } = c.wind;
+  if (speedKt == null) return { wind: 'Not reported', speed: null, gust: null, noGust: false, fromDeg: null };
+  if (speedKt === 0) return { wind: 'Calm', speed: speedParts(0, unit), gust: null, noGust: false, fromDeg: null };
+  const wind =
+    directionDeg != null
+      ? compass(directionDeg)
+      : /\bVRB\d/.test(c.raw)
+        ? 'Variable'
+        : 'Direction not reported';
+  return {
+    wind,
+    speed: speedParts(speedKt, unit),
+    gust: gustKt != null ? speedParts(gustKt, unit) : null,
+    // A wind with no gust group: said, so the row does not leave a reader
+    // to wonder whether the gust was left off (the maintainer, 2026-12-02).
+    // Not for a calm or a wind not reported, which have said it already.
+    noGust: gustKt == null,
+    fromDeg: directionDeg,
+  };
 }
 
 /** "Fri": the weekday alone, at the drop zone, for the hourly chart's axis

@@ -3,7 +3,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { evaluateAdvisories } from '../src/domain/advisories';
 import { AdvisoryPanel } from '../src/components/AdvisoryPanel';
-import { SurfaceWindObserved as SurfaceWindPanel } from '../src/components/SurfaceWindPanel';
+import { SurfaceWindObserved } from '../src/components/SurfaceWindPanel';
 import { SettingsPanel } from '../src/components/SettingsPanel';
 import { HourlyLegend } from '../src/components/common/HourlyChart';
 import { VISIBILITY_ROW, VISIBILITY_ROWS,
@@ -84,7 +84,7 @@ describe('own limits on Licensed', () => {
   });
 
   const card = (t: Thresholds) =>
-    html(createElement(SurfaceWindPanel, { current: at(18, 22).current, thresholds: t, label: 'Licensed', unit: 'kt' }));
+    html(createElement(SurfaceWindObserved, { current: at(18, 22).current, thresholds: t, label: 'Licensed', unit: 'kt' }));
   /** The card's note on what this dashboard does, the paragraph before the
    *  BSR's guidance. */
   const ownNote = (h: string) => /<p class="muted small"><strong>No published limit for this profile[\s\S]*?<\/p>/.exec(h)?.[0] ?? '';
@@ -106,7 +106,7 @@ describe('own limits on Licensed', () => {
 
   it('names the figures in the note even with no wind reading', () => {
     const noWind = html(
-      createElement(SurfaceWindPanel, { current: null, thresholds: own({ windCautionKt: 15 }), label: 'Licensed', unit: 'kt' }),
+      createElement(SurfaceWindObserved, { current: null, thresholds: own({ windCautionKt: 15 }), label: 'Licensed', unit: 'kt' }),
     );
     expect(ownNote(noWind)).toContain('Your wind limit (15 kt) comes from Settings, not a published source');
   });

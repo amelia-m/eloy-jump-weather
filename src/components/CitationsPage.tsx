@@ -60,7 +60,7 @@ const HEURISTICS: Heuristic[] = [
     id: 'B1',
     what: 'Licensed surface-wind bar scale',
     value: '25 kt',
-    where: 'Wind card, Licensed — sets where the bar tops out. No flag, no band.',
+    where: 'Wind card, Licensed with a gust ceiling of your own and no wind limit: sets where the bar tops out. No flag, no band. (With no limit set the card draws no bar.)',
   },
 ];
 

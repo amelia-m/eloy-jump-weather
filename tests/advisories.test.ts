@@ -5,7 +5,7 @@ import { evaluateAdvisories } from '../src/domain/advisories';
 import { AdvisoryPanel } from '../src/components/AdvisoryPanel';
 import { CeilingSkyPanel } from '../src/components/CeilingSkyPanel';
 import { MetarPanel } from '../src/components/MetarPanel';
-import { SurfaceWindObserved as SurfaceWindPanel } from '../src/components/SurfaceWindPanel';
+import { SurfaceWindObserved } from '../src/components/SurfaceWindPanel';
 import { SettingsPanel } from '../src/components/SettingsPanel';
 import {
   CITATIONS,
@@ -446,7 +446,7 @@ describe('flags whose trigger no published source sets', () => {
  * no USPA limit binds a licensed jumper, and both bands it used to fire on
  * (17 kt watch, 25 kt caution) were this dashboard's own. Nothing published
  * sets a surface-wind trigger for licensed jumpers, so no surface-wind flag
- * fires for them at any speed. The Surface wind card still prints the reading
+ * fires for them at any speed. The Wind card still prints the reading
  * and says it has no sourced limit to draw — the reader judges it. */
 describe('surface wind where no published limit exists (licensed)', () => {
   const winds: Array<[number | null, number | null]> = [
@@ -514,7 +514,8 @@ describe('citations that name a regulation', () => {
     it('by visibility: the reading against the lowest row of 105.17, and 105.17 linked', () => {
       const a = fc(normalizeMetar({ ...METAR_FIXTURE[0], visib: 2 }));
       expect(a?.value).toContain('IFR');
-      expect(a?.guidance).toContain('Visibility 2 SM is under 3 SM, the lowest flight visibility in any row of 14 CFR 105.17’s table');
+      expect(a?.guidance).toContain('Visibility 2 SM is under 3 SM.');
+      expect(a?.guidance).toContain('3 SM is the lowest row of 14 CFR 105.17’s table, which has no airspace column.');
       expect(a?.guidance).not.toMatch(/opening altitude/);
       expect(a?.citations.slice(2)).toEqual([CITATIONS.far10517]);
     });
@@ -527,7 +528,14 @@ describe('citations that name a regulation', () => {
       });
       const a = fc(current);
       expect(a?.value).toContain('IFR');
-      expect(a?.guidance).toContain('The ceiling at 800 ft AGL is under 2,000 ft AGL, the lowest minimum container opening altitude in BSR 2-1 I');
+      // The lowest altitude 2-1 I lets anyone open at, and the students'
+      // own beside it (the maintainer, 2026-12-04: "student opening minimum
+      // is higher").
+      expect(a?.guidance).toContain('The ceiling at 800 ft AGL is under 2,000 ft, the lowest opening altitude (students and A license: 3,000 ft).');
+      // Whose figures they are follows, with what follows from them.
+      expect(a?.guidance).toContain(
+        '2,000 ft AGL is the lowest minimum container opening altitude in BSR 2-1 I, and 3,000 ft its minimum for students and A-license holders. Every canopy opens above a ceiling under the lowest;',
+      );
       expect(a?.guidance).toContain('into or through a cloud');
       expect(a?.guidance).not.toMatch(/Visibility \d/);
       expect(a?.guidance).not.toMatch(/gaps/);
@@ -544,7 +552,7 @@ describe('citations that name a regulation', () => {
       const a = fc(current);
       expect(a?.value).toContain('LIFR');
       expect(a?.guidance).toContain('Visibility 1/2 SM is under 3 SM');
-      expect(a?.guidance).toContain('The ceiling at 400 ft AGL is under 2,000 ft AGL');
+      expect(a?.guidance).toContain('The ceiling at 400 ft AGL is under 2,000 ft, the lowest opening altitude');
       expect(a?.guidance).toContain('A broken ceiling has gaps');
     });
 
@@ -608,7 +616,7 @@ const markup = (el: Parameters<typeof renderToStaticMarkup>[0]): string =>
 
 const windPanel = (t: Thresholds, label: string, unit: SpeedUnit, current: unknown): string =>
   markup(
-    createElement(SurfaceWindPanel, {
+    createElement(SurfaceWindObserved, {
       current: current as never,
       thresholds: t,
       label,
@@ -644,9 +652,12 @@ describe('an empty advisory list is not an all-clear', () => {
     // The clause that keeps the empty state a statement about the app rather
     // than about the weather, plus where the reader goes for the number.
     expect(html).toContain('Surface wind is never flagged on the Licensed profile');
-    expect(html).toContain('Wind card');
+    expect(html).toContain('read the speed on the Wind card');
     expect(html).toContain('not clearance to jump');
+    // Who decides, after that (the maintainer, 2026-12-04): a licensed
+    // jumper is sent to their own judgment, not to an instructor.
     expect(html).toContain('Use your own judgment, and follow the drop zone’s guidance and USPA’s Basic Safety Requirements.');
+    expect(html).not.toContain('Check with your instructor');
   });
 
   it('adds the clause only where no published limit exists', () => {
@@ -664,6 +675,7 @@ describe('an empty advisory list is not an all-clear', () => {
     expect(html).not.toContain('never flagged');
     expect(html).toContain('not clearance to jump');
     expect(html).toContain('Check with your instructor, and follow the drop zone’s guidance and USPA’s Basic Safety Requirements.');
+    expect(html).not.toContain('Use your own judgment');
   });
 
   it('carries the licensed profile’s sourced absence of a limit on the Wind card at any speed', () => {
@@ -676,7 +688,7 @@ describe('an empty advisory list is not an all-clear', () => {
     for (const current of [gale, normalizeMetar({ ...METAR_FIXTURE[0], wspd: 3, wgst: null }), null]) {
       const html = windPanel(DEFAULT_THRESHOLDS.licensed, 'Licensed', 'kt', current);
       expect(html).toContain('No published limit for this profile');
-      expect(html).toContain('no surface-wind flag under');
+      expect(html).toContain('no surface-wind flag appears under');
       // The BSR cited for the ABSENCE of a limit, reachable as a link.
       expect(html).toContain(CITATIONS.uspaLicensedWinds.url);
     }
@@ -875,8 +887,10 @@ describe('a live observation whose API decode is empty', () => {
     const g = evaluateAdvisories(snapshot({ current: overcast }), DEFAULT_THRESHOLDS.student, now).find(
       (a) => a.id === 'overcast',
     )!.guidance;
+    // The rule first (the sentence the list keeps in view), then the
+    // clearances, then the report's own words.
     expect(g).toBe(
-      'Overcast (OVC) layer reported at 2,700 ft above KPMV. 14 CFR 105.17 bars parachute operations into or through a cloud, and requires staying at least 500 ft below cloud under 10,000 ft MSL, 1,000 ft at or above (the field is at 1,182 ft MSL).',
+      '14 CFR 105.17 bars parachute operations into or through a cloud. It requires staying at least 500 ft below cloud under 10,000 ft MSL, 1,000 ft at or above (the field is at 1,182 ft MSL). The overcast (OVC) layer was reported at 2,700 ft above KPMV.',
     );
     // 105.17 is about any cloud: a lower broken layer is named beside it.
     const layered = evaluateAdvisories(
@@ -885,7 +899,8 @@ describe('a live observation whose API decode is empty', () => {
       now,
     ).find((a) => a.id === 'overcast')!;
     expect(layered.value).toBe('Overcast at 3,500 ft AGL');
-    expect(layered.guidance).toContain('Overcast (OVC) layer reported at 3,500 ft above KPMV; the lowest cloud reported is BKN at 1,500 ft.');
+    expect(layered.guidance).toContain('The lowest cloud reported is BKN at 1,500 ft, under the overcast.');
+    expect(layered.guidance).toContain('The overcast (OVC) layer was reported at 3,500 ft above KPMV.');
     expect(g).not.toMatch(/solid|no gaps/i);
     const flag = evaluateAdvisories(snapshot({ current: overcast }), DEFAULT_THRESHOLDS.student, now).find(
       (a) => a.id === 'overcast',
@@ -898,7 +913,8 @@ describe('a live observation whose API decode is empty', () => {
       now,
     ).find((a) => a.id === 'overcast');
     expect(blind?.value).toBe('Overcast, base not reported');
-    expect(blind?.guidance).toMatch(/^Overcast \(OVC\) layer reported at KPMV, its base not measured\. 14 CFR/);
+    expect(blind?.guidance).toMatch(/^14 CFR 105\.17 bars parachute operations into or through a cloud\./);
+    expect(blind?.guidance).toMatch(/The overcast \(OVC\) layer was reported at KPMV, its base not measured\.$/);
     expect(blind?.guidance).not.toMatch(/[Cc]ompare/);
   });
 
@@ -997,7 +1013,7 @@ describe('a limit edited in Settings is not presented as the published one', () 
     );
   });
 
-  it('marks an edited figure on the Surface wind card and names the published ones beside the link', () => {
+  it('marks an edited figure on the Wind card and names the published ones beside the link', () => {
     const tier = resolveThresholds('waiver:0-5');
     const plain = windPanel(withOverrides(tier), 'Waiver', 'kt', windy);
     expect(plain).not.toContain('edited');
@@ -1127,20 +1143,23 @@ describe('the 105.17 row the visibility flag uses', () => {
     expect(v?.guidance).toContain('at or above 8,818 ft AGL is in the 5 SM row');
   });
 
-  it('on both rows, flags below 5 SM, names each row’s jump and the DZ fact, and the value says which rows the reading is under', () => {
+  itLspc('on both rows, flags below 5 SM, names each row’s jump and the DZ fact, and the value says which rows the reading is under', () => {
     // The maintainer's answer to A8, 2026-10-31: the rows are MSL, a
     // full-altitude exit from this DZ is in the 5 SM row, a hop-and-pop
     // well under it. The value is a comparison of the reading with the two
     // figures, the guidance the standing text.
     expect(flag(5, at('both'))).toBeUndefined();
     const between = flag(4, at('both'));
-    expect(between?.value).toBe('4 SM, under the 5 SM row, at or above the 3 SM row');
+    // Each minimum by its figure and the exits it is for (the maintainer,
+    // 2026-12-04: "improve the 'under both rows' language to be clearer").
+    expect(between?.value).toBe('4 SM, under the 5 SM minimum for exits at or above 8,818 ft AGL');
     expect(between?.guidance).toBe(`${VISIBILITY_RULE} This flag ${HOLDS.both}`);
     expect(HOLDS.both).toContain(HOP_AND_POP_FACT.sentence);
-    expect(flag(2, at('both'))?.value).toBe('2 SM, under both rows');
+    expect(flag(2, at('both'))?.value).toBe('2 SM, under the 3 SM minimum for any exit altitude');
     // In the METAR's fractions, not a decimal (fmtVisibilitySm).
-    expect(flag(2.5, at('both'))?.value).toBe('2 1/2 SM, under both rows');
-    expect(flag(3, at('both'))?.value).toBe('3 SM, under the 5 SM row, at or above the 3 SM row');
+    expect(flag(2.5, at('both'))?.value).toBe('2 1/2 SM, under the 3 SM minimum for any exit altitude');
+    // Exactly 3 SM is not under the 3 SM minimum.
+    expect(flag(3, at('both'))?.value).toBe('3 SM, under the 5 SM minimum for exits at or above 8,818 ft AGL');
     // An edited figure names no row and says which rows nothing.
     expect(flag(4, at('both', 7))?.value).toBe('4 SM');
     expect(visibilityRowsUnder(at('both', 7), 2)).toBeNull();

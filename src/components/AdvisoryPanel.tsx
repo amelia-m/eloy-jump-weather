@@ -1,6 +1,6 @@
-import { whoDecides } from './flagWords';
 import type { Advisory } from '../domain/types';
-import { LEVEL_LABEL } from '../domain/advisories';
+import { whoDecides } from './flagWords';
+import { LEVEL_LABEL, guidanceParts } from '../domain/advisories';
 import { Panel } from './common/Panel';
 import { SourceLinks } from './common/SourceLinks';
 import { SourceLink } from './common/SourceLink';
@@ -65,8 +65,8 @@ export function AdvisoryPanel({
   advisories: Advisory[];
   /** Active wind-limit profile, as shown on the header control ("Licensed"). */
   profile: string;
-  /** A student profile (the BSR's or a waiver tier): the list then points
-   *  the reader to their instructor (`whoDecides`). */
+  /** A student profile (the BSR's or a waiver tier): the empty list then
+   *  sends the reader to their instructor (`whoDecides`). */
   student?: boolean;
   /** Whether the profile has a surface-wind limit, published or the
    *  reader's own (`hasWindLimit` in thresholds.ts) — i.e. whether a
@@ -108,18 +108,27 @@ export function AdvisoryPanel({
           DATA_SOURCES.computed,
         ]}
       />
-      . Guidance sources are linked on each flag above.
+      . Each flag’s sources open from it, under “Details and sources”.
     </>
   );
   // Each flag's guidance is a plain string from the domain; a glossary term
   // in it is linked at its first use in the list, not once per flag, and
   // never in a flag that already cites the document the term names (the
   // student wind flag's "BSR" sits beside its SIM 2-1 link).
+  //
+  // Each guidance is drawn in two parts (guidanceParts; the maintainer,
+  // 2026-12-04): its lead, the rule in a sentence, in view, and the rest
+  // under "Details". The two go through the linker one after the other, so
+  // "first use in the list" still reads top to bottom.
+  const parts = advisories.map(guidanceParts);
   const guidance = splitGlossaryTermsAcross(
-    advisories.map((a) => ({
-      text: a.guidance,
-      skip: GLOSSARY_KEYS.filter((k) => citesTerm(k, a.citations)),
-    })),
+    advisories.flatMap((a, i) => {
+      const skip = GLOSSARY_KEYS.filter((k) => citesTerm(k, a.citations));
+      return [
+        { text: parts[i]!.lead, skip },
+        { text: parts[i]!.rest, skip },
+      ];
+    }),
     GLOSSARY_KEYS,
   );
   return (
@@ -202,20 +211,46 @@ export function AdvisoryPanel({
                     From the {fmtClock(report.observedAt)} report, {agoText(report.observedAt, now)}.
                   </p>
                 )}
-                <p className="advisory-guidance">
-                  <SimTermSegments segments={guidance[i]} />
-                </p>
-                <div className="advisory-cite">
-                  {a.citations.length > 1 ? 'Sources: ' : 'Source: '}
-                  {a.citations.map((c, j) => (
-                    // Keyed by position, not URL: two citations can share one
-                    // (2-1 H backs both wind-limit claims).
-                    <span key={j}>
-                      {j > 0 && ' · '}
-                      <SourceLink citation={c} />
-                    </span>
-                  ))}
-                </div>
+                {/* A flag whose figure line already says the comparison (the
+                    visibility flag's) has no sentence here. */}
+                {parts[i]!.lead !== '' && (
+                  <p className="advisory-guidance">
+                    <SimTermSegments segments={guidance[2 * i]} />
+                  </p>
+                )}
+                {/* One fold a flag: the fuller account of its rule (how the
+                    flag holds the reading to it, the DZ's facts, the
+                    neighbouring rules) and the links to its sources. The
+                    links were under the fold, in view, for a day; the
+                    maintainer, 2026-12-04: "consider moving source links
+                    into the hidden sections?", with the cards still a wall
+                    of text. The control says they are there, every flag
+                    has it, and the rule's own sentence above it names its
+                    source or its figure: the reader is one tap from the
+                    link, as from the trial layout's flag bar. */}
+                <details className="advisory-more">
+                  {/* Named for a screen reader, which meets one a flag. */}
+                  <summary className="small">
+                    {a.citations.length > 1 ? 'Details and sources' : 'Details and source'}
+                    <span className="sr-only">: {a.metric}</span>
+                  </summary>
+                  {parts[i]!.rest !== '' && (
+                    <p className="advisory-guidance">
+                      <SimTermSegments segments={guidance[2 * i + 1]} />
+                    </p>
+                  )}
+                  <div className="advisory-cite">
+                    {a.citations.length > 1 ? 'Sources: ' : 'Source: '}
+                    {a.citations.map((c, j) => (
+                      // Keyed by position, not URL: two citations can share
+                      // one (2-1 H backs both wind-limit claims).
+                      <span key={j}>
+                        {j > 0 && ' · '}
+                        <SourceLink citation={c} />
+                      </span>
+                    ))}
+                  </div>
+                </details>
               </li>
             ))}
           </ul>

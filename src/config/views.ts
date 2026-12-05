@@ -43,7 +43,7 @@ export type CardId =
   | 'canopyRisk';
 
 export const VIEW_CARDS: Readonly<Record<View, readonly CardId[]>> = {
-  // The Wind card first (the maintainer, 2026-12-04: the Wind card
+  // The Wind card first (the maintainer, 2026-12-04: the Surface wind card
   // rolled into Winds aloft, which leads): the observed ground wind against
   // its limit, the reading the day's first decision turns on (2026-10-10),
   // then the forecast winds through the climb and freefall. Drift directly

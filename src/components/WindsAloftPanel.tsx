@@ -1,19 +1,24 @@
 import { useState, type ReactNode } from 'react';
-import type { WindsAloftLevel, WindsAloftSource, WindsAloftValidity, WindsMethod } from '../domain/types';
+import type { CurrentConditions, WindsAloftLevel, WindsAloftSource, WindsAloftValidity, WindsMethod } from '../domain/types';
 import { compass, fmtSpeed, fmtTemp, type SpeedUnit, type TempUnit } from '../domain/units';
 import { windsAloftTop } from '../domain/windsAloft';
-import { SITE, WINDS_ALOFT_LEVELS_AGL } from '../config/site';
+import { TEMP_SCALE_STOPS, tempColour, tempScaleGradient, tempScalePercent } from '../domain/tempScale';
+import { SPEED_BAR_FULL_KT, shortAltitude, speedBarOver, speedBarPercent } from '../domain/aloftTable';
+import { SITE, WINDS_ALOFT_LEVELS_AGL, stationWhere } from '../config/site';
 import { DATA_SOURCES, OBSERVATION_SOURCES, windsAloftSourceInUse } from '../config/sources';
 import { SourceLinks } from './common/SourceLinks';
-import { ForecastGustStats } from './SurfaceWindPanel';
+import { ForecastGustStats, WindHalfTitle } from './SurfaceWindPanel';
 import { FallbackSources } from './common/FallbackSources';
-import { CITATIONS } from '../config/thresholds';
+import { CITATIONS, type Thresholds } from '../config/thresholds';
+import { agoText } from '../domain/reportAge';
 import { useNow } from '../hooks/useNow';
 import { Panel } from './common/Panel';
 import { NerdStats } from './common/NerdStats';
 import { SourceLink } from './common/SourceLink';
 import { SimTerm } from './common/SimTerm';
 import { ForecastHourNav, type WindsHourNav } from './common/ForecastHourNav';
+import { fmtClock, windCells } from './format';
+import { windLimitMarks, type WindLimitMark } from './windLimitMarks';
 
 /** Altitudes (ft AGL) shown when the card is collapsed. LSPC jumps top out
  *  around 10,000 ft, so the default view stops there and keeps the low levels
@@ -46,6 +51,8 @@ export function WindsAloftPanel({
   onMethodChange,
   schulzeAvailable = false,
   schulzeGroundFtMsl = null,
+  observed: report = null,
+  limits = null,
   surface = null,
 }: {
   levels: WindsAloftLevel[];
@@ -73,13 +80,30 @@ export function WindsAloftPanel({
   /** The ground Mark Schulze's altitudes count from, ft MSL (useWindsHour);
    *  null where it is not known. */
   schulzeGroundFtMsl?: number | null;
+  /** KPMV's latest report, shown as a marked row at the foot of the table,
+   *  the one measured figure beside the forecast (the maintainer,
+   *  2026-10-30; a row since 2026-12-02); null until
+   *  it has loaded, or in a test that has none. */
+  observed?: CurrentConditions | null;
+  /** The profile's limits, whose wind limit and gust ceiling are ticked on
+   *  the surface rows' bars (the maintainer, 2026-12-04). Null where the
+   *  tab takes no profile (Pilots), and in a test that has none. */
+  limits?: Thresholds | null;
   /** The observed surface wind with its limits (`SurfaceWindObserved`),
-   *  drawn first: since 2026-12-04 the Wind card is this card's top
-   *  half (the maintainer: the two said the same thing). Null in a test
-   *  of the table alone. */
+   *  drawn first: since 2026-12-04 the Surface wind card is this card's
+   *  top half on the Jumpers tab, and the card is then called "Wind" (the
+   *  maintainer). With it the report is not drawn under the table,
+   *  whatever `observed` holds: the row would say the same thing a second
+   *  time, so the ticks on that row's bars are drawn only where a caller
+   *  passes `observed` and `limits` with no `surface`, which the app does
+   *  on neither tab today. Null on the Pilots tab, which keeps the table
+   *  as it was, and in a test of the table alone. */
   surface?: ReactNode;
 }): JSX.Element {
   const [expanded, setExpanded] = useState(false);
+  // With the observed half at the card's top the report is not drawn a
+  // second time under the table, whatever is passed.
+  const observed = surface == null ? report : null;
   // The table on screen is his way only when asked for AND this hour has it;
   // otherwise useWindsHour passed the default through, and the text must say
   // so whatever the stored setting.
@@ -113,10 +137,115 @@ export function WindsAloftPanel({
   const top = windsAloftTop(levels, WINDS_ALOFT_LEVELS_AGL);
   const collapsedTopFtAgl =
     collapsedLevels.length > 0 ? Math.max(...collapsedLevels.map((l) => l.altitudeFtAgl)) : null;
+  const observedCells = observed ? windCells(observed, unit) : null;
+  // The drift arrow, beside the direction it is drawn from (the maintainer,
+  // 2026-12-03; it had a column of its own at the row's end). The words say
+  // where the wind is from and the arrow where it pushes, as the note under
+  // the table says: the two point opposite ways on purpose.
+  const driftArrow = (fromDeg: number): JSX.Element => (
+    <span className="aloft-arrow" style={{ transform: `rotate(${(fromDeg + 180) % 360}deg)` }} aria-hidden>
+      ↑
+    </span>
+  );
+  // The profile's wind limits, ticked on the bars of the rows a ground-wind
+  // limit is about (the maintainer, 2026-12-04: "the bars on the observed
+  // and surface rows should show the limits on the bar when in student
+  // mode"): the report's speed and gust, and the forecast's Surface row.
+  // The same limits, in the same words and colours, as the bar of the
+  // card's observed half. The wind limit is held to the higher of wind and gust, so
+  // it is ticked on every one of those bars; the gust ceiling is held to
+  // the gust, so on the gust's bar alone. Not on the Surface row of the "As
+  // Schulze" view: that row is his line through pressure levels read at
+  // 0 ft, a wind a couple of hundred feet up
+  // (docs/markschulze-altitude-reference.md), and a ground-wind limit is
+  // not about it.
+  const limitMarks = limits ? windLimitMarks(limits, unit) : [];
+  const windMarks = limitMarks.filter((m) => m.kind === 'wind');
+  // A wind speed as a length, in the column after its figure (the
+  // maintainer, 2026-12-04; src/domain/aloftTable.ts has why it is a
+  // neutral bar on a fixed scale and not a colour). Hidden from a screen
+  // reader with its column: the figure beside it says the same, and the
+  // limits are in words under the table and in the card's observed half.
+  const speedBar = (speedKt: number | null | undefined, marks: readonly WindLimitMark[] = []): JSX.Element => (
+    <td className="aloft-bar-cell" aria-hidden="true">
+      {speedKt != null && (
+        <span className="speed-bar">
+          <span style={{ width: `${speedBarPercent(speedKt).toFixed(1)}%` }} />
+          {marks.map((m) => (
+            <i key={m.kind} className={`speed-tick speed-tick-${m.kind} ${m.markClass}`} style={{ left: `${speedBarPercent(m.limitKt).toFixed(1)}%` }} />
+          ))}
+          {/* A wind past the bar's end: the bar is full and says so with
+              a ">" on its end, in the text's own colour (aloftTable.ts
+              has why not a "!" or another colour). */}
+          {speedBarOver(speedKt) && <b className="speed-over">&gt;</b>}
+        </span>
+      )}
+    </td>
+  );
+  // An altitude in thousands, "10k", its unit in the column's heading (her
+  // word the same day, to make the bars room). Spoken in full: "10k" under
+  // a heading is plain to the eye and not to a screen reader.
+  const altitude = (ftAgl: number): JSX.Element => (
+    <>
+      <span aria-hidden="true">{shortAltitude(ftAgl)}</span>
+      <span className="sr-only">{fmtFt(ftAgl)}</span>
+    </>
+  );
+  // The surface, as the Alt column prints it: "Sfc" (the maintainer,
+  // 2026-12-04: it was the widest thing in the column once the altitudes
+  // were in thousands, and the bars get its room). Spoken, and shown on a
+  // pointer's hover, in full; the notes under the table still say "the
+  // Surface row", which the full word answers to.
+  const sfcLabel = (
+    <>
+      <span aria-hidden="true" title="Surface">
+        Sfc
+      </span>
+      <span className="sr-only">Surface</span>
+    </>
+  );
+  // Which bars on screen carry a tick, for the key's second line: it names
+  // a limit only where its tick is drawn. The gust ceiling's is on the
+  // gust's bar alone, so a report with no gust has none to name.
+  const forecastSurfaceTicked = !schulzeView && windMarks.length > 0 && shown.some((l) => l.altitudeFtAgl === 0);
+  const gustBarTicked = limitMarks.length > 0 && observedCells?.gust != null;
+  const observedTicked = (windMarks.length > 0 && observedCells?.speed != null) || gustBarTicked;
+  const namedMarks = limitMarks.filter((m) => (m.kind === 'wind' ? forecastSurfaceTicked || observedTicked : gustBarTicked));
+  // A direction in two cells: the compass point, the drift arrow before it,
+  // and the degrees in a column of their own, right aligned in digits of
+  // one width so they line up down the table (the maintainer, 2026-12-04,
+  // of a screenshot: "make the degrees a separate column so they line up
+  // and consider dropping the parentheses"; it was one cell, "WSW (239°)",
+  // whose degrees started wherever the word ended).
+  const direction = (fromDeg: number): JSX.Element => (
+    <>
+      <td className="aloft-dir">
+        <span className="aloft-wind">
+          {driftArrow(fromDeg)}
+          <span>{compass(fromDeg)}</span>
+        </span>
+      </td>
+      <td className="aloft-deg">{fromDeg}°</td>
+    </>
+  );
+  const anyTemp = levels.some((l) => l.tempC != null) || observed?.tempC != null;
+  // The speed's and the gust's figures share the wider one's width, right
+  // aligned, so "5 kt" over "12 kt" still sets kt under kt (the maintainer,
+  // 2026-12-02). Only where there is a gust: a lone speed stays flush left
+  // as the forecast rows' are.
+  const figureCh = observedCells?.gust ? Math.max(observedCells.speed?.value.length ?? 0, observedCells.gust.value.length) : null;
+  const figure = (s: { value: string; unit: string }) => (
+    <>
+      <span className={figureCh != null ? 'aloft-figure' : undefined} style={figureCh != null ? { minWidth: `${figureCh}ch` } : undefined}>
+        {s.value}
+      </span>{' '}
+      {s.unit}
+    </>
+  );
   return (
     <Panel
-      title="Wind"
-      subtitle="observed at the surface, forecast aloft"
+      title={surface != null ? 'Wind' : 'Winds aloft'}
+      subtitle={surface != null ? 'observed at the surface, forecast aloft' : 'freefall drift / spot'}
       footer={
         <>
           <FallbackSources
@@ -124,9 +253,12 @@ export function WindsAloftPanel({
             usual={[DATA_SOURCES.openMeteo]}
             withUsual={[DATA_SOURCES.markschulze]}
           />
+          {/* The observed half's sources, which were the Surface wind
+              card's Data line. */}
           {surface != null && (
             <>
-              {' '}· observed: <SourceLinks sources={OBSERVATION_SOURCES} />
+              {' '}
+              · observed: <SourceLinks sources={OBSERVATION_SOURCES} />
             </>
           )}
         </>
@@ -137,9 +269,9 @@ export function WindsAloftPanel({
       onTempUnitChange={onTempUnitChange}
     >
       {surface}
-      <h3 className="surface-observed-title">
-        Winds aloft <span className="muted small">forecast, freefall drift and spot</span>
-      </h3>
+      {/* Under the observed half, the forecast says it is one on its
+          heading, outside the band the observation stands in. */}
+      {surface != null && <WindHalfTitle title="Winds aloft" kind="forecast" note="freefall drift / spot" />}
       {levels.length > 0 && (
         <>
           {validMs != null ? (
@@ -197,39 +329,149 @@ export function WindsAloftPanel({
           )}
         </p>
       ) : (
+        <div className="aloft-wrap">
         <table className="aloft-table">
           <thead>
             <tr>
-              <th>Alt (AGL)</th>
-              <th>Wind</th>
+              {/* Two lines, the unit under the word: on one, or as "Alt
+                  (ft AGL)", the heading was the column's widest thing and
+                  set its width over every "10k" under it. */}
+              <th>
+                Alt
+                <br />
+                ft{'\u00a0'}AGL
+              </th>
+              <th colSpan={2}>Wind</th>
               <th>Speed</th>
+              <th className="aloft-bar-cell" aria-hidden="true" />
               <th>Temp</th>
-              <th aria-label="drift" />
             </tr>
           </thead>
           <tbody>
             {[...shown].reverse().map((l) => (
               <tr key={l.altitudeFtAgl}>
-                <td>{l.altitudeFtAgl === 0 ? 'Surface' : `${l.altitudeFtAgl.toLocaleString()} ft`}</td>
-                <td>
-                  {compass(l.directionDeg)} ({l.directionDeg}°)
-                </td>
-                <td>{fmtSpeed(l.speedKt, unit)}</td>
-                <td>{l.tempC != null ? fmtTemp(l.tempC, tempUnit) : '—'}</td>
-                <td>
-                  <span
-                    className="aloft-arrow"
-                    style={{ transform: `rotate(${(l.directionDeg + 180) % 360}deg)` }}
-                    aria-hidden
-                  >
-                    ↑
-                  </span>
+                <td>{l.altitudeFtAgl === 0 ? sfcLabel : altitude(l.altitudeFtAgl)}</td>
+                {direction(l.directionDeg)}
+                <td className="aloft-speed">{fmtSpeed(l.speedKt, unit)}</td>
+                {speedBar(l.speedKt, l.altitudeFtAgl === 0 && !schulzeView ? windMarks : [])}
+                <td className="aloft-temp" style={l.tempC != null ? { color: tempColour(l.tempC) } : undefined}>
+                  {l.tempC != null ? fmtTemp(l.tempC, tempUnit) : '\u2014'}
                 </td>
               </tr>
             ))}
           </tbody>
+          {/* The measurement beside the forecast (the maintainer, 2026-10-30:
+              put KPMV's observation where the forecast is read). It is the
+              one measured figure on this card, from another place and time
+              than the table's Surface row, so its heading says the station,
+              its distance from the DZ, the report's time, and that it is a
+              report. Since 2026-12-02 (her word, of a screenshot: "more
+              similar format to the rows above but separate it visually")
+              the figures sit in the table's own columns, in a body of their
+              own under a heading in capitals, on a lighter band (app.css,
+              `.aloft-observed`: no flag's colour, since a colour here would
+              read as a judgement on the wind). It was a sentence under the
+              table. On the Jumpers tab the report, with its limits, is the
+              card's top half instead (`surface`), and this body is not
+              drawn. */}
+          {observed && observedCells && (
+            <tbody className="aloft-observed">
+              <tr className="aloft-observed-head">
+                <th colSpan={6} scope="rowgroup">
+                  {/* Two short lines (her words the same day: "Break up this
+                      text" of the first version's one run of it, then, of
+                      the caveat as a third line, "(report, not forecast)"
+                      to the right of the heading): what it is and that it
+                      is a report, then where and when. */}
+                  <span className="aloft-observed-span">
+                    <span className="aloft-observed-line">
+                      <strong>Observed at {observed.station}</strong>{' '}
+                      <span className="aloft-observed-kind">(report, not forecast)</span>
+                    </span>{' '}
+                    <span className="aloft-observed-line">
+                      {stationWhere('', 'the DZ')} ·{' '}
+                      {fmtClock(observed.observedAt)} · {agoText(observed.observedAt, now)}
+                    </span>
+                  </span>
+                </th>
+              </tr>
+              <tr>
+                <td>{sfcLabel}</td>
+                {/* A direction in the forecast rows' two cells; with none
+                    (a calm, a variable wind, one not reported) the words
+                    take both. */}
+                {observedCells.fromDeg != null ? (
+                  direction(observedCells.fromDeg)
+                ) : (
+                  <td colSpan={2}>{observedCells.wind}</td>
+                )}
+                <td className="aloft-speed">{observedCells.speed && figure(observedCells.speed)}</td>
+                {speedBar(observedCells.speed ? observed.wind.speedKt : null, windMarks)}
+                <td className="aloft-temp" style={observed.tempC != null ? { color: tempColour(observed.tempC) } : undefined}>
+                  {observed.tempC != null ? fmtTemp(observed.tempC, tempUnit) : 'Not reported'}
+                </td>
+              </tr>
+              {/* The gust on a row of its own: in the Speed cell, after the
+                  speed, it widened that column and wrapped every forecast
+                  row's wind on a phone. Its word is at the right of the
+                  Wind column and its figure in the Speed column, under the
+                  speed's, so the two read "gusting 22 kt" with kt under kt
+                  (it was one phrase from the Speed column's edge, its unit
+                  well right of the speed's). */}
+              {observedCells.gust && (
+                <tr className="aloft-observed-gust">
+                  <td />
+                  <td colSpan={2} className="aloft-observed-gust-label">
+                    gusting
+                  </td>
+                  <td className="aloft-speed">{figure(observedCells.gust)}</td>
+                  {speedBar(observed.wind.gustKt, limitMarks)}
+                  <td />
+                </tr>
+              )}
+              {/* A wind with no gust in the report says so, in the gust's
+                  place (the maintainer, 2026-12-02, of a live row that
+                  showed a speed and nothing under it: "this should indicate
+                  no gusts observed if that's the case"). The report's fact,
+                  in the limit lines' words: "no gust reported". */}
+              {observedCells.noGust && (
+                <tr className="aloft-observed-gust">
+                  <td colSpan={3} />
+                  <td colSpan={3} className="aloft-observed-nogust">
+                    <span className="aloft-observed-span">no gust reported</span>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          )}
         </table>
+          {/* The bars' key, in view like the colours': what a bar is, where
+              it ends, and that it marks nothing. Inside the table's wrapper,
+              so it goes when a card too narrow for the bars drops them. */}
+          <p className="muted small aloft-bar-key">
+            The bars are wind speed on one fixed scale: a full bar is {fmtSpeed(SPEED_BAR_FULL_KT, unit)}, and &gt; on its end is a wind over that. Their
+            length marks no limit.
+          </p>
+          {/* The ticks' key: which rows carry them, each limit by the name
+              and figure the card's observed half gives it, and that a bar this
+              short does not settle a knot (at 390 px a knot is two thirds
+              of a pixel), so the comparison is read there. */}
+          {namedMarks.length > 0 && (
+            <p className="muted small aloft-bar-key aloft-tick-key">
+              Ticks on the {forecastSurfaceTicked && observedTicked ? 'Surface rows' : observedTicked ? 'observed row' : 'Surface row'}:{' '}
+              {namedMarks.map((m, i) => (
+                <span key={m.kind}>
+                  {i > 0 && ', '}
+                  <span className={`${m.markClass}-text`}>{m.label}</span>
+                  {m.kind === 'gust' ? ' (on the gust)' : ''}
+                </span>
+              ))}
+              . Too coarse to read a knot from: {surface != null ? 'the limit lines at the top of this card have' : 'the Wind card on the Jumpers tab has'} the figures.
+            </p>
+          )}
+        </div>
       )}
+      {levels.length > 0 && anyTemp && <TempScaleKey unit={tempUnit} />}
       {/* An observed fact about this report, in words: the rows are absent
           because no sample covered them (see `windsAloftTop`), not folded away
           by the collapse. Both figures are derived, never typed in. */}
@@ -268,28 +510,36 @@ export function WindsAloftPanel({
         </p>
       )}
       {/* What a reader needs to read the numbers right stays out, in one
-          line: that they are a forecast and what the Surface row is. */}
+          line: that they are a forecast and what the Surface row is. How
+          the table differs from Mark Schulze's (its samples, its hour, the
+          ground his altitudes count from) is a comparison of two tools,
+          behind the fold since 2026-11-25 with the link to #winds-method,
+          the page that has the why of each. The missing-levels note under
+          the table is about this report and stays out too. */}
       {levels.length > 0 && (
-        <p className="muted small">
-          A model <strong>forecast</strong> for the DZ, not a measurement.
-          {source === 'open-meteo' && (
-            <>
-              {' '}
-              {schulzeView
-                ? 'In this view the Surface row is built his way, not the model’s 10\u00a0m wind; the observed wind is at the top of this card.'
-                : 'The Surface row is the model’s 10\u00a0m wind; the observed wind is at the top of this card.'}
-            </>
-          )}
-        </p>
+          <p className="muted small">
+            A model <strong>forecast</strong> for the DZ, not a measurement.
+            {source === 'open-meteo' && (
+              <>
+                {' '}
+                {schulzeView
+                  ? 'In this view the Surface row is built his way, not the model’s 10\u00a0m wind;'
+                  : 'The Surface row is the model’s 10\u00a0m wind;'}{' '}
+                {surface != null
+                  ? 'the observed wind is at the top of this card.'
+                  : 'the observed wind is under the table and on the Current conditions card.'}
+              </>
+            )}
+          </p>
       )}
-      {/* The card's one fold (one to a card): the forecast gust's
-          comparison, from the Surface wind card since 2026-12-04, and, with
-          a table, how it differs from Mark Schulze's (behind the fold since
-          2026-11-25, with the link to #winds-method). */}
-      <NerdStats>
-        <ForecastGustStats />
-        {levels.length > 0 && (
-          <>
+      {/* The card's one fold (one to a card): with the observed half, the
+          forecast gust's comparison, which was the Surface wind card's
+          fold; with a table, how it differs from Mark Schulze's. */}
+      {(levels.length > 0 || surface != null) && (
+          <NerdStats>
+            {surface != null && <ForecastGustStats />}
+            {levels.length > 0 && (
+            <>
             <p className="muted small">
               Mark Schulze&rsquo;s tool reads the same data;{' '}
               {schulzeView
@@ -314,9 +564,40 @@ export function WindsAloftPanel({
               )}
               <a href="#winds-method">How this table is built, and how it compares with Mark Schulze&rsquo;s tool</a>.
             </p>
-          </>
-        )}
-      </NerdStats>
+            </>
+            )}
+          </NerdStats>
+      )}
     </Panel>
+  );
+}
+
+/** The temperatures the key's bar is labelled at, °C: the scale's ends,
+ *  freezing, and two between, spaced so five labels fit a 320 px card. */
+const KEY_MARKS_C: readonly number[] = [TEMP_SCALE_STOPS[0]![0], -20, 0, 20, TEMP_SCALE_STOPS[TEMP_SCALE_STOPS.length - 1]![0]];
+
+/**
+ * The key to the temperatures' colour (src/domain/tempScale.ts): the whole
+ * scale as a bar, labelled in the card's unit, and a line saying what the
+ * colour is and is not. In view, not in a fold: a colour with no key reads
+ * as a verdict, and this one marks no limit.
+ */
+function TempScaleKey({ unit }: { unit: TempUnit }): JSX.Element {
+  return (
+    <div className="temp-scale">
+      <div className="temp-scale-bar" style={{ background: tempScaleGradient() }} aria-hidden="true" />
+      <div className="temp-scale-marks" aria-hidden="true">
+        {KEY_MARKS_C.map((c, i) => (
+          <span
+            key={c}
+            className={i === 0 ? 'temp-scale-first' : i === KEY_MARKS_C.length - 1 ? 'temp-scale-last' : undefined}
+            style={{ left: `${tempScalePercent(c).toFixed(1)}%` }}
+          >
+            {fmtTemp(c, unit)}
+          </span>
+        ))}
+      </div>
+      <p className="muted small">The temperatures&rsquo; colour is temperature only, on one fixed scale. It marks no limit.</p>
+    </div>
   );
 }

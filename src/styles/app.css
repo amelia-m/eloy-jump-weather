@@ -155,8 +155,9 @@ a {
     flex: none;
     min-height: 62px;
     /* On a wide screen the rail sits far from the cards and was easy to
-       miss in grey on the page's colour (the maintainer, 2026-12-04): the
-       rail takes the raised card colour and its words the page's text. */
+       miss, grey words on the cards' colour (the maintainer, 2026-12-04, of a
+       copy of this dashboard): the rail takes the raised card colour, its
+       words the page's text, and the current section a bar beside it. */
     color: var(--text);
     font-size: 0.75rem;
     border-left: 3px solid transparent;
@@ -218,6 +219,69 @@ a {
   align-items: center;
   justify-content: flex-end;
   margin-left: auto;
+}
+/* The profile's groups (ProfileSelector) within the column: stacked and
+   right-aligned on a wide screen, as they were when they sat in `.toggles`
+   itself. */
+.profile-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-end;
+}
+/* Below 900 px the toggles no longer fit beside the title and wrapped
+   under it as four rows, one control a row: 199 px of a 390 px phone's
+   first screen on a waiver tier, 241 px at 320 (the maintainer,
+   2026-12-02). There the dashboard's header is a grid instead: the unit
+   switch on the title's own line, the subtitle under both, then the
+   profile's groups side by side, wrapping only when they must, with the
+   waiver's tiers on a line of their own. The two wrappers are taken out of
+   the layout (`display: contents`) so the title, the subtitle, the switch
+   and the profile's box are the grid's items. Only the dashboard's header:
+   the pages behind it share `.app-head` and hold other things. */
+@media (max-width: 899px) {
+  .app-head-dash {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 6px 12px;
+  }
+  .app-head-dash > div:first-child,
+  .app-head-dash > .toggles {
+    display: contents;
+  }
+  .app-head-dash h1 {
+    grid-area: 1 / 1;
+    font-size: 1.35rem;
+  }
+  .app-head-dash .toggles > .unit-toggle {
+    grid-area: 1 / 2;
+  }
+  .app-head-dash .app-sub {
+    grid-area: 2 / 1 / auto / -1;
+    margin: 0;
+  }
+  .app-head-dash .profile-toggles {
+    grid-area: 3 / 1 / auto / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+  }
+  .app-head-dash .tier-toggle {
+    flex-basis: 100%;
+  }
+  /* Two pixels off each side of a button: with them, Licensed and its
+     four licence letters share a line at 390 px, as Student and its two
+     sources do. The buttons' height, which is what a thumb needs, stays. */
+  .app-head-dash .class-toggle button {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .app-head-dash .class-toggle-sub button {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
 }
 .class-toggle button {
   background: var(--panel-2);
@@ -477,6 +541,12 @@ a {
   font-weight: 700;
   cursor: pointer;
 }
+@media (max-width: 480px) {
+  .disclaimer-button {
+    width: 100%;
+    padding: 12px;
+  }
+}
 .disclaimer-button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -612,9 +682,10 @@ a {
 }
 
 /* Advisories */
-/* No accent stripe on the list (the maintainer, 2026-12-04: the blue
-   sidebar could read as a level for the whole list): each flag carries its
-   own level's stripe, and the list the plain border every card has. */
+/* No accent stripe on the list (the maintainer, 2026-12-04: "the blue
+   sidebar is potentially misleading", as a level for the whole list): each
+   flag carries its own level's stripe, and the list the plain border every
+   card has. */
 .advisory-list {
   list-style: none;
   margin: 0;
@@ -803,6 +874,59 @@ a.sim-term {
   font-size: 0.75rem;
 }
 
+/* The Wind card's two halves (SurfaceWindPanel.tsx, WindsAloftPanel.tsx;
+   the maintainer, 2026-12-04: "just make the observed visually distinct
+   from the forcast"). The observed surface wind stands in a band: the pale
+   slate and the edge bar in the text's own colour that the observed row of
+   the Winds aloft table has had since 2026-12-02, none of a flag's colours,
+   since a colour on a measured wind would read as a judgement on it. The
+   forecast under it is on the card's plain ground. Each half's heading
+   says which it is on a chip, the observed one filled and the forecast's
+   an outline, so the two differ by more than a word. */
+.surface-observed {
+  background: rgba(179, 194, 209, 0.13);
+  box-shadow: inset 3px 0 0 var(--text);
+  border-radius: 6px;
+  padding: 10px 12px 6px 14px;
+  margin: 0 0 16px;
+}
+.surface-observed > :last-child {
+  margin-bottom: 4px;
+}
+.wind-half-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+.wind-half-kind {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 1px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.wind-half-observed {
+  background: var(--text);
+  color: var(--panel);
+}
+.wind-half-forecast {
+  border: 1px dashed var(--muted);
+  color: var(--muted);
+}
+.wind-half-note {
+  margin-left: auto;
+}
+/* The bar's track is the card's ground inside the band, so it still reads
+   as a track on the band's lighter colour. */
+.surface-observed .wind-bar {
+  background: var(--panel);
+}
+
 /* Surface wind */
 .wind-observed {
   margin: 0 0 6px;
@@ -816,21 +940,12 @@ a.sim-term {
   font-size: 0.75rem;
 }
 /* The reading itself, in the line since the Wind card took the Surface
-   wind card in (2026-12-04): the card's own colour and weight, not the
-   label's small capitals. */
+   wind card in (2026-12-04): the card's own colour, larger than the line,
+   not the label's small capitals. */
 .wind-observed strong.wind-observed-reading {
   text-transform: none;
   letter-spacing: normal;
-  font-size: 1rem;
-}
-/* The two halves of the Wind card: observed at the surface, then the
-   forecast aloft, each under its own heading. */
-.surface-observed-title {
-  margin: 4px 0 6px;
-  font-size: 1rem;
-}
-.surface-observed {
-  margin-bottom: 12px;
+  font-size: 1.1rem;
 }
 /* What a report cannot show, and the line when reports are overdue: the
    card's own type and colour, not a note's small grey, and no warning
@@ -846,23 +961,8 @@ a.sim-term {
   align-items: baseline;
   gap: 6px;
 }
-.wind-big {
-  font-size: 2.2rem;
-  font-weight: 700;
-}
 .wind-unit {
   color: var(--muted);
-}
-.wind-mph {
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-/* The gust readout in the gust's own colour, the one its tick on the bar,
-   its figure under the bar and the hourly chart's gust line share. */
-.wind-gust {
-  margin-left: auto;
-  font-size: 0.85rem;
-  color: var(--watch);
 }
 .wind-bar {
   position: relative;
@@ -1135,10 +1235,254 @@ a.sim-term {
   color: var(--muted);
   font-weight: 500;
 }
+/* KPMV's report at the foot of the Winds aloft table (WindsAloftPanel.tsx;
+   the maintainer, 2026-12-02): the table's own columns, set apart by a
+   lighter band, a bar down its left edge and a heading whose first words
+   are in capitals. The band is a pale slate and the bar the text's own
+   colour: none of a flag's (red, amber, green, the info blue) nor the gust
+   ceiling's purple, since a colour on a measured wind would read as a
+   judgement on it. Its figures are the text colour and bold, where the
+   forecast rows are regular. */
+.aloft-observed th,
+.aloft-observed td {
+  background: rgba(179, 194, 209, 0.13);
+  color: var(--text);
+}
+.aloft-observed td {
+  font-weight: 600;
+}
+.aloft-observed tr > :first-child {
+  box-shadow: inset 3px 0 0 var(--text);
+  padding-left: 9px;
+}
+/* The gap above the band is the card's own background showing through a
+   clear border, whatever that background is: a border in the panel's
+   colour would be a stripe on a card of another. */
+.aloft-table .aloft-observed-head th {
+  border-top: 8px solid transparent;
+  background-clip: padding-box;
+  border-bottom: 0;
+  padding-top: 7px;
+  color: var(--muted);
+  font-weight: 400;
+  line-height: 1.35;
+}
+.aloft-observed-head strong {
+  color: var(--text);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+/* The heading with "(report, not forecast)" after it, then where and
+   when: a line each. The bracket is kept whole, so on a narrow phone it
+   drops under the heading and is not split. */
+.aloft-observed-line {
+  display: block;
+}
+.aloft-observed-kind {
+  white-space: nowrap;
+}
+/* A cell across several columns asks the table for no width of its own:
+   left alone, the heading's sentence took width from the Wind column and
+   wrapped every forecast row's direction on a phone. It fills what the
+   forecast rows' columns give it and wraps inside that. */
+.aloft-observed-span {
+  display: block;
+  width: 0;
+  min-width: 100%;
+}
+/* The report's row and its gust row read as one: no rule between them,
+   and the gust close under the speed it belongs to. */
+.aloft-table .aloft-observed tr:has(+ .aloft-observed-gust) td {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.aloft-table .aloft-observed-gust td {
+  padding-top: 0;
+}
+/* "gusting" hard against the Speed column, so it reads on into its figure;
+   regular weight, the figure being what the row's bold is for. */
+.aloft-table .aloft-observed-gust .aloft-observed-gust-label {
+  text-align: right;
+  font-weight: 400;
+}
+/* "no gust reported", from the Speed column across: words, not a figure,
+   so regular weight under the bold speed. */
+.aloft-table .aloft-observed-gust .aloft-observed-nogust {
+  font-weight: 400;
+}
+/* The speed's and the gust's figures: one width (set on the element, in
+   ch, from the longer of the two), right aligned, in digits of one width,
+   so the units after them start at the same place. */
+.aloft-figure {
+  display: inline-block;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+/* The drift arrow, before the compass point in the Wind column's first
+   cell (it had a column of its own at the row's end until 2026-12-03):
+   one width, so the points after it start at the same place in every row. */
+.aloft-wind {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+/* The direction's degrees, the Wind column's second cell (the maintainer,
+   2026-12-04; they followed the point in brackets, starting wherever it
+   ended): right aligned in digits of one width, so "5°" sits under "239°"
+   by its degree sign, close after the point and clear of the speed. */
+.aloft-table .aloft-deg {
+  padding-left: 2px;
+  padding-right: 10px;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 .aloft-arrow {
   display: inline-block;
+  flex: none;
+  width: 1.1em;
+  margin-right: 5px;
+  text-align: center;
   font-size: 1.1rem;
+  line-height: 1;
   color: var(--accent);
+}
+/* A wind speed as a length, in a column of its own after the figure (the
+   maintainer, 2026-12-04; src/domain/aloftTable.ts). A pale slate, the
+   observed band's own: none of a flag's colours, since the bar says how
+   fast and nothing about whether that is much.
+
+   The column takes what the others leave, so the others are held to their
+   words: the cells' side padding is 4px here (it was 6px), the surface
+   rows read "Sfc", the heading is on two lines, and beside a bar nothing
+   wraps. Every row is one line since the degrees got a column of their
+   own (2026-12-04): there is no direction left to wrap, so what a narrow
+   card gives up is the bar. The other columns take 255px in kt and 263px
+   in mph in the page's font (measured that day), which leaves a bar of
+   70px on a 390px phone, 40px on a 360px one, and too little under 285px
+   of table (a 320px phone, 258px): there the column and its key are not
+   drawn, the degrees sit closer to the speed, and a figure may wrap
+   before the table is wider than its card. The widths are the table's own
+   (a container query), since the card is as narrow in the wide layout's
+   grid as on a phone. */
+.aloft-wrap {
+  container-type: inline-size;
+}
+.aloft-table th,
+.aloft-table td {
+  padding-left: 4px;
+  padding-right: 4px;
+}
+.aloft-table .aloft-bar-cell {
+  width: 100%;
+  padding-left: 0;
+}
+.speed-bar {
+  display: block;
+  position: relative;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(179, 194, 209, 0.14);
+}
+/* A limit of the profile, ticked on a surface row's bar in the colour the
+   Wind card draws it in (.band-caution, .band-gust). The wind
+   limit's tick stands above the bar and the gust ceiling's hangs below it:
+   on a waiver tier the two are a knot or two apart, about a pixel here,
+   and side by side they would be one mark. */
+.speed-tick {
+  position: absolute;
+  width: 2px;
+  height: 10px;
+  margin-left: -1px;
+  border-radius: 1px;
+}
+.speed-tick-wind {
+  bottom: 0;
+}
+.speed-tick-gust {
+  top: 0;
+}
+.speed-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: rgba(179, 194, 209, 0.6);
+}
+/* A wind past the bar's end: ">" over the end of the full bar, in the
+   text's colour and bold, taller than the bar so it reads as the bar's
+   own arrowhead. No flag's colour and no "!": it says the drawing has run
+   out, at a figure the drawing chose (src/domain/aloftTable.ts). */
+.speed-over {
+  position: absolute;
+  right: -1px;
+  top: 50%;
+  transform: translateY(-52%);
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--text);
+}
+.aloft-bar-key {
+  margin: 6px 0 0;
+}
+.aloft-tick-key {
+  margin-top: 2px;
+}
+@container (min-width: 285px) {
+  .aloft-table td:first-child,
+  .aloft-table .aloft-speed,
+  .aloft-table tbody:not(.aloft-observed) .aloft-temp {
+    white-space: nowrap;
+  }
+}
+@container (max-width: 284.9px) {
+  .aloft-table .aloft-bar-cell,
+  .aloft-bar-key {
+    display: none;
+  }
+  .aloft-table .aloft-deg {
+    padding-right: 4px;
+  }
+}
+/* A temperature, coloured by the fixed scale in src/domain/tempScale.ts
+   (the colour is set on the cell, from its figure). Semi-bold: coloured
+   text at the table's weight reads thin on the dark card. */
+.aloft-table .aloft-temp {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* The scale's key under the table: its bar, the labels under it, each
+   centred on its place except the two at the ends, which stay inside the
+   card, and the line saying what the colour is. */
+.temp-scale {
+  margin: 10px 0 6px;
+}
+.temp-scale-bar {
+  height: 8px;
+  border-radius: 4px;
+}
+.temp-scale-marks {
+  position: relative;
+  height: 1.3em;
+  margin-top: 2px;
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.temp-scale-marks span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.temp-scale-marks .temp-scale-first {
+  transform: none;
+}
+.temp-scale-marks .temp-scale-last {
+  transform: translateX(-100%);
+}
+.temp-scale p {
+  margin: 2px 0 0;
 }
 .aloft-toggle {
   margin: 8px 0 2px;
@@ -1764,6 +2108,77 @@ a.sim-term {
   stroke-width: 2;
   stroke-linecap: round;
 }
+/* The handle on the offset's mark (JumpRunMap.tsx): a dashed ring a thumb
+   can land on, 48 px across, white on a dark shadow as the run is. Only it
+   refuses the browser a one-finger drag; the image under it still scrolls
+   the page. */
+.jumprun-handle {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  border: 1.5px dashed rgba(255, 255, 255, 0.85);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(0, 0, 0, 0.5);
+  touch-action: none;
+  cursor: grab;
+}
+.jumprun-handle:active {
+  cursor: grabbing;
+}
+.jumprun-frame {
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* The offset's boxes, under the image and its zoom buttons. */
+.jumprun-boxes {
+  margin: 8px 0;
+}
+/* The bearing dial (BearingDial.tsx), beside the list that holds the same
+   value. The rim and ticks are the page's greys and the needle its text
+   colour: nothing of a flag's, since where it points is the reader's
+   choice and not a reading. It refuses the browser every touch gesture,
+   being small enough that no scroll starts on it by accident. */
+.bearing-dial {
+  width: 96px;
+  height: 96px;
+  flex: none;
+  border-radius: 50%;
+  touch-action: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.bearing-dial:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.bearing-dial svg {
+  display: block;
+}
+.bearing-dial-rim {
+  fill: var(--panel-2);
+  stroke: var(--border);
+  stroke-width: 2;
+}
+.bearing-dial-tick {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+.bearing-dial-north {
+  fill: var(--muted);
+  font-size: 9px;
+  font-weight: 600;
+}
+.bearing-dial-needle {
+  stroke: var(--text);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.bearing-dial-tip,
+.bearing-dial-hub {
+  fill: var(--text);
+}
 .jumprun-north,
 .jumprun-scale {
   position: absolute;
@@ -2250,6 +2665,20 @@ a.sim-term {
   cursor: pointer;
   color: var(--accent);
   margin: 8px 0 4px;
+}
+/* A flag's "Details": the rest of its guidance, under the rule's first
+   sentence (AdvisoryPanel). Close under that sentence, in the list's own
+   small type. */
+.advisory-more summary {
+  cursor: pointer;
+  color: var(--accent);
+  margin: 2px 0 4px;
+}
+.advisory-more .advisory-guidance {
+  margin-top: 2px;
+}
+.advisory-more .advisory-cite {
+  margin: 2px 0 4px;
 }
 .cite-export summary {
   cursor: pointer;
