@@ -28,6 +28,7 @@ import {
   type VisibilityRow,
 } from '../src/config/thresholds';
 import { CHECKLIST } from '../src/config/citationsChecklist';
+import { TYPED_FACTS_ARE_OURS } from '../src/config/site';
 
 /** What the flag says of each row setting, literally, so a test fails on a
  *  wrong wording rather than compare `visibilityFigure` with itself: how it
@@ -37,8 +38,11 @@ const HOLDS: Record<VisibilityRow, string> = {
   'below-10000-msl': 'holds the surface reading to the 3 SM row.',
   'at-or-above-10000-msl': 'holds the surface reading to the 5 SM row.',
   both:
-    'holds the surface reading to both rows, 5 SM (a full-altitude exit) and 3 SM (a hop-and-pop), and says which it is under. ' +
-    'Hop-and-pop exits at LSPC are well below 10,000 ft MSL (the maintainer, 2026-10-31; confirmation asked on the citations page), so a hop-and-pop is in the 3 SM row throughout.',
+    'holds the surface reading to both rows, 5 SM (a full-altitude exit) and 3 SM (a hop-and-pop), and says which it is under.' +
+    // LSPC's own fact, on LSPC's build only (the maintainer, 2026-12-06).
+    (TYPED_FACTS_ARE_OURS
+      ? ' Hop-and-pop exits at LSPC are well below 10,000 ft MSL (the maintainer, 2026-10-31; confirmation asked on the citations page), so a hop-and-pop is in the 3 SM row throughout.'
+      : ''),
 };
 const IN_PLACE_OF: Record<VisibilityRow, string> = {
   'below-10000-msl': 'the 3 SM row it otherwise uses',
@@ -812,6 +816,16 @@ describe('guidance matches the section as read', () => {
     expect(day?.guidance).toMatch(/open canopy/);
   });
 
+  it.skipIf(TYPED_FACTS_ARE_OURS)('names no LSPC hop-and-pop fact on another drop zone’s build, flag or card [needs another config]', () => {
+    // The maintainer, 2026-12-06: "Drop the LSPC reference from other DZs
+    // including Eloy". The rows and the flag's two-row reading stay.
+    const g = visibilityGuidance(DEFAULT_THRESHOLDS.student);
+    expect(g).toContain('holds the surface reading to both rows');
+    expect(g).not.toMatch(/LSPC|2026-10-31/);
+    expect(visibilityGuidance(DEFAULT_THRESHOLDS.student, { onCitationsPage: true })).not.toMatch(/LSPC/);
+    expect(JSON.stringify(VISIBILITY_ROWS.both)).not.toMatch(/LSPC|2026-10-31/);
+  });
+
   it('the sky card states 105.17 and no longer claims jumps "require VFR flight conditions"', () => {
     // 105.17 never mentions VFR; the pilot's minimums are 91.155, which the
     // card cites in its own sentence, with the section's link, under
@@ -1205,7 +1219,7 @@ describe('the 105.17 row the visibility flag uses', () => {
     );
   });
 
-  it("stores each row's A8 answers under a key of its own", () => {
+  itLspc("stores each row's A8 answers under a key of its own", () => {
     const keys = Object.values(VISIBILITY_ROWS).map((r) => r.answerKey);
     expect(new Set(keys).size).toBe(keys.length);
     // The 3 SM row keeps the id the answers given before there were two rows are under.
@@ -1216,7 +1230,7 @@ describe('the 105.17 row the visibility flag uses', () => {
     expect(VISIBILITY_ROWS.both.asks[1]).toContain(HOP_AND_POP_FACT.claim);
   });
 
-  it('uses the row in use in both profiles and on #citations', () => {
+  itLspc('uses the row in use in both profiles and on #citations', () => {
     const row = VISIBILITY_ROWS[VISIBILITY_ROW];
     expect(DEFAULT_THRESHOLDS.student.visibilityCautionSm).toBe(row.sm);
     expect(DEFAULT_THRESHOLDS.licensed.visibilityCautionSm).toBe(row.sm);

@@ -929,8 +929,11 @@ export const VISIBILITY_ROWS: Record<VisibilityRow, { sm: number; asks: string[]
   both: {
     sm: HIGH_ROW_SM,
     asks: [
-      `The flag fires below 5 SM on the METAR’s surface visibility, the row a full-altitude exit from this DZ is in, and says when the reading is also under the 3 SM row, the row a hop-and-pop is in (${HOP_AND_POP_FACT.source}’s call, ${HOP_AND_POP_FACT.date}). The reg’s measure is flight visibility at altitude, not at the surface. Is holding the surface reading to both rows the S&TA’s and the pilot in command’s reading too?`,
-      `The 3 SM row is tied to hop-and-pops on ${HOP_AND_POP_FACT.source}’s word of ${HOP_AND_POP_FACT.date} that ${HOP_AND_POP_FACT.claim}. Is that so for every low exit flown here?`,
+      `The flag fires below 5 SM on the METAR’s surface visibility, the row a full-altitude exit from this DZ is in, and says when the reading is also under the 3 SM row, the row a hop-and-pop is in${TYPED_FACTS_ARE_OURS ? ` (${HOP_AND_POP_FACT.source}’s call, ${HOP_AND_POP_FACT.date})` : ''}. The reg’s measure is flight visibility at altitude, not at the surface. Is holding the surface reading to both rows the S&TA’s and the pilot in command’s reading too?`,
+      // LSPC's fact, asked on LSPC's build only (2026-12-06, as above).
+      ...(TYPED_FACTS_ARE_OURS
+        ? [`The 3 SM row is tied to hop-and-pops on ${HOP_AND_POP_FACT.source}’s word of ${HOP_AND_POP_FACT.date} that ${HOP_AND_POP_FACT.claim}. Is that so for every low exit flown here?`]
+        : []),
     ],
     answerKey: 'A8@both',
   },
@@ -1000,10 +1003,13 @@ export function visibilityFigure(t: VisibilityThresholds, opts: { onCitationsPag
     return `fires below ${firesSm} SM, as edited in Settings, in place of ${inPlaceOf}.`;
   }
   if (both) {
-    const fact = opts.onCitationsPage ? HOP_AND_POP_FACT.sentenceOnCitations : HOP_AND_POP_FACT.sentence;
+    // LSPC's own fact, on LSPC's build only: on another drop zone's it named
+    // LSPC on that drop zone's page (the maintainer, 2026-12-06: "Drop the
+    // LSPC reference from other DZs including Eloy").
+    const fact = !TYPED_FACTS_ARE_OURS ? '' : opts.onCitationsPage ? ` ${HOP_AND_POP_FACT.sentenceOnCitations}` : ` ${HOP_AND_POP_FACT.sentence}`;
     return (
       `holds the surface reading to both rows, ${HIGH_ROW_SM} SM (a full-altitude exit) and ${LOW_ROW_SM} SM (a hop-and-pop), ` +
-      `and says which it is under. ${fact}`
+      `and says which it is under.${fact}`
     );
   }
   return isRow ? `holds the surface reading to the ${publishedSm} SM row.` : `fires below ${publishedSm} SM.`;
